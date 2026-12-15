@@ -594,10 +594,58 @@ export function vistaEditor(jamId) {
     if (!s) return;
     // ojo: sigue siendo idea. Recién pasa al repertorio cuando la jam ya pasó
     if (s.esIdea) toast(`«${s.titulo}» queda como idea hasta que pase la jam`, '');
-    insertar(store.firmar({
+    const item = store.firmar({
       tipo: 'song', songId, cantantes: [], notas: '',
       musicos: formacionPorDefecto(),
-    }), at ?? items().length);
+    });
+    const previas = traerNotasPrevias(item);
+    insertar(item, at ?? items().length);
+    avisarNotasPrevias(s, previas);
+  }
+
+  /* ---------- las notas de la última vez ----------
+     Un tema que ya se tocó llega con lo que se anotó la última vez:
+     «marco 4 y entramos» suele valer también para la próxima. Se
+     copian (la de todos, la técnica y la tuya) y quedan editables
+     en esta jam; la jam vieja no se toca.
+
+     "La última vez" es la jam más reciente, anterior a esta, donde
+     el tema tenía alguna nota. */
+  function notasPrevias(songId) {
+    const anteriores = store.jams
+      .filter(j => j.id !== jam.id && j.fecha && (!jam.fecha || j.fecha <= jam.fecha))
+      .sort((a, b) => b.fecha.localeCompare(a.fecha));
+    for (const j of anteriores) {
+      const ref = (j.items || [])
+        .flatMap(it => it.tipo === 'medley' ? (it.songs || []) : [it])
+        .find(x => x && x.songId === songId);
+      if (!ref) continue;
+      const n = {
+        jam: j,
+        // «sin posición en el documento» lo dejó la importación vieja: no es una nota
+        notas: ref.notas && ref.notas !== 'sin posición en el documento' ? ref.notas : '',
+        notaTecnica: ref.notaTecnica || '',
+        mia: notaDe(j.id, songId),
+      };
+      if (n.notas || n.notaTecnica || n.mia) return n;
+    }
+    return null;
+  }
+
+  /** Completa las notas vacías del ítem con las de la última vez. */
+  function traerNotasPrevias(item) {
+    const n = notasPrevias(item.songId);
+    if (!n) return null;
+    if (!item.notas && n.notas) item.notas = n.notas;
+    if (!item.notaTecnica && n.notaTecnica) item.notaTecnica = n.notaTecnica;
+    if (n.mia && !notaDe(jam.id, item.songId)) ponerNota(jam.id, item.songId, n.mia);
+    return n;
+  }
+
+  function avisarNotasPrevias(s, n) {
+    if (!n || !s) return;
+    const de = n.jam.nombre || fechaLinda(n.jam.fecha);
+    toast(`📝 «${s.titulo}» trae las notas de ${de}`, 'ok');
   }
   function quitar(i) { items().splice(i, 1); guardar(); pintarTodo(); }
 
@@ -1270,8 +1318,11 @@ export function vistaEditor(jamId) {
 
   function dialogoAgregarAMedley(medley) {
     const ac = buscadorDeTemas(song => {
-      medley.songs.push({ songId: song.id, cantantes: [] });
+      const sub = { songId: song.id, cantantes: [] };
+      const previas = traerNotasPrevias(sub);
+      medley.songs.push(sub);
       guardar(); pintarTodo();
+      avisarNotasPrevias(song, previas);
       toast(`«${song.titulo}» al medley`, 'ok');
     }, { placeholder: 'Buscar tema para el medley…', clearOnPick: true });
     const m = modal({
@@ -1688,9 +1739,11 @@ export function vistaEditor(jamId) {
             const nuevos = hallados.map(l => l.esBreak
               ? { tipo: 'break', label: 'BREAK', minutos: 15 }
               : store.firmar({ tipo: 'song', songId: l.match.id, cantantes: [], notas: '' }));
+            const conNotas = nuevos.filter(x => x.tipo === 'song' && traerNotasPrevias(x)).length;
             jam.items = [...items(), ...nuevos];
             guardar(); pintarTodo();
-            toast(`${nuevos.length} agregados a la lista`, 'ok');
+            toast(`${nuevos.length} agregados a la lista`
+              + (conNotas ? ` · ${conNotas} con notas de la última vez` : ''), 'ok');
           },
         }, `Agregar ${hallados.length} a la lista`),
         faltantes.length ? h('button.btn.sm', {
