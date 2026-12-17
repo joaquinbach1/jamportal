@@ -311,6 +311,88 @@ export function vistaMovil(jamId) {
   function guardar() { store.commit(); }
 
   /* ============================================================
+     Buscar un tema en la lista
+     ------------------------------------------------------------
+     No filtra: marca. Parado frente a la lista lo que importa es
+     dónde cae el tema (qué viene antes, a qué hora), y una lista
+     filtrada eso lo esconde. Así que se pintan todos los que
+     coinciden, el actual más fuerte, y la vista salta a él.
+     Enter (o ▼) pasa al siguiente; Shift+Enter (o ▲), al anterior.
+
+     Busca en el título, el artista y quién canta: «nano» encuentra
+     los temas de Nano. Vive fuera de pintar() para que un redibujo
+     —sincronizar, editar un tema— no lo cierre ni lo vacíe.
+     ============================================================ */
+  let busqueda = null;           // null = cerrado; '' = abierto y vacío
+  let hitActual = 0;
+  let hits = [];
+
+  const campoBuscar = h('input.mv-buscar-campo', {
+    type: 'search', placeholder: 'Buscar tema, artista o quién canta',
+    autocomplete: 'off', enterKeyHint: 'search',
+    oninput: () => { busqueda = campoBuscar.value; hitActual = 0; aplicarBusqueda(); },
+    onkeydown: e => {
+      if (e.key === 'Enter') { e.preventDefault(); moverBusqueda(e.shiftKey ? -1 : 1); }
+      else if (e.key === 'Escape') { e.preventDefault(); cerrarBusqueda(); }
+    },
+  });
+  const cuentaBuscar = h('span.mv-buscar-cuenta');
+  const barraBuscar = h('div.mv-buscar', {},
+    h('span.mv-buscar-lupa', {}, '🔍'),
+    campoBuscar,
+    cuentaBuscar,
+    h('button.mv-buscar-btn', { title: 'Anterior (Shift+Enter)', onclick: () => moverBusqueda(-1) }, '▲'),
+    h('button.mv-buscar-btn', { title: 'Siguiente (Enter)', onclick: () => moverBusqueda(1) }, '▼'),
+    h('button.mv-buscar-btn', { title: 'Cerrar (Esc)', onclick: cerrarBusqueda }, '✕'));
+
+  function abrirBusqueda() {
+    if (busqueda === null) { busqueda = ''; campoBuscar.value = ''; hitActual = 0; pintar(); }
+    campoBuscar.focus();
+    campoBuscar.select();
+  }
+  function cerrarBusqueda() {
+    busqueda = null; hits = [];
+    pintar();
+  }
+  function moverBusqueda(paso) {
+    if (!hits.length) return;
+    hitActual = (hitActual + paso + hits.length) % hits.length;
+    aplicarBusqueda();
+  }
+  /** Marca las filas que coinciden. saltar=false al redibujar: la
+      lista no se mueve sola por una sincronización. */
+  function aplicarBusqueda(saltar = true) {
+    const palabras = norm(busqueda || '').trim().split(' ').filter(Boolean);
+    const filas = [...lista.querySelectorAll('.mv-fila')];
+    filas.forEach(el => el.classList.remove('mv-hit', 'mv-hit-actual'));
+    hits = palabras.length
+      ? filas.filter(el => palabras.every(p => (el.dataset.q || '').includes(p)))
+      : [];
+    if (hitActual >= hits.length) hitActual = 0;
+    hits.forEach(el => el.classList.add('mv-hit'));
+    const actual = hits[hitActual];
+    if (actual) {
+      actual.classList.add('mv-hit-actual');
+      if (saltar) actual.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    cuentaBuscar.textContent = !palabras.length ? ''
+      : hits.length ? `${hitActual + 1}/${hits.length}` : 'nada';
+    barraBuscar.classList.toggle('sin', palabras.length > 0 && !hits.length);
+  }
+
+  /* Cmd/Ctrl+F abre el de acá y no el del navegador: el del navegador
+     no sabe de medleys ni de quién canta. Se suelta solo cuando la
+     vista ya no está en pantalla (el router no avisa al salir). */
+  const alTeclado = e => {
+    if (!cont.isConnected) { document.removeEventListener('keydown', alTeclado); return; }
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'f') {
+      e.preventDefault();
+      abrirBusqueda();
+    }
+  };
+  document.addEventListener('keydown', alTeclado);
+
+  /* ============================================================
      Detalle de un tema — lo que no entra en el renglón
      ============================================================ */
   /**
@@ -1463,6 +1545,8 @@ export function vistaMovil(jamId) {
     const instr = (verInstrumentos() || verTeclado()) && s ? instrumentosDe(f, s) : null;
 
     return h('div.mv-fila' + (estaListo(f) ? '.ensayada' : ''), {
+      /* lo que mira el buscador: título, artista y quién canta */
+      dataset: { q: s ? norm([s.titulo, s.artista, cantantes].join(' ')) : '' },
       onclick: e => {
         if (e.target.closest('.mv-handle')) return;
         if (performance.now() - finArrastre < 300) return;
@@ -1512,6 +1596,11 @@ export function vistaMovil(jamId) {
   }
 
   function pintar() {
+    pintarTodo();
+    if (busqueda !== null) aplicarBusqueda(false);
+  }
+
+  function pintarTodo() {
     clear(cont);
     fab.style.display = puedeTocar() ? '' : 'none';
     const plan = agenda(jam, id => store.song(id));
@@ -1560,6 +1649,11 @@ export function vistaMovil(jamId) {
             [jam.fecha ? fechaLinda(jam.fecha) : '', jam.lugar].filter(Boolean).join(' · ')
             || 'sin fecha')),
         h('div.mv-cab-acc', {},
+          /* buscar es leer: va siempre, también por el link y cerrada */
+          h('button.mv-btn-cab.icono' + (busqueda !== null ? '.on' : ''), {
+            title: 'Buscar un tema en la lista (Ctrl/⌘+F)',
+            onclick: () => (busqueda === null ? abrirBusqueda() : cerrarBusqueda()),
+          }, '🔍'),
           /* El toggle a la otra vista: un toque y estás en el cockpit.
              Por el link no va: el cockpit sin sesión no carga nada. */
           h('button.mv-btn-cab.icono', {
@@ -1609,7 +1703,9 @@ export function vistaMovil(jamId) {
           : null,
         soloNuevas,
         alFiltrarNuevas: () => { soloNuevas = !soloNuevas; pintar(); },
-      }));
+      }),
+      /* el append nativo escribe «null»: la barra entra con spread */
+      ...(busqueda !== null ? [barraBuscar] : []));
 
     if (!plan.filas.length) {
       cont.appendChild(h('div.empty', {},

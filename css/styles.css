@@ -3137,3 +3137,48 @@ tr:hover .ens-x { opacity: .6; }
 /* Arrastrando un bloque en la lista del celular viaja su sección: los
    temas que van de acompañantes llevan filete, para ver dónde termina. */
 .mv-en-seccion { box-shadow: inset 3px 0 0 var(--acc); }
+
+/* ---------- Mati view: buscar un tema ----------
+   La barra queda pegada arriba mientras se recorre la lista, así ▲▼
+   están a mano. En el celular y por el link hay una barra de arriba
+   sticky, así que esta se pega debajo. */
+.mv-buscar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 0 10px; padding: 6px 6px 6px 10px;
+  background: var(--panel); border: 1px solid var(--acc-linea);
+  border-radius: var(--r);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+@media (max-width: 820px) {
+  .mv-buscar { top: calc(var(--tb) + env(safe-area-inset-top) + 4px); }
+}
+body.modo-link .mv-buscar { top: calc(var(--tb) + env(safe-area-inset-top) + 4px); }
+.mv-buscar-lupa { flex: none; font-size: 14px; opacity: .7; }
+.mv-buscar-campo {
+  flex: 1 1 auto; min-width: 0; height: 32px;
+  background: transparent; border: 0; outline: 0; color: var(--txt);
+  font: inherit; font-size: 16px;      /* 16px: iOS no hace zoom al enfocar */
+}
+.mv-buscar-cuenta {
+  flex: none; font-family: var(--mono); font-size: 12px; color: var(--txt-3);
+}
+.mv-buscar.sin .mv-buscar-cuenta { color: var(--err); }
+.mv-buscar-btn {
+  flex: none; width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--panel-2); color: var(--txt-2);
+  border: 1px solid var(--line); border-radius: 16px;
+  font: inherit; font-size: 12px; cursor: pointer;
+}
+.mv-buscar-btn:active { background: var(--hover); color: var(--txt); }
+
+/* Las que coinciden se tiñen; la actual, con el borde del color de
+   acento. Va al final del archivo para ganarle a .ensayada. */
+.mv-fila.mv-hit { background: var(--acc-tinte); }
+.mv-fila.mv-hit-actual {
+  background: var(--acc-tinte-2);
+  box-shadow: inset 3px 0 0 var(--acc), inset 0 0 0 1px var(--acc-linea);
+  scroll-margin: 120px 0;
+}
+.mv-fila.mv-hit-actual .mv-txt b { color: var(--acc); }
