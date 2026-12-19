@@ -2462,9 +2462,11 @@ body.modo-link .mv-btn-cab.mas { display: none; }
 /* Un renglón, y uno solo. Todo el texto va en un mismo nodo con ellipsis:
    partido en varios flex, el navegador recorta el título antes que el
    artista, y el título es lo único que no se puede perder. */
+/* con A+ el renglón crece de alto también, no solo la letra */
+.movil { --f-pady-e: calc(var(--f-pady) * var(--mv-esc, 1)); }
 .mv-fila {
   display: flex; align-items: center; gap: var(--f-gap);
-  min-height: var(--f-alto); padding: var(--f-pady) 8px var(--f-pady) 10px;
+  min-height: calc(var(--f-alto) * var(--mv-esc, 1)); padding: var(--f-pady-e) 8px var(--f-pady-e) 10px;
   border-bottom: 1px solid var(--line-soft);
 }
 .mv-fila:last-child { border-bottom: 0; }
@@ -2532,7 +2534,7 @@ body.modo-link .mv-btn-cab.mas { display: none; }
 .mv-handle {
   flex: none; width: var(--f-asa); align-self: stretch;
   display: flex; align-items: center; justify-content: center;
-  margin: calc(var(--f-pady) * -1) 0 calc(var(--f-pady) * -1) -6px;
+  margin: calc(var(--f-pady-e) * -1) 0 calc(var(--f-pady-e) * -1) -6px;
   font-size: 16px; letter-spacing: -3px; color: var(--txt-3);
   cursor: grab; touch-action: none; user-select: none;
 }
@@ -2544,7 +2546,7 @@ body.modo-link .mv-btn-cab.mas { display: none; }
 .mv-sumar {
   flex: none; width: 32px; align-self: stretch;
   display: flex; align-items: center; justify-content: center;
-  margin: calc(var(--f-pady) * -1) -6px calc(var(--f-pady) * -1) 0;
+  margin: calc(var(--f-pady-e) * -1) -6px calc(var(--f-pady-e) * -1) 0;
   background: none; border: 0;
   font-size: 15px; color: var(--txt-3); cursor: pointer;
 }
@@ -2555,7 +2557,7 @@ body.modo-link .mv-btn-cab.mas { display: none; }
 .mv-spotify {
   flex: none; width: 30px; align-self: stretch;
   display: flex; align-items: center; justify-content: center;
-  margin: calc(var(--f-pady) * -1) -4px calc(var(--f-pady) * -1) -2px;
+  margin: calc(var(--f-pady-e) * -1) -4px calc(var(--f-pady-e) * -1) -2px;
   background: none; border: 0;
   font-size: 15px; color: var(--spotify); cursor: pointer;
 }
