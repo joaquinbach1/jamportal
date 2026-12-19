@@ -442,7 +442,43 @@ export function vistaMovil(jamId) {
         'Entro en el segundo · ojo con el corte…'));
   }
 
+  /* =========================================================
+     Mirando, no editando: primero las notas
+     ---------------------------------------------------------
+     Fuera del modo edición, tocar un tema es casi siempre para leer
+     qué hay anotado: la nota técnica, la de todos, la tuya y el
+     piano. Eso va solo, a la vista y sin campos; el menú completo
+     queda a un toque, por si hace falta algo más.
+     ========================================================= */
   function hojaTema(f, sacar, ponerCantantes, alternarEnsayada, traerItem) {
+    const s = f.song;
+    if (!s) return;
+    if (puedeTocar()) return hojaTemaCompleta(f, sacar, ponerCantantes, alternarEnsayada, traerItem);
+
+    const it = (traerItem && traerItem()) || {};
+    const notas = [
+      ['🛠 Notas', it.notaTecnica],
+      ['📣 Para todos', it.notas != null ? it.notas : f.publica],
+      ['🔒 Para vos', notaDe(jam.id, s.id)],
+      ['🎹 Piano', (s.patches || []).join(' · ')],
+    ].filter(([, t]) => (t || '').trim());
+
+    const cantantes = (f.cantantes || []).join(', ');
+    const detalle = h('div.hoja-detalle.hd-solo-notas', {},
+      cantantes ? h('div.hd-quien', {}, cantantes) : null,
+      ...(notas.length
+        ? notas.map(([cab, t]) => h('div.hd-nota-leer', {},
+            h('div.hd-nota-leer-cab', {}, cab),
+            h('div.hd-nota-leer-txt', {}, t.trim())))
+        : [h('div.hd-nota-leer-vacia', {}, 'Sin notas para este tema')]));
+
+    hojaAcciones(s.titulo, [
+      { icono: '⋯', texto: 'Ver el resto del menú',
+        onClick: () => hojaTemaCompleta(f, sacar, ponerCantantes, alternarEnsayada, traerItem) },
+    ], { detalle });
+  }
+
+  function hojaTemaCompleta(f, sacar, ponerCantantes, alternarEnsayada, traerItem) {
     const s = f.song;
     if (!s) return;
     const cantantes = (f.cantantes || []).join(', ');
