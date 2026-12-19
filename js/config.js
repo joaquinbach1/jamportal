@@ -17,3 +17,10 @@ export const NUBE = {
   url: 'https://qvqrwjzbfenupkqjrhli.supabase.co',
   key: 'sb_publishable__uhmgdmoIAqP6ar_oJqXFQ_b9GnG_JH',
 };
+
+/* Spotify, para armar la playlist de una jam (js/spotify-sync.js).
+   El Client ID es público: el flujo es PKCE, sin client secret.
+   Vacío = el botón explica cómo configurarlo. Se saca de
+   developer.spotify.com/dashboard, con Redirect URI
+   https://jamportal.vercel.app/spotify-callback */
+export const SPOTIFY_CLIENT_ID = '152653760f7c464ab996b4dc7a3c9707';

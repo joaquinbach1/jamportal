@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Volviendo de Spotify…</title>
+<style>
+  body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; color: #555; }
+</style>
+</head>
+<body>
+<p id="msg">Volviendo de Spotify…</p>
+<!-- Spotify vuelve acá con ?code=… (flujo PKCE). Se cambia por el
+     token y se vuelve a la jam, que abre sola el diálogo. -->
+<script type="module">
+  import { terminarLogin } from './js/spotify-sync.js';
+  terminarLogin().catch(e => {
+    document.getElementById('msg').innerHTML =
+      'No se pudo entrar con Spotify: ' + String(e.message).replace(/</g, '&lt;') +
+      '<br><a href="/#/jams">Volver a JAM Portal</a>';
+  });
+</script>
+</body>
+</html>

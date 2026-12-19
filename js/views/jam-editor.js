@@ -24,6 +24,8 @@ import { borrarJam } from './jams.js';
 import { setlistATexto, textoASetlist } from '../setlist-texto.js';
 import { refrescar, accionesDePagina } from '../app.js';
 import { dialogoLink, dialogoRespaldos } from './compartir-jam.js';
+import { dialogoSpotify } from './spotify-jam.js';
+import { tomarPendiente } from '../spotify-sync.js';
 import { estadoInicial, filtrosMagicList, generarPropuesta, propuestaAItems } from '../magiclist.js';
 
 /* ============================================================
@@ -2001,6 +2003,10 @@ export function vistaEditor(jamId) {
       onclick: () => { location.hash = `#/tecnica/${jam.id}`; },
     }, '⊞ Técnica'),
     h('button.btn.sm.secundaria', { onclick: () => copiar(comoTexto()) }, '📋 Copiar lista'),
+    h('button.btn.sm.secundaria', {
+      title: 'Armar o poner al día una playlist de Spotify con los temas de la jam',
+      onclick: () => dialogoSpotify(jam, store),
+    }, '♫ Spotify'),
     /* En el celular estos dos están en el ⋯, que arriba de 820px no existe:
        la barra de acciones es el único lugar donde se los ve con el mouse. */
     h('button.btn.sm.secundaria', {
@@ -2038,6 +2044,7 @@ export function vistaEditor(jamId) {
     hojaAcciones(jam.nombre || 'Jam', [
       { icono: '☰', texto: 'Verla como lista', onClick: () => { location.hash = '#/jams/' + jam.id; } },
       { icono: '📋', texto: 'Copiar la lista', onClick: () => copiar(comoTexto()) },
+      { icono: '♫', texto: 'Sincronizar con Spotify', onClick: () => dialogoSpotify(jam, store) },
       { icono: '🔗', texto: 'Link para compartir esta jam', onClick: () => dialogoLink(jam) },
       /* refrescar() y no pintarTodo(): sincronizar() reemplaza los objetos del
          estado, así que la `jam` que esta vista capturó al construirse queda
@@ -2077,6 +2084,9 @@ export function vistaEditor(jamId) {
   /* la tarjeta recién existe cuando esto se monta, así que la densidad
      se aplica un tick después */
   setTimeout(aplicarDensidad, 0);
+
+  /* volviendo del login de Spotify: se sigue donde se había quedado */
+  if (tomarPendiente(jam.id)) setTimeout(() => dialogoSpotify(jam, store), 0);
 
   return frag(
     h('div.page-head', {},
