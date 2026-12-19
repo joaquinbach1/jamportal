@@ -11,7 +11,7 @@ import { store, norm, esNueva, FRANJA_LABEL } from '../store.js';
 import { PUESTOS, INVITADO, iconoDe, formacionPorDefecto, musicosDe } from '../musicos.js';
 import {
   h, frag, clear, poner, field, input, select, personPicker, toast, modal, confirmar, songAutocomplete, hojaAcciones,
-  catPill, catCorta, franjaDot, fechaLinda, copiar, debounce, nombreDeMail, avatar,
+  catPill, catCorta, franjaDot, fechaLinda, copiar, debounce, nombreDeMail, avatar, iconoSpotify,
 } from '../ui.js';
 import { buscarEnWeb, webAResultado, temasDeArtista } from '../lookup.js';
 import { buscarCifra, urlBusqueda } from '../cifra.js';
@@ -2006,7 +2006,7 @@ export function vistaEditor(jamId) {
     h('button.btn.sm.secundaria', {
       title: 'Armar o poner al día una playlist de Spotify con los temas de la jam',
       onclick: () => dialogoSpotify(jam, store),
-    }, '♫ Spotify'),
+    }, iconoSpotify(), ' Spotify'),
     /* En el celular estos dos están en el ⋯, que arriba de 820px no existe:
        la barra de acciones es el único lugar donde se los ve con el mouse. */
     h('button.btn.sm.secundaria', {
@@ -2044,7 +2044,7 @@ export function vistaEditor(jamId) {
     hojaAcciones(jam.nombre || 'Jam', [
       { icono: '☰', texto: 'Verla como lista', onClick: () => { location.hash = '#/jams/' + jam.id; } },
       { icono: '📋', texto: 'Copiar la lista', onClick: () => copiar(comoTexto()) },
-      { icono: '♫', texto: 'Sincronizar con Spotify', onClick: () => dialogoSpotify(jam, store) },
+      { icono: iconoSpotify(), clase: 'spotify', texto: 'Sincronizar con Spotify', onClick: () => dialogoSpotify(jam, store) },
       { icono: '🔗', texto: 'Link para compartir esta jam', onClick: () => dialogoLink(jam) },
       /* refrescar() y no pintarTodo(): sincronizar() reemplaza los objetos del
          estado, así que la `jam` que esta vista capturó al construirse queda

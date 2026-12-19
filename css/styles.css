@@ -1398,6 +1398,8 @@ body.en-vivo { background: var(--live-fondo); }
 /* el bajo dibujado: se alinea con el texto como lo haría un emoji */
 .ico-bajo { display: inline-flex; vertical-align: -2px; }
 .ico-bajo svg { display: block; }
+.ico-spotify { display: inline-flex; vertical-align: -3px; color: var(--spotify); }
+.ico-spotify svg { display: block; }
 
 /* la nota de uno, en el vivo: destacada pero sin robarle el lugar al tema */
 .live-nota {
