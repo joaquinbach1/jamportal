@@ -2455,7 +2455,11 @@ body.modo-link .mv-btn-cab.mas { display: none; }
   font-family: var(--mono); font-size: 11.5px; color: var(--txt-3);
 }
 .mv-txt {
-  flex: 1 1 auto; min-width: 0;
+  /* base 0 y no auto: la fila envuelve (por las notas de abajo) y con
+     base auto un título largo pedía su ancho entero y se iba a otro
+     renglón, arrastrando la hora y el Spotify. Con 0 se queda en el
+     renglón y corta con "…". */
+  flex: 1 1 0; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font-size: var(--f-tit); line-height: 1.3;
 }
