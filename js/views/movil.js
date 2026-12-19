@@ -1358,7 +1358,10 @@ export function vistaMovil(jamId) {
     const margen = 90;
     const alto = window.innerHeight;
     let d = 0;
-    if (arrastre.y < margen) d = -Math.ceil((margen - arrastre.y) / 6);
+    /* arriba el borde no es el de la pantalla sino el de la franja pegada */
+    const fija = cont.querySelector('.mv-fija');
+    const techo = Math.max(margen, fija ? fija.getBoundingClientRect().bottom + 30 : 0);
+    if (arrastre.y < techo) d = -Math.ceil((techo - arrastre.y) / 6);
     else if (arrastre.y > alto - margen) d = Math.ceil((arrastre.y - (alto - margen)) / 6);
     if (d) {
       const antes = window.scrollY;
@@ -1710,7 +1713,11 @@ export function vistaMovil(jamId) {
           h('h1', {}, jam.nombre || 'Jam sin nombre'),
           h('div.mv-cab-sub', {},
             [jam.fecha ? fechaLinda(jam.fecha) : '', jam.lugar].filter(Boolean).join(' · ')
-            || 'sin fecha')),
+            || 'sin fecha'))),
+      /* Los íconos van en su propia franja y no dentro de la cabecera: un
+         sticky no sale de su contenedor, y ahí se iba con el título. El
+         buscador va adentro para pegarse junto con ellos y no encima. */
+      h('div.mv-fija', {},
         h('div.mv-cab-acc', {},
           /* buscar es leer: va siempre, también por el link y cerrada */
           h('button.mv-btn-cab.icono' + (busqueda !== null ? '.on' : ''), {
@@ -1759,16 +1766,15 @@ export function vistaMovil(jamId) {
           h('button.mv-btn-cab.icono.mas', {
             title: 'Más acciones',
             onclick: menu,
-          }, '⋯'))),
+          }, '⋯')),
+        busqueda !== null ? barraBuscar : null),
       tira(plan, dialogoHorario, pintar, {
         nuevas: verNuevas() && nuevos.length
           ? { n: nuevos.length, pct: Math.round((nuevos.length / (plan.temas || 1)) * 100) }
           : null,
         soloNuevas,
         alFiltrarNuevas: () => { soloNuevas = !soloNuevas; pintar(); },
-      }),
-      /* el append nativo escribe «null»: la barra entra con spread */
-      ...(busqueda !== null ? [barraBuscar] : []));
+      }));
 
     if (!plan.filas.length) {
       cont.appendChild(h('div.empty', {},
