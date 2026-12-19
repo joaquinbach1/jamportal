@@ -103,6 +103,10 @@ const verNotas = () => localStorage.getItem(CLAVE_NOTAS) === '1';
 const CLAVE_T = 'jamportal.movil.tempo';
 const verTempo = () => localStorage.getItem(CLAVE_T) !== '0';
 
+/* la letra de las notas en la hoja de solo lectura */
+const CLAVE_ZOOM = 'jamportal.movil.notaZoom';
+const ZOOM_MIN = 0.8, ZOOM_MAX = 1.8, ZOOM_PASO = 0.15;
+
 const CLAVE_N = 'jamportal.movil.nuevas';
 const verNuevas = () => localStorage.getItem(CLAVE_N) !== '0';
 
@@ -472,10 +476,33 @@ export function vistaMovil(jamId) {
             h('div.hd-nota-leer-txt', {}, t.trim())))
         : [h('div.hd-nota-leer-vacia', {}, 'Sin notas para este tema')]));
 
+    /* El tamaño de la letra de las notas: A− / A+ arriba a la derecha,
+       sutiles, y queda guardado en este teléfono. Se lee parado, con
+       poca luz y a veces lejos del atril. */
+    const escala = () => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN,
+      parseFloat(localStorage.getItem(CLAVE_ZOOM)) || 1));
+    const aplicar = v => {
+      v = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, v)) * 100) / 100;
+      localStorage.setItem(CLAVE_ZOOM, String(v));
+      detalle.style.setProperty('--nota-esc', v);
+    };
+    aplicar(escala());
+
     hojaAcciones(s.titulo, [
       { icono: '⋯', texto: 'Ver el resto del menú',
         onClick: () => hojaTemaCompleta(f, sacar, ponerCantantes, alternarEnsayada, traerItem) },
     ], { detalle });
+
+    const tit = document.querySelector('#modalRoot .hoja-titulo');
+    if (tit) {
+      const texto = tit.textContent;
+      clear(tit);
+      tit.classList.add('con-zoom');
+      tit.append(
+        h('span.hoja-titulo-txt', {}, texto),
+        h('button.hd-zoom', { title: 'Letra más chica', onclick: () => aplicar(escala() - ZOOM_PASO) }, 'A−'),
+        h('button.hd-zoom.mas', { title: 'Letra más grande', onclick: () => aplicar(escala() + ZOOM_PASO) }, 'A+'));
+    }
   }
 
   function hojaTemaCompleta(f, sacar, ponerCantantes, alternarEnsayada, traerItem) {

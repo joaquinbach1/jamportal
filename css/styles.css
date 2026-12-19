@@ -2654,10 +2654,20 @@ body.mv-arrastrando-algo { user-select: none; -webkit-user-select: none; }
   text-transform: uppercase; color: var(--txt-3); margin-bottom: 3px;
 }
 .hd-nota-leer-txt {
-  font-size: 15px; line-height: 1.45; color: var(--txt);
+  font-size: calc(15px * var(--nota-esc, 1)); line-height: 1.45; color: var(--txt);
   border-left: 2px solid var(--acc-2); padding: 1px 0 1px 9px;
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
+/* A− / A+ en el título de la hoja: chiquitos y apagados */
+.hoja-titulo.con-zoom { display: flex; align-items: center; gap: 4px; padding-right: 8px; }
+.hoja-titulo-txt { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hd-zoom {
+  flex: none; background: none; border: 1px solid var(--line-soft); border-radius: 7px;
+  color: var(--txt-3); font: inherit; font-size: 11.5px; font-weight: 600;
+  padding: 3px 8px; cursor: pointer;
+}
+.hd-zoom.mas { font-size: 14px; padding: 1px 7px; }
+.hd-zoom:active { color: var(--txt); background: var(--hover); }
 .hd-nota-leer-vacia { font-size: 13.5px; color: var(--txt-3); }
 .hd-nota {
   margin-top: 3px; padding-top: 8px; border-top: 1px solid var(--line-soft);
