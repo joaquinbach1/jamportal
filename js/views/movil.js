@@ -106,6 +106,8 @@ const verTempo = () => localStorage.getItem(CLAVE_T) !== '0';
 /* la letra de las notas en la hoja de solo lectura */
 const CLAVE_ZOOM = 'jamportal.movil.notaZoom';
 const ZOOM_MIN = 0.8, ZOOM_MAX = 1.8, ZOOM_PASO = 0.15;
+/* y la de la lista entera, aparte: una cosa es leer una nota y otra la lista */
+const CLAVE_ZOOM_L = 'jamportal.movil.listaZoom';
 
 const CLAVE_N = 'jamportal.movil.nuevas';
 const verNuevas = () => localStorage.getItem(CLAVE_N) !== '0';
@@ -310,6 +312,15 @@ export function vistaMovil(jamId) {
   let soloNuevas = false;
 
   const cont = h('div.movil', { dataset: { d: densidad() } });
+  /* el tamaño de la letra de la lista, de A− / A+ */
+  const escLista = () => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN,
+    parseFloat(localStorage.getItem(CLAVE_ZOOM_L)) || 1));
+  const ponerEscLista = v => {
+    v = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, v)) * 100) / 100;
+    localStorage.setItem(CLAVE_ZOOM_L, String(v));
+    cont.style.setProperty('--mv-esc', v);
+  };
+  ponerEscLista(escLista());
   const lista = h('div.mv-lista');
 
   function guardar() { store.commit(); }
@@ -1713,7 +1724,16 @@ export function vistaMovil(jamId) {
           h('h1', {}, jam.nombre || 'Jam sin nombre'),
           h('div.mv-cab-sub', {},
             [jam.fecha ? fechaLinda(jam.fecha) : '', jam.lugar].filter(Boolean).join(' · ')
-            || 'sin fecha'))),
+            || 'sin fecha')),
+        /* La letra de la lista, más chica o más grande: sutil, arriba a la
+           derecha, y queda guardada en este teléfono. Va al lado del
+           título y no en la franja de íconos, que en el teléfono ya va
+           llena: ahí la hacía saltar a dos renglones. */
+        h('span.mv-zoom', {},
+          h('button.mv-zoom-btn', { title: 'Letra más chica',
+            onclick: () => ponerEscLista(escLista() - ZOOM_PASO) }, 'A−'),
+          h('button.mv-zoom-btn.mas', { title: 'Letra más grande',
+            onclick: () => ponerEscLista(escLista() + ZOOM_PASO) }, 'A+'))),
       /* Los íconos van en su propia franja y no dentro de la cabecera: un
          sticky no sale de su contenedor, y ahí se iba con el título. El
          buscador va adentro para pegarse junto con ellos y no encima. */
