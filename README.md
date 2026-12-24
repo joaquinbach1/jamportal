@@ -55,6 +55,8 @@ js/app.js             router por hash
 js/views/login.js     la puerta: solo aparece contra la base compartida
 js/views/usuario.js   el chip con tu mail y el menú para salir
 js/views/miembros.js  administrar quién entra (solo para admins)
+js/librito.js         La Portal Jam Band (#/librito): se lee sin cuenta. Textos y fotos en librito/
+js/librito-gestos.js  las frases que hacen lo que dicen (css/librito.css, fonts/)
 js/views/movil.js     la jam en el celular: un renglón por tema y el horario
 js/views/             una vista por pantalla
 js/duracion.js        cuánto dura la jam y a qué hora termina

@@ -19,6 +19,7 @@ import { vistaTecnica } from './views/tecnica.js';
 import { vistaIdeas }   from './views/ideas.js';
 import { vistaSingers } from './views/singers.js';
 import { vistaStats }   from './views/stats.js';
+import { vistaLibrito } from './views/librito.js';
 import { vistaData }    from './views/data.js';
 import { vistaLogin, hayQueEntrar } from './views/login.js';
 import { montarUsuario } from './views/usuario.js';
@@ -48,6 +49,7 @@ const RUTAS = [
   [/^\/ideas$/,      () => vistaIdeas(),       'ideas'],
   [/^\/singers$/,    () => vistaSingers(),     'singers'],
   [/^\/stats$/,      () => vistaStats(),       'stats'],
+  [/^\/librito$/,    () => vistaLibrito(),     'librito'],
   [/^\/data$/,       () => vistaData(),        'data'],
 ];
 
@@ -114,6 +116,17 @@ async function pintarCompartido(paquete) {
   view.appendChild(vistaLetrasCompartidas(datos));
   if (datos && datos.n) document.title = datos.n + ' — Letras';
   window.scrollTo({ top: 0 });
+}
+
+/** El librito se lee sin cuenta: es lo único que se ve sin entrar. */
+const pideLibrito = () => location.hash === '#/librito';
+function pintarLibritoSuelto() {
+  document.body.classList.add('modo-compartido');
+  rutaActual = '/librito';
+  document.title = 'La Portal Jam Band';
+  clear(view).appendChild(vistaLibrito());
+  /* Cualquier otra dirección sí necesita cuenta: que arranque de cero. */
+  window.addEventListener('hashchange', () => location.reload());
 }
 
 function render(forzar = false) {
@@ -305,6 +318,7 @@ $('#temaSlot').appendChild(botonTema(h));
      el RLS no va a devolver ni una fila. */
   try {
     if (await hayQueEntrar()) {
+      if (pideLibrito()) { pintarLibritoSuelto(); return; }
       document.body.classList.add('en-login');
       await vistaLogin(view, () => location.reload());
       return;
@@ -314,6 +328,7 @@ $('#temaSlot').appendChild(botonTema(h));
   }
 
   await store.init();
+  if (pideLibrito() && (store.problema || store.sinPermiso)) { pintarLibritoSuelto(); return; }
 
   /* Si la base no contestó, la app frena acá y lo dice. Antes caía sin
      avisar al repertorio guardado en este navegador —otro repertorio,
