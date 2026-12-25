@@ -355,6 +355,10 @@ que con él no había forma de saber siquiera de qué jam se trataba. El precio 
 que el token ahora viaja en el path y queda en los logs de acceso de Vercel; con
 el hash no pasaba, y no hay forma de tener las dos cosas.
 
+El librito hace lo mismo con `/librito` (`api/librito.js`), y mientras se lo mira la
+barra de direcciones dice eso, para que el link copiado de ahí tenga tarjeta. Las
+imágenes están en Cloudinary; en las fiestas va la navideña.
+
 Pide los datos a `resumen_publico()` y no a `estado_publico()`: aquella devuelve
 el repertorio entero (289 kB) porque la app necesita poder buscar; la tarjeta
 solo necesita los títulos de esta jam, y eso son 800 bytes. Cada reenvío del link

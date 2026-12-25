@@ -120,9 +120,22 @@ async function pintarCompartido(paquete) {
 
 /** El librito se lee sin cuenta: es lo único que se ve sin entrar. */
 const pideLibrito = () => location.hash === '#/librito';
+
+/** Mientras se mira el librito la dirección dice `/librito`: así, el que la
+    copia de la barra pasa el link que tiene tarjeta (api/librito.js). En las
+    demás pantallas vuelve a ser la de siempre. En local no hay funciones y
+    esa dirección no existe, así que no se toca. */
+function acomodarDireccion() {
+  const { hostname, pathname, search, hash } = location;
+  if (hostname === 'localhost' || !['/', '/librito'].includes(pathname)) return;
+  const camino = pideLibrito() ? '/librito' : '/';
+  if (pathname !== camino) history.replaceState(history.state, '', camino + search + hash);
+}
+
 function pintarLibritoSuelto() {
   document.body.classList.add('modo-compartido');
   rutaActual = '/librito';
+  acomodarDireccion();
   document.title = 'La Portal Jam Band';
   clear(view).appendChild(vistaLibrito());
   /* Cualquier otra dirección sí necesita cuenta: que arranque de cero. */
@@ -150,6 +163,7 @@ function render(forzar = false) {
      nada que recortar. */
   if (mismaRuta) view.style.minHeight = view.offsetHeight + 'px';
   rutaActual = ruta;
+  acomodarDireccion();
 
   /* Puede llegar acá navegando dentro de la app (el hash cambia y la
      página no recarga), así que se atiende también desde el router. */
@@ -194,6 +208,9 @@ function render(forzar = false) {
 }
 
 window.addEventListener('hashchange', () => render());
+/* Volver atrás hacia `/librito` cambia también el camino, y ahí el navegador
+   no avisa con hashchange. */
+window.addEventListener('popstate', () => render());
 
 /* Cuando alguien más cambia algo en la base compartida, refrescamos la vista.
    Si estás escribiendo en un campo no te interrumpimos: avisamos y listo. */

@@ -5,6 +5,10 @@
     {
       "source": "/j/:token",
       "destination": "/api/jam?token=:token"
+    },
+    {
+      "source": "/librito",
+      "destination": "/api/librito"
     }
   ]
 }
