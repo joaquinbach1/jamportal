@@ -2,8 +2,8 @@
    librito/tinta.js — cómo se imprime en una hoja
    ------------------------------------------------------------
    Todas las hojas miden 1000 × 1360, sin importar a qué tamaño se
-   dibujen después. Dos letras: League Gothic para lo que grita y
-   Piazzolla para la prosa.
+   dibujen después. League Gothic para la tapa, Piazzolla para la prosa,
+   y el nombre de cada jam con la letra de su flyer (ver mundos.js).
    ============================================================ */
 
 export const ANCHO = 1000;
@@ -18,6 +18,9 @@ export const letrasListas = () => Promise.all([
   document.fonts.load('40px "League Gothic"'),
   document.fonts.load('400 40px Piazzolla'),
   document.fonts.load('800 40px Piazzolla'),
+  document.fonts.load('40px Shrikhand'),
+  document.fonts.load('40px "Climate Crisis"'),
+  document.fonts.load('800 40px Outfit'),
 ]).catch(() => {});
 
 /** Los renglones ocupan todo el ancho y entre todos llenan la caja, como los
@@ -111,8 +114,7 @@ export function pie(ctx, texto, x, y, { color = NEGRO, w = 800, lado = 'left', c
 
 /* ---------- la prosa ---------- */
 
-const CUERPO = 37, PASO = 52;
-const letra = p => `${p.b ? 800 : 440} ${CUERPO}px ${PROSA}`;
+const letra = (p, cuerpo) => `${p.b ? 800 : 500} ${cuerpo}px ${PROSA}`;
 
 /** Parte la prosa en palabras, con su formato de WhatsApp (*negrita* y
     ~tachado~) y con las frases que se mueven marcadas. */
@@ -136,37 +138,40 @@ function palabras(texto, gestos) {
   const out = [];
   let p = [];
   for (const l of letras) {
-    if (l.c === ' ') { if (p.length) out.push(p); p = []; } else p.push(l);
+    if (/\s/.test(l.c)) { if (p.length) out.push(p); p = []; } else p.push(l);
   }
   if (p.length) out.push(p);
   return out.map(ls => ({ ls, t: ls.map(l => l.c).join(''), b: ls[0].b, gesto: ls.some(l => l.gesto) }));
 }
 
-/** Acomoda los párrafos en hojas. Cada hoja es una lista de renglones. */
-export function componer(parrafos, gestos, { ancho, primera, resto }) {
-  const ctx = document.createElement('canvas').getContext('2d');
-  const hojas = [[]];
+function renglonesDe(ctx, texto, gestos, ancho, cuerpo) {
+  const paso = Math.round(cuerpo * 1.36), out = [];
   let y = 0;
-  const entra = () => (hojas.length === 1 ? primera : resto);
-  const poner = (renglon) => {
-    if (y + PASO > entra()) { hojas.push([]); y = 0; }
-    hojas[hojas.length - 1].push({ y: y + PASO * 0.74, ...renglon });
-    y += PASO;
-  };
-  parrafos.forEach((texto, n) => {
-    ctx.font = letra({});
+  const poner = linea => { out.push({ y: y + paso * 0.76, linea }); y += paso; };
+  texto.split('\n').forEach((parrafo, n) => {
+    if (n) y += paso * 0.5;
+    ctx.font = letra({}, cuerpo);
     const esp = ctx.measureText(' ').width;
-    let linea = [], x = n ? 52 : 0;        // sangría, menos en el primero
-    for (const p of palabras(texto, gestos)) {
-      ctx.font = letra(p);
+    let linea = [], x = 0;
+    for (const p of palabras(parrafo, gestos)) {
+      ctx.font = letra(p, cuerpo);
       const w = ctx.measureText(p.t).width;
-      if (linea.length && x + w > ancho) { poner({ linea }); linea = []; x = 0; }
+      if (linea.length && x + w > ancho) { poner(linea); linea = []; x = 0; }
       linea.push({ ...p, x, w });
       x += w + esp;
     }
-    if (linea.length) poner({ linea });
+    if (linea.length) poner(linea);
   });
-  return hojas;
+  return { renglones: out, alto: y, cuerpo };
+}
+
+/** Acomoda un pasaje en una sola hoja, con la letra más grande que entre. */
+export function componer(texto, gestos, { ancho, alto, mayor = 62, menor = 30 }) {
+  const ctx = document.createElement('canvas').getContext('2d');
+  for (let c = mayor; ; c--) {
+    const r = renglonesDe(ctx, texto, gestos, ancho, c);
+    if (r.alto <= alto || c <= menor) return r;
+  }
 }
 
 const azar = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
@@ -181,18 +186,19 @@ const GESTO = {
   tiembla: (i) => ({ dy: (azar(i) - 0.5) * 9, r: (azar(i + 9) - 0.5) * 0.24 }),
   descose: (i) => ({ dy: (azar(i + 3) - 0.5) * 13, r: (azar(i + 5) - 0.5) * 0.5 }),
   infla: (i, n) => ({ k: 1 + 0.32 * Math.sin(Math.PI * (i + 0.5) / n) }),
-  apaga: (i, n) => ({ a: 1 - 0.78 * i / n }),
-  palido: () => ({ a: 0.42 }),
+  apaga: (i, n) => ({ a: 1 - 0.65 * i / n }),
+  palido: () => ({ a: 0.55 }),
   eco: () => ({ eco: true }),
   granizo: (i) => ({ dy: azar(i) * 15 - 3, r: (azar(i + 2) - 0.5) * 0.4 }),
-  grande: () => ({ rojo: true }),
+  grande: () => ({ acento: true }),
 };
 
-export function prosa(ctx, renglones, x0, y0, color = NEGRO) {
+export function prosa(ctx, { renglones, cuerpo }, x0, y0, color, acento) {
+  const escala = cuerpo / 37;
   ctx.save();
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   for (const r of renglones) for (const p of r.linea) {
-    ctx.font = letra(p);
+    ctx.font = letra(p, cuerpo);
     const y = y0 + r.y, x = x0 + p.x;
     ctx.fillStyle = color;
     if (!p.gesto) ctx.fillText(p.t, x, y);
@@ -204,11 +210,11 @@ export function prosa(ctx, renglones, x0, y0, color = NEGRO) {
         const lx = x + ctx.measureText(hasta + l.c).width - w;
         hasta += l.c;
         ctx.save();
-        ctx.translate(lx + w / 2, y + (g.dy || 0));
+        ctx.translate(lx + w / 2, y + (g.dy || 0) * escala);
         if (g.r) ctx.rotate(g.r);
         if (g.k) ctx.scale(g.k, g.k);
-        ctx.fillStyle = g.rojo ? ROJO : color;
-        if (g.eco) { ctx.globalAlpha = 0.16; ctx.fillStyle = ROJO; ctx.fillText(l.c, -w / 2 + 9, 6); ctx.globalAlpha = 0.3; ctx.fillText(l.c, -w / 2 + 5, 3); ctx.globalAlpha = 1; ctx.fillStyle = color; }
+        ctx.fillStyle = g.acento ? acento : color;
+        if (g.eco) { ctx.globalAlpha = 0.25; ctx.fillStyle = acento; ctx.fillText(l.c, -w / 2 + 9, 6); ctx.globalAlpha = 0.45; ctx.fillText(l.c, -w / 2 + 5, 3); ctx.globalAlpha = 1; ctx.fillStyle = color; }
         ctx.globalAlpha = g.a || 1;
         ctx.fillText(l.c, -w / 2, 0);
         ctx.restore();
@@ -217,7 +223,7 @@ export function prosa(ctx, renglones, x0, y0, color = NEGRO) {
     if (p.ls.some(l => l.s)) {
       const a = p.ls.findIndex(l => l.s), b = p.ls.length - [...p.ls].reverse().findIndex(l => l.s);
       const xa = x + ctx.measureText(p.ls.slice(0, a).map(l => l.c).join('')).width;
-      ctx.fillRect(xa, y - 11, ctx.measureText(p.ls.slice(a, b).map(l => l.c).join('')).width, 2.5);
+      ctx.fillRect(xa, y - cuerpo * 0.3, ctx.measureText(p.ls.slice(a, b).map(l => l.c).join('')).width, 2.5);
     }
   }
   ctx.restore();

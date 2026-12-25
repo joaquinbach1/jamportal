@@ -33,16 +33,23 @@ function temasDe(cap) {
   });
 }
 
+/* En el libro cada hoja lleva un pasaje. Los que tienen `sigue` son del
+   mismo párrafo que el anterior: acá se vuelven a unir. */
+const parrafosDe = t => t.pasajes
+  .map((p, i) => (i ? (p.sigue ? ' ' : '\n') : '') + p.texto).join('').split('\n');
+const fecha = iso => new Date(`${iso}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+
 /** Todo lo escrito, sin libro: para lectores de pantalla y para quien
     prefiera leerlo de corrido. */
 const textoCorrido = lib => h('article.lib-corrido', {},
   h('h1', {}, lib.titulo), h('p', {}, 'Prosas de ' + lib.autor),
   lib.capitulos.map(c => h('section', {}, h('h2', {}, c.titulo),
-    c.textos.flatMap(t => t.parrafos.map(p => h('p', {}, p.replace(/[*~]/g, '')))))));
+    h('p', {}, fecha(c.fecha)), c.textos.flatMap(parrafosDe).map(p => h('p', {}, p.replace(/[*~]/g, ''))))));
 
 /* El libro sigue vivo mientras se lo mira: si alguien edita una jam la
    vista se redibuja, y no tiene por qué cerrarse solo. */
 let vivo = null;
+let trayendo = null;                    // el nodo, mientras el libro se arma
 let dondeIba = null;
 
 function soltarSiSeFue() {
@@ -99,17 +106,20 @@ async function montar(nodo, lib) {
   document.addEventListener('keydown', tecla);
   window.addEventListener('hashchange', soltarSiSeFue);
   vivo = { nodo, libro, tecla };
+  trayendo = null;
   soltarSiSeFue();                      // por si se fue mientras cargaba
 }
 
 export function vistaLibrito() {
   if (vivo) return vivo.nodo;
+  if (trayendo) return trayendo;
 
   const nodo = h('div.librito', {}, h('p.lib-espera', {}, 'Trayendo el libro…'));
   const traer = () => leerLibrito()
     .then(lib => montar(nodo, lib).catch(err => {
       /* Sin 3D igual se puede leer. */
       console.error(err);
+      trayendo = null;
       nodo.classList.add('en-texto', 'sin-libro');
       clear(nodo).appendChild(textoCorrido(lib));
     }))
@@ -119,6 +129,7 @@ export function vistaLibrito() {
         h('p', {}, 'No pude traer el libro. Puede ser la conexión.'),
         h('button', { onclick: traer }, 'Reintentar')));
     });
+  trayendo = nodo;
   traer();
   return nodo;
 }

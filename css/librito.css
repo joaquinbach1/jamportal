@@ -5,10 +5,14 @@
    libro lo dibuja js/librito/; acá está solo lo que lo rodea, igual en
    los dos temas.
 
-   Letras: League Gothic y Piazzolla, las dos libres (fonts/OFL-*.txt).
+   Letras, todas libres (fonts/OFL-*.txt): League Gothic en la tapa,
+   Piazzolla en la prosa y en cada jam la de su flyer.
    ============================================================ */
 @font-face { font-family: "League Gothic"; src: url(../fonts/league-gothic.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Piazzolla; src: url(../fonts/piazzolla.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Climate Crisis"; src: url(../fonts/climate-crisis.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Shrikhand; src: url(../fonts/shrikhand.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Outfit; src: url(../fonts/outfit.woff2) format("woff2"); font-weight: 800; font-display: swap; }
 
 .view:has(.librito), body.modo-compartido .view:has(.librito) { padding: 0; max-width: none; margin: 0; width: 100%; }
 
