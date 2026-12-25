@@ -8,11 +8,16 @@
    de 0 a 1), cuántas hojas ya cayeron a la izquierda y qué tan pasada va
    cada hoja en el aire. Cada cuadro reacomoda la geometría a partir de
    ellos, y cuando nada cambia no se dibuja: el teléfono descansa.
+
+   En pantalla ancha se ven las dos páginas. En una angosta va una por
+   vez y la cámara no se corre: las hojas están impresas de un solo lado,
+   así pasar la hoja es pasar la página.
    ============================================================ */
 
 import { ANCHO, ALTO, NEGRO, ROJO, GRITO, cartel, tapar, granear } from './tinta.js';
 import { imprimir } from './paginas.js';
 import { dibujarAlfombra } from './alfombra.js';
+import { TEJIDO, nevarLetras, adornar } from './navidad.js';
 
 const H = ALTO / ANCHO;            // alto de la hoja, con ancho 1
 const GROSOR = 0.115;              // todas las hojas juntas
@@ -24,8 +29,13 @@ const entre = (v, a, b) => Math.min(b, Math.max(a, v));
 const mezcla = (a, b, t) => a + (b - a) * t;
 const suave = t => t * t * (3 - 2 * t);
 
-export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambiar, quieto, inicio = -1 }) {
-  const N = paginas.length / 2;                // hojas
+export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambiar, quieto, inicio = -1, navidad = false, modo = 'pasar' }) {
+  /* Qué página va en cada cara; null es un dorso en blanco. */
+  const DE_A_DOS = paginas.map((_, n) => n);
+  const DE_A_UNA = DE_A_DOS.filter(n => !paginas[n].soloDeADos).flatMap(n => [n, null]);
+  let sola = false;                            // una página por vez
+  let caras = DE_A_DOS;
+  let N = caras.length / 2;                    // hojas
   const render = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
   render.shadowMap.enabled = true;
   render.shadowMap.type = T.PCFShadowMap;
@@ -76,20 +86,29 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
   };
   const foto = archivo => { const p = bajadas.get(archivo); return p && p.lista ? p.img : null; };
 
+  const tDorso = aTextura(lienzoDe(256, 348, (g, w, h) => {
+    g.fillStyle = '#efe9dc'; g.fillRect(0, 0, w, h); granear(g, 0, 0, w, h, 0.18);
+    const s = g.createLinearGradient(w, 0, w * 0.86, 0);
+    s.addColorStop(0, 'rgba(0,0,0,.35)'); s.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = s; g.fillRect(0, 0, w, h);
+  }));
+
   let anchoTex = 1024;
   const hojas = new Map();                     // n de página → { tex, usada }
   let reloj = 0;
-  function textura(n) {
+  function textura(c) {
+    const n = caras[c];
+    if (n == null) return tDorso;
     let e = hojas.get(n);
     if (!e) {
       const pg = paginas[n];
-      const c = lienzoDe(anchoTex, Math.round(anchoTex * H), () => {});
-      const ctx = c.getContext('2d');
+      const papel = lienzoDe(anchoTex, Math.round(anchoTex * H), () => {});
+      const ctx = papel.getContext('2d');
       const pintar = () => {
-        ctx.setTransform(c.width / ANCHO, 0, 0, c.height / ALTO, 0, 0);
-        imprimir(ctx, paginas, n, foto);
+        ctx.setTransform(papel.width / ANCHO, 0, 0, papel.height / ALTO, 0, 0);
+        imprimir(ctx, paginas, n, foto, sola);
       };
-      e = { tex: aTextura(c), viva: true };
+      e = { tex: aTextura(papel), viva: true };
       hojas.set(n, e);
       const fotos = (pg.fotos || []).map(bajar);
       pintar();
@@ -105,9 +124,10 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
   }
   function limpiar() {
     if (hojas.size <= 14) return;
+    const visibles = new Set([...enUso].map(c => caras[c]));
     const viejas = [...hojas].sort((a, b) => a[1].usada - b[1].usada).slice(0, hojas.size - 14);
     for (const [n, e] of viejas) {
-      if (enUso.has(n)) continue;
+      if (visibles.has(n)) continue;
       e.viva = false; e.tex.dispose(); hojas.delete(n);
     }
   }
@@ -115,7 +135,7 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
   /* ---------- la alfombra ---------- */
 
   const alfombra = new T.Mesh(new T.PlaneGeometry(4.6, 3.6),
-    new T.MeshLambertMaterial({ map: aTextura(dibujarAlfombra()) }));
+    new T.MeshLambertMaterial({ map: aTextura(dibujarAlfombra(navidad ? TEJIDO : undefined)) }));
   alfombra.position.z = -TAPA - 0.002;
   alfombra.receiveShadow = true;
   const piso = new T.Mesh(new T.PlaneGeometry(30, 30), new T.MeshLambertMaterial({ color: '#0b0808' }));
@@ -150,6 +170,7 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     const s = g.createLinearGradient(0, H1 * 0.45, 0, H1);
     s.addColorStop(0, 'rgba(8,6,6,0)'); s.addColorStop(0.4, 'rgba(8,6,6,.62)'); s.addColorStop(1, 'rgba(8,6,6,.8)');
     g.fillStyle = s; g.fillRect(0, 0, W1, H1);
+    if (navidad) nevarLetras(g, titulo);
     titulo(g, ROJO);
     /* El surco de la bisagra. */
     const b = g.createLinearGradient(20, 0, 62, 0);
@@ -196,6 +217,8 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
   const libro = new T.Group();
   libro.add(delante, detras, lomo);
   escena.add(libro);
+
+  const adornos = navidad ? adornar({ T, escena, tapa: delante, H, quieto }) : null;
 
   /* ---------- superficies ---------- */
 
@@ -248,6 +271,7 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
         frente.geometry.computeVertexNormals();      // la normal es compartida
       },
       ver(a, b) { frente.visible = a; dorso.visible = b; },
+      mover(y, giro) { for (const m of [frente, dorso]) { m.position.y = y; m.rotation.z = giro; } },
       vestir(a, b) {
         for (const [m, n] of [[frente, a], [dorso, b]]) {
           if (n == null || m.n === n) continue;
@@ -322,11 +346,9 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
 
   /* ---------- en qué está el libro ---------- */
 
-  let destino = entre(inicio, -1, N + 1);       // -1 cerrado, 0..N abierto en ese pliego, N+1 dado vuelta
-  let lado = 'D';                               // en pantalla angosta, qué página se mira
-  let angosta = false;
-  let abre = destino >= 0 ? 1 : 0, cierra = destino > N ? 1 : 0;
-  let base = entre(destino, 0, N);              // hojas que ya cayeron a la izquierda
+  let destino = -1;                             // -1 cerrado, 0..N abierto en ese pliego, N+1 dado vuelta
+  let abre = 0, cierra = 0;
+  let base = 0;                               // hojas que ya cayeron a la izquierda
   let vuelo = [];                               // { t, recto, verso, peso } desde la hoja `base`
   let salto = null;                             // mientras se saltea: qué queda fijo a cada lado
   let pendiente = null;
@@ -334,10 +356,26 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
 
   const pliego = () => entre(destino, 0, N);
 
-  function ir(d, l) {
-    if (salto) { pendiente = [d, l]; return; }
+  /** Las páginas que se ven con el libro abierto en el pliego d. */
+  const aLaVista = d => (d < 0 || d > N ? [] : (sola ? [caras[2 * d]] : [caras[2 * d - 1], caras[2 * d]]).filter(n => n != null));
+  const pliegoDe = n => {
+    if (n < 0) return -1;
+    if (n >= paginas.length) return N + 1;
+    const c = caras.findIndex(q => q != null && q >= n);
+    return c < 0 ? N : Math.ceil(c / 2);
+  };
+
+  /** Pone el libro abierto ahí, sin contar el viaje. */
+  function plantar(n) {
+    destino = pliegoDe(n);
+    /* De a una, el último pliego es el dorso de la última hoja: no va. */
+    base = entre(destino, 0, N); abre = destino >= 0 ? 1 : 0; cierra = destino > N ? 1 : 0;
+    vuelo = []; salto = pendiente = null;
+  }
+
+  function ir(d) {
+    if (salto) { pendiente = d; return; }
     destino = entre(d, -1, N + 1);
-    if (l) lado = l;
     const j = pliego();
     if (!vuelo.length && Math.abs(j - base) > 3) {
       /* De lejos no pasan todas: tres hojas alcanzan para contar el viaje. */
@@ -356,23 +394,12 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     pedir(); avisar();
   }
 
-  function avanzar() {
-    if (destino > N) return;
-    if (destino < 0) ir(0, 'D');
-    else if (angosta && lado === 'I') { lado = 'D'; pedir(); avisar(); }
-    else if (destino < N) ir(destino + 1, 'I');
-    else ir(N + 1);
-  }
-  function volver() {
-    if (destino < 0) return;
-    if (destino > N) ir(N, 'I');
-    else if (angosta && lado === 'D' && destino > 0) { lado = 'I'; pedir(); avisar(); }
-    else if (destino > 0) ir(destino - 1, 'D');
-    else ir(-1);
-  }
-  const irAPagina = n => ir(Math.ceil(n / 2), n % 2 ? 'I' : 'D');
-  const avisar = () => alCambiar({ destino, lado, angosta, N,
-    izq: destino > 0 && destino <= N ? 2 * destino - 1 : null, der: destino >= 0 && destino < N ? 2 * destino : null });
+  /* De a una, al último pliego no le queda nada para mostrar: se saltea. */
+  const ultimo = () => (sola ? N - 1 : N);
+  const avanzar = () => { if (destino <= N) ir(destino < ultimo() ? destino + 1 : N + 1); };
+  const volver = () => { if (destino >= 0) ir(destino > N ? ultimo() : destino - 1); };
+  const irAPagina = n => ir(pliegoDe(n));
+  const avisar = () => alCambiar({ alPrincipio: destino < 0, alFinal: destino > N, vistas: aLaVista(destino) });
 
   /* ---------- un cuadro ---------- */
 
@@ -425,7 +452,7 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
       }
       if (!vuelo.length && salto) {
         salto = null;
-        if (pendiente) { const p = pendiente; pendiente = null; ir(...p); }
+        if (pendiente) { const p = pendiente; pendiente = null; ir(p); }
       }
     }
     if (vuelo.length || base !== j) vivo = true;
@@ -487,14 +514,19 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     alas.forEach((ala, n) => {
       const h = vuelo[n];
       ala.ver(!!h, !!h);
+      ala.mover(0, 0);
       if (!h) return;
+      /* La otra manera: la hoja está suelta y se va para arriba. */
+      const suelta = sola && modo === 'subir';
+      if (suelta) ala.mover(h.t * 1.95, Math.sin(PI * h.t) * -0.05);
       enUso.add(h.recto); enUso.add(h.verso);
       ala.vestir(h.recto, h.verso);
       const aire = Math.sin(PI * h.t);
-      const alza = mezcla(vuelo.length - n, n + 1, h.t) * 0.0009 + 0.0006;
+      const alza = (suelta ? (vuelo.length - n) * 0.004 : mezcla(vuelo.length - n, n + 1, h.t) * 0.0009) + 0.0006;
       ala.doblar(g + alza, (i, j) => {
         const s = i / (NX - 1);
         /* Primero sube el borde que agarra la mano, y al caer es el último. */
+        if (suelta) return angD[i];
         const lomoT = h.t + aire * ((s - 0.45) * 0.62 * Math.cos(PI * h.t) + (0.5 - j / NY) * 0.13 * s);
         const t = entre(lomoT, 0, 1);
         return mezcla(angD[i], PI - angI[i], t);
@@ -512,22 +544,20 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
   function meta() {
     const cerrado = destino < 0 || destino > N;
     const aspecto = ancho / alto;
-    const w = cerrado ? (angosta ? 1.36 : 1.6) : angosta ? 1.04 : 2.12;
+    const w = cerrado ? (sola ? 1.36 : 1.6) : sola ? 1.05 : 2.12;
     const h = cerrado ? 1.74 : H * 1.13;
     const tan = Math.tan(camara.fov * PI / 360);
     const barra = (cerrado ? 104 : 62) / alto;           // lo que tapan los botones de abajo
     const d = Math.max(h / (1 - barra) / 2 / tan, w / 2 / tan / aspecto) + GROSOR;
-    let x = destino < 0 ? 0.5 : destino > N ? -0.5 : angosta ? (lado === 'I' ? -0.5 : 0.5) : 0;
-    if (angosta && !cerrado) x *= 0.985;
-    if (arrastre && angosta && arrastre.deA != null) x = arrastre.deA;
-    return { x, y: (cerrado ? 0.02 : -0.01) - barra * d * tan, d, inc: cerrado ? 0.5 : angosta ? 0.06 : 0.27,
+    const x = destino < 0 ? 0.5 : destino > N ? -0.5 : sola ? 0.497 : 0;
+    return { x, y: (cerrado ? 0.02 : -0.01) - barra * d * tan, d, inc: cerrado ? 0.5 : sola ? 0.06 : 0.27,
       giro: destino < 0 ? -0.3 : destino > N ? 0.3 : 0, rot: destino < 0 ? -0.07 : destino > N ? 0.07 : 0 };
   }
 
   function mirar(dt) {
     const m = meta();
     let vivo = false;
-    const k = primera || quieto() ? 1 : 1 - Math.exp(-dt * (arrastre && arrastre.deA != null ? 22 : 4.6));
+    const k = primera || quieto() ? 1 : 1 - Math.exp(-dt * 4.6);
     for (const c in m) {
       if (Math.abs(m[c] - ojo[c]) > 0.0004) { ojo[c] += (m[c] - ojo[c]) * k; vivo = true; } else ojo[c] = m[c];
     }
@@ -554,8 +584,9 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     antes = ahora;
     const a = avanzarTiempo(dt), b = mirar(dt);
     acomodar();
+    const c = adornos && adornos.mover(dt, abre, destino < 0);
     render.render(escena, camara);
-    if (a || b || arrastre) pedir(); else { antes = 0; prever(); }
+    if (a || b || c || arrastre) pedir(); else { antes = 0; prever(); }
   }
   function pedir() { if (!pedido && !muerto) pedido = requestAnimationFrame(cuadro); }
 
@@ -564,8 +595,12 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     clearTimeout(precarga);
     const j = pliego();
     const falta = [2 * j, 2 * j - 1, 2 * j + 1, 2 * j + 2, 2 * j - 2, 2 * j - 3, 2 * j + 3, 2 * j + 4]
-      .find(n => n >= 0 && n < 2 * N && !hojas.has(n));
-    if (falta == null) { limpiar(); return; }
+      .find(n => n >= 0 && n < 2 * N && caras[n] != null && !hojas.has(caras[n]));
+    if (falta == null) {
+      /* De las que siguen, por ahora solo las fotos. */
+      caras.slice(2 * j, 2 * j + 12).forEach(n => n != null && (paginas[n].fotos || []).forEach(bajar));
+      limpiar(); return;
+    }
     precarga = setTimeout(() => {
       if (muerto || pedido) return;
       render.initTexture(textura(falta));
@@ -628,19 +663,19 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     }
     const A = arrastre;
     if (!A) return;
-    const total = e.clientX - A.x0;
-    if (!A.movio && Math.hypot(total, e.clientY - A.y0) < 7) return;
+    const vertical = sola && modo === 'subir';
+    const total = vertical ? e.clientY - A.y0 : e.clientX - A.x0;
+    if (!A.movio && Math.hypot(e.clientX - A.x0, e.clientY - A.y0) < 7) return;
     if (!A.movio) { A.movio = true; if (zoom <= 1.05) agarrar(total < 0); }
     const ya = performance.now();
-    A.v = mezcla(A.v, dx / Math.max(1, ya - A.t), 0.5); A.t = ya;
+    A.v = mezcla(A.v, (vertical ? dy : dx) / Math.max(1, ya - A.t), 0.5); A.t = ya;
     if (zoom > 1.05) { correr(dx, dy); return; }
-    const recorrido = entre((A.haciaAdelante ? -total : total) / (anchoHojaPx() * (angosta ? 0.95 : 1.7)), 0, 1);
+    const recorrido = entre((A.haciaAdelante ? -total : total) / (sola && modo === 'subir' ? alto * 0.6 : anchoHojaPx() * (sola ? 0.95 : 1.7)), 0, 1);
     A.p = recorrido;
     const t = A.haciaAdelante ? recorrido : 1 - recorrido;
     if (A.hoja) A.hoja.t = entre(t, 0.001, 0.999);
     if (A.tapa === 'abre') abre = t;
     if (A.tapa === 'cierra') cierra = t;
-    if (A.de != null) A.deA = mezcla(A.de, A.a, recorrido);
     pedir();
   }
 
@@ -649,15 +684,12 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     const A = arrastre;
     A.haciaAdelante = adelante;
     if (salto || vuelo.length || (abre > 0 && abre < 1) || (cierra > 0 && cierra < 1)) { A.nada = true; return; }
-    const era = { destino, lado };
+    const era = destino;
     if (adelante) avanzar(); else volver();
-    if (destino === era.destino && lado === era.lado) { A.nada = true; return; }
+    if (destino === era) { A.nada = true; return; }
     A.era = era;
-    const centro = (d, l) => (d < 0 ? 0.5 : d > N ? -0.5 : l === 'I' ? -0.5 : 0.5) * 0.985;
-    if (angosta) { A.de = centro(era.destino, era.lado); A.a = centro(destino, lado); }
-    if (destino === era.destino) return;
-    if (era.destino < 0 || destino < 0) A.tapa = 'abre';
-    else if (era.destino > N || destino > N) A.tapa = 'cierra';
+    if (era < 0 || destino < 0) A.tapa = 'abre';
+    else if (era > N || destino > N) A.tapa = 'cierra';
     else {
       if (adelante) vuelo = [{ t: 0.001, recto: 2 * base, verso: 2 * base + 1, peso: 1 }];
       else { base--; vuelo = [{ t: 0.999, recto: 2 * base, verso: 2 * base + 1, peso: 1 }]; }
@@ -668,9 +700,9 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
   function soltarHoja(v) {
     const A = arrastre;
     arrastre = null;
-    if (!A || !A.era) return;
+    if (!A || A.era == null) return;
     const empuje = A.haciaAdelante ? -v : v;
-    if (!((A.p || 0) > 0.38 || empuje > 0.35) || empuje < -0.35) { destino = A.era.destino; lado = A.era.lado; avisar(); }
+    if (!((A.p || 0) > 0.38 || empuje > 0.35) || empuje < -0.35) { destino = A.era; avisar(); }
     pedir();
   }
 
@@ -686,8 +718,8 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
 
   function zonaEn(p) {
     if (destino < 0 || destino > N || vuelo.length) return null;
-    const izq = p.x < 0, n = izq ? 2 * destino - 1 : 2 * destino;
-    if (n < 0 || n >= 2 * N || Math.abs(p.x) > 1) return null;
+    const izq = p.x < 0, n = caras[izq ? 2 * destino - 1 : 2 * destino];
+    if (n == null || Math.abs(p.x) > 1) return null;
     const x = (izq ? p.x + 1 : p.x) * ANCHO, y = (H / 2 - p.y) * ANCHO;
     const z = (paginas[n].zonas || []).find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
     return z && { ...z, n, cx: (izq ? -1 : 0) + (z.x + z.w / 2) / ANCHO, cy: H / 2 - (z.y + z.h / 2) / ANCHO };
@@ -701,12 +733,12 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     if (destino > N) { volver(); return; }
     const z = zonaEn(p);
     if (z && z.ir != null) { irAPagina(z.ir); return; }
-    if (z && z.zoom) { acercar(angosta ? 1.9 : 1.8, { x: z.cx, y: z.cy }); return; }
+    if (z && z.zoom) { acercar(sola ? 1.9 : 1.8, { x: z.cx, y: z.cy }); return; }
     /* Se pasa la hoja desde los bordes; en el medio, dos toques acercan. */
     const r = lienzo.getBoundingClientRect(), u = (cx - r.left) / r.width;
     if (u > 0.76) avanzar();
     else if (u < 0.24) volver();
-    else if (doble) { ultimoToque = null; acercar(angosta ? 1.8 : 2, p); }
+    else if (doble) { ultimoToque = null; acercar(sola ? 1.8 : 2, p); }
     else ultimoToque = { t: ya, x: cx, y: cy };
   }
 
@@ -733,39 +765,52 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     const w = lienzo.parentElement.clientWidth, h = lienzo.parentElement.clientHeight;
     if (!w || !h) return;
     ancho = w; alto = h;
-    const era = angosta;
-    angosta = w / h < 1.05;
+    const eraSola = sola, estaba = primera ? inicio : destino > N ? paginas.length : aLaVista(destino)[0] ?? -1;
+    sola = w / h < 1.05;
+    if (primera || sola !== eraSola) {
+      caras = sola ? DE_A_UNA : DE_A_DOS; N = caras.length / 2;
+      arrastre = null; reimprimir(); plantar(estaba);
+      primera = true;
+    }
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     render.setPixelRatio(dpr); render.setSize(w, h, false);
     camara.aspect = w / h; camara.updateProjectionMatrix();
-    const hojaPx = Math.min(angosta ? w : w / 2.12, h / H / 1.13) * dpr;
+    const hojaPx = Math.min(sola ? w : w / 2.12, h / H / 1.13) * dpr;
     const quiero = entre(Math.round(hojaPx * 1.35 / 128) * 128, 896, 1536);
     if (quiero !== anchoTex) {
       anchoTex = quiero;
-      for (const e of hojas.values()) { e.viva = false; e.tex.dispose(); }
-      hojas.clear();
-      for (const x of [fijaD, fijaI, ...alas]) for (const m of [x.frente, x.dorso]) m.n = null;
+      reimprimir();
     }
-    if (era !== angosta) { primera = true; avisar(); }
+    if (primera) avisar();
     pedir();
   }
+  function reimprimir() {
+    for (const e of hojas.values()) { e.viva = false; e.tex.dispose(); }
+    hojas.clear();
+    for (const x of [fijaD, fijaI, ...alas]) for (const m of [x.frente, x.dorso]) m.n = null;
+  }
+  /* Las luces parpadean de a saltos: no hace falta dibujar todo el tiempo. */
+  const guino = adornos && !quieto() ? setInterval(() => { if (!document.hidden) { adornos.guinar(); pedir(); } }, 700) : 0;
   const mirada = new ResizeObserver(medir);
   mirada.observe(lienzo.parentElement);
-  medir(); avisar();
+  medir();
 
   return {
     avanzar, volver, irAPagina, abrir: () => ir(-1),
-    get destino() { return destino; },
-    get lado() { return lado; },
+    /** 'pasar' o 'subir': cómo se va la hoja cuando se ve una sola. */
+    set modo(m) { modo = m; },
+    /** La página en la que está abierto, para volver a abrirlo ahí. */
+    get pagina() { return destino < 0 ? -1 : destino > N ? paginas.length : aLaVista(destino)[0] ?? 0; },
     soltar() {
-      muerto = true; cancelAnimationFrame(pedido); clearTimeout(precarga); mirada.disconnect();
+      muerto = true; clearInterval(guino); cancelAnimationFrame(pedido); clearTimeout(precarga); mirada.disconnect();
       for (const e of hojas.values()) { e.viva = false; e.tex.dispose(); }
       hojas.clear(); render.dispose(); render.forceContextLoss();
     },
     /** Para las pruebas: corre el reloj a mano, sin esperar cuadros. */
     correr(seg) {
       for (let t = 0; t < seg; t += 0.02) { avanzarTiempo(0.02); mirar(0.02); }
-      acomodar(); render.render(escena, camara);
+      acomodar(); if (adornos) adornos.mover(seg, abre, destino < 0);
+      render.render(escena, camara);
     },
   };
 }

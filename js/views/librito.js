@@ -15,6 +15,7 @@ import { leerLibrito, urlDeFoto } from '../librito.js';
 import { letrasListas } from '../librito/tinta.js';
 import { armarPaginas } from '../librito/paginas.js';
 import { crearLibro } from '../librito/libro3d.js';
+import { esNavidad } from '../librito/navidad.js';
 
 const quieto = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -55,7 +56,7 @@ let dondeIba = null;
 function soltarSiSeFue() {
   setTimeout(() => {
     if (!vivo || vivo.nodo.isConnected) return;
-    dondeIba = vivo.libro.destino;
+    dondeIba = vivo.libro.pagina;
     vivo.libro.soltar();
     document.removeEventListener('keydown', vivo.tecla);
     window.removeEventListener('hashchange', soltarSiSeFue);
@@ -87,14 +88,11 @@ async function montar(nodo, lib) {
     textoCorrido(lib));
 
   const libro = crearLibro({
-    THREE, lienzo, paginas, lib, urlDeFoto, quieto, inicio: dondeIba ?? -1,
-    alCambiar({ destino, N, izq, der, angosta, lado }) {
-      const sola = angosta ? (lado === 'I' ? izq : der) : null;
-      donde.textContent = destino < 0 ? 'Tapa' : destino > N ? 'Contratapa'
-        : sola != null ? String(sola + 1)
-          : [izq, der].filter(n => n != null).map(n => n + 1).join(' y ');
-      atras.disabled = destino < 0; sigue.disabled = destino > N;
-      pista.classList.toggle('va', destino < 0);
+    THREE, lienzo, paginas, lib, urlDeFoto, quieto, inicio: dondeIba ?? -1, navidad: esNavidad(),
+    alCambiar({ alPrincipio, alFinal, vistas }) {
+      donde.textContent = alPrincipio ? 'Tapa' : alFinal ? 'Contratapa' : vistas.map(n => n + 1).join(' y ');
+      atras.disabled = alPrincipio; sigue.disabled = alFinal;
+      pista.classList.toggle('va', alPrincipio);
     },
   });
 
@@ -109,6 +107,9 @@ async function montar(nodo, lib) {
   trayendo = null;
   soltarSiSeFue();                      // por si se fue mientras cargaba
 }
+
+/** El libro que se está mirando, si hay uno. */
+export const libroAbierto = () => (vivo ? vivo.libro : null);
 
 export function vistaLibrito() {
   if (vivo) return vivo.nodo;

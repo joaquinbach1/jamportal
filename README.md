@@ -56,7 +56,7 @@ js/views/login.js     la puerta: solo aparece contra la base compartida
 js/views/usuario.js   el chip con tu mail y el menú para salir
 js/views/miembros.js  administrar quién entra (solo para admins)
 js/librito.js         La Portal Jam Band (#/librito): se lee sin cuenta. Textos y fotos en librito/
-js/librito/           el libro en 3D: qué va en cada hoja, la estética de cada jam (mundos.js) y cómo se pasa (usa vendor/three.js)
+js/librito/           el libro en 3D: qué va en cada hoja, la estética de cada jam (mundos.js), las fiestas (navidad.js) y cómo se pasa (usa vendor/three.js)
 js/views/movil.js     la jam en el celular: un renglón por tema y el horario
 js/views/             una vista por pantalla
 js/duracion.js        cuánto dura la jam y a qué hora termina

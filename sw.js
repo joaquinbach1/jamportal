@@ -39,6 +39,7 @@ const BASE = [
   './js/librito/alfombra.js',
   './js/librito/libro3d.js',
   './js/librito/mundos.js',
+  './js/librito/navidad.js',
   './js/librito/paginas.js',
   './js/librito/tinta.js',
   './js/lookup.js',

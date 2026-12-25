@@ -41,7 +41,8 @@
 .lib-barra output { min-width: 92px; text-align: center; }
 
 .lib-pista {
-  position: absolute; left: 0; right: 0; bottom: 76px; margin: 0; text-align: center; pointer-events: none;
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+  margin: 0; padding: 4px 14px; white-space: nowrap; pointer-events: none; background: #080606; border-radius: 4px;
   opacity: 0; transition: opacity .4s;
 }
 .lib-pista.va { opacity: 1; }

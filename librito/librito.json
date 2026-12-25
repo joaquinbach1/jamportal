@@ -729,6 +729,13 @@
   }
  ],
  "fotos": {
+  "todos": {
+   "archivo": "libro/todos.jpg",
+   "ancho": 1800,
+   "alto": 1202,
+   "pie": "Todos, en la jam de febrero de 2026.",
+   "credito": ""
+  },
   "frente": {
    "archivo": "libro/frente.jpg",
    "ancho": 2400,

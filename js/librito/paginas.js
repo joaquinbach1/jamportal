@@ -7,13 +7,16 @@
    de a dos: una foto y, enfrente, un pasaje de la prosa. En las dos está
    el nombre de la jam y la fecha, con la estética de su flyer.
 
-   Cada página es { fotos, dibujar(ctx, foto, izq), zonas, folio }. `fotos`
-   son los archivos que necesita y `zonas`, lo que responde al toque.
+   Cada página es { fotos, dibujar(ctx, foto, izq, sola), zonas, folio }.
+   `fotos` son los archivos que necesita y `zonas`, lo que responde al
+   toque. En el celular van de a una (`sola`) y no aparecen las que son
+   `soloDeADos`: las lisas y la mitad de lo que ocupa dos páginas.
    ============================================================ */
 
 import { ANCHO, ALTO, NEGRO, BLANCO, ROJO, GRITO, PROSA,
   cartel, tapar, encajar, granear, pie, componer, prosa } from './tinta.js';
 import { MUNDOS, flyerEntero, paz } from './mundos.js';
+import { esNavidad } from './navidad.js';
 
 const CORTE = 64, LOMO = 96;       // márgenes de afuera y de adentro
 const fecha = (iso, forma) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-AR', forma);
@@ -25,7 +28,7 @@ const autoria = f => [f.pie, f.credito && `Foto: ${f.credito}.`].filter(Boolean)
 
 /* ---------- hojas sueltas ---------- */
 
-const lisa = color => ({ dibujar: ctx => fondo(ctx, color) });
+const lisa = color => ({ soloDeADos: true, dibujar: ctx => fondo(ctx, color) });
 
 const grito = (renglones, fondoC = NEGRO, color = BLANCO) => ({
   dibujar(ctx, _, izq) {
@@ -35,8 +38,23 @@ const grito = (renglones, fondoC = NEGRO, color = BLANCO) => ({
   },
 });
 
+/** La primera: el título y la foto donde están todos, entera. */
+const primera = (lib, f) => ({
+  fotos: [f.archivo],
+  zonas: [{ x: 0, y: 560, w: ANCHO, h: 668, zoom: true }],
+  dibujar(ctx, foto) {
+    fondo(ctx, NEGRO);
+    const x = LOMO, w = ANCHO - CORTE - LOMO;
+    cartel(ctx, ['La Portal', 'Jam Band'], { x, y: 76, w, h: 430, color: ROJO, aire: 22, estira: 1.2 });
+    tapar(ctx, foto(f.archivo), 0, 560, ANCHO, 668);
+    pie(ctx, `Prosas de ${lib.autor}`, x, 1288, { color: '#fff', cuerpo: 32 });
+    pie(ctx, esNavidad() ? '¡Felices fiestas!' : f.pie, x + w, 1288, { color: '#fff', cuerpo: esNavidad() ? 32 : 24, lado: 'right', w: 420 });
+  },
+});
+
 /** Una foto que ocupa las dos páginas: cada una dibuja su mitad. */
 const fotoDoble = f => [0, 1].map(der => ({
+  soloDeADos: !der,
   fotos: [f.archivo],
   dibujar(ctx, foto) {
     fondo(ctx, NEGRO);
@@ -185,8 +203,9 @@ const hojaDeTemas = (cap, m, temas) => ({
 const azar = n => { const v = Math.sin(n * 91.7) * 43758.5453; return v - Math.floor(v); };
 
 const empapelado = flyers => [0, 1].map(der => ({
+  soloDeADos: !der,
   fotos: flyers.map(f => f.chico),
-  dibujar(ctx, foto) {
+  dibujar(ctx, foto, izq, sola) {
     fondo(ctx, NEGRO);
     ctx.save(); ctx.translate(-der * ANCHO, 0);
     const cols = 7, filas = 5, w = 2 * ANCHO / cols, h = ALTO / filas;
@@ -208,7 +227,8 @@ const empapelado = flyers => [0, 1].map(der => ({
     ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#8d8987'; ctx.fillRect(0, 0, ANCHO, ALTO);
     ctx.restore();
     granear(ctx, 0, 0, ANCHO, ALTO, 0.3);
-    cartel(ctx, [der ? 'pared' : 'La'], der
+    if (sola) cartel(ctx, ['La', 'pared'], { x: LOMO, y: 90, w: ANCHO - LOMO - CORTE, h: ALTO - 180, color: ROJO, estira: 1.2, aire: 30 });
+    else cartel(ctx, [der ? 'pared' : 'La'], der
       ? { x: 40, y: 330, w: ANCHO - 100, h: 700, color: ROJO, estira: 2.4 }
       : { x: 330, y: 330, w: 610, h: 700, color: ROJO, estira: 2.4 });
   },
@@ -268,15 +288,7 @@ export function armarPaginas(lib, temasDe) {
   const f = lib.fotos;
   const poner = (...xs) => P.push(...xs.flat());
 
-  poner(lisa(ROJO), lisa(ROJO));                       // guarda
-  poner({                                              // portadilla
-    dibujar(ctx, _, izq) {
-      fondo(ctx, BLANCO);
-      const { x } = caja(izq);
-      cartel(ctx, ['La Portal', 'Jam Band'], { x, y: 96, w: 330, h: 260, color: NEGRO, aire: 10, estira: 1.2 });
-      pie(ctx, `Prosas de ${lib.autor}`, x, 1264, { cuerpo: 30 });
-    },
-  });
+  poner(primera(lib, f.todos));
   poner(fotoDoble(f.frente));
   poner(grito(['Donde más', 'vas a encontrar', 'una banda', 'que te haga', 'esta música'], ROJO, NEGRO));
   const entradas = [];
@@ -312,9 +324,9 @@ export function armarPaginas(lib, temasDe) {
 }
 
 /** Lo que llevan todas: el número y la sombra del lomo. */
-export function imprimir(ctx, paginas, n, foto) {
-  const p = paginas[n], izq = n % 2 === 1;
-  p.dibujar(ctx, foto, izq);
+export function imprimir(ctx, paginas, n, foto, sola) {
+  const p = paginas[n], izq = !sola && n % 2 === 1;
+  p.dibujar(ctx, foto, izq, sola);
   if (p.folio) {
     ctx.fillStyle = p.tintaFolio || (p.oscura ? '#fff' : NEGRO);
     ctx.font = p.tintaFolio ? '800 30px Outfit' : `38px ${GRITO}`; ctx.textBaseline = 'alphabetic'; ctx.textAlign = izq ? 'left' : 'right';

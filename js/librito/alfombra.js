@@ -1,16 +1,13 @@
 /* ============================================================
    librito/alfombra.js — la alfombra de abajo del libro
    ------------------------------------------------------------
-   Como las que se ponen en el escenario. Se dibuja nudo por nudo: un
-   cuarto en chiquito, espejado, y cada nudo con su lana.
+   Como las que se ponen en el escenario. Se dibuja nudo por nudo: el
+   dibujo en chiquito y después cada nudo con su lana.
    ============================================================ */
 
 const LANA = { rojo: [84, 26, 27], vino: [52, 19, 23], azul: [24, 27, 40], crudo: [150, 130, 102], oro: [118, 80, 44], negro: [18, 14, 15] };
 
-export function dibujarAlfombra() {
-  const W = 460, H = 360, K = 4;
-  const nudos = document.createElement('canvas'); nudos.width = W; nudos.height = H;
-  const g = nudos.getContext('2d');
+function persa(g, W, H) {
   const color = c => { g.fillStyle = `rgb(${LANA[c]})`; };
   const marco = (d, c) => { color(c); g.fillRect(d, d, W - 2 * d, H - 2 * d); };
   const rombo = (x, y, a, b, c, escalon = 3) => {
@@ -46,6 +43,14 @@ export function dibujarAlfombra() {
   for (const [x, y] of [[100, 0], [-100, 0], [0, 64], [0, -64], [52, 32], [-52, 32], [52, -32], [-52, -32]]) {
     flor(W / 2 + x, H / 2 + y, 6, 'crudo', 'rojo', 'oro');
   }
+}
+
+/** `pintar` deja el dibujo en un lienzo de un punto por nudo. */
+export function dibujarAlfombra(pintar = persa) {
+  const W = 460, H = 360, K = 4;
+  const nudos = document.createElement('canvas'); nudos.width = W; nudos.height = H;
+  const g = nudos.getContext('2d');
+  pintar(g, W, H);
 
   const src = g.getImageData(0, 0, W, H).data;
   const c = document.createElement('canvas'); c.width = W * K; c.height = H * K;
