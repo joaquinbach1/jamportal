@@ -7,7 +7,7 @@
 
      fondo(ctx, t, foto)   el papel de las hojas de texto
      tinta, titulo, fecha  colores del texto, del nombre y de la fecha
-     letra                 con qué se escribe el nombre de la jam
+     letra, mayus          con qué se escribe el nombre de la jam
      texto                 [desde, hasta] qué alto ocupa la prosa
      nombre                a qué altura va el nombre de la jam
    ============================================================ */
@@ -98,7 +98,7 @@ function ovalo(ctx, x, y, rx, ry) {
 
 const agosto = {
   papel: CARBON, tinta: '#f3eee2', titulo: HUESO, fecha: HUESO, acento: '#ffb3a0',
-  letra: 'Climate Crisis', cuerpo: 74, texto: [306, 1120], nombre: 128,
+  letra: 'Climate Crisis', mayus: true, cuerpo: 74, texto: [306, 1120], nombre: 128,
   fondo(ctx, t) {
     pintar(ctx, vertical(ctx, 0, ALTO, [0, CARBON], [0.72, CARBON], [1, AZUL]));
     /* Los óvalos se angostan y se ensanchan de una hoja a la otra. */
@@ -135,7 +135,7 @@ function atardecer(ctx, solY, horizonte, r = 430, cx = 500) {
 
 const septiembre = {
   papel: ROSA, tinta: '#2b0f22', titulo: NARANJA, fecha: '#2b0f22', acento: '#c22a00',
-  letra: 'Climate Crisis', cuerpo: 74, texto: [96, 1010], nombre: 1196, raya: true,
+  letra: 'Climate Crisis', mayus: true, cuerpo: 74, texto: [96, 1010], nombre: 1196, raya: true,
   fondo(ctx, t) { atardecer(ctx, 1080 - 620 * Math.abs(1 - 1.55 * t) ** 0.8, 1080); },
   portada(ctx) { atardecer(ctx, 1080, 1080); },
 };

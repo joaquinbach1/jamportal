@@ -15,6 +15,7 @@
    ============================================================ */
 
 import { ANCHO, ALTO, NEGRO, ROJO, GRITO, cartel, tapar, granear } from './tinta.js';
+import { logo } from './logo.js';
 import { imprimir } from './paginas.js';
 import { dibujarAlfombra } from './alfombra.js';
 import { TEJIDO, nevarLetras, adornar } from './navidad.js';
@@ -108,7 +109,7 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
         ctx.setTransform(papel.width / ANCHO, 0, 0, papel.height / ALTO, 0, 0);
         imprimir(ctx, paginas, n, foto, sola);
       };
-      e = { tex: aTextura(papel), viva: true };
+      e = { tex: aTextura(papel), viva: true, pintar };
       hojas.set(n, e);
       const fotos = (pg.fotos || []).map(bajar);
       pintar();
@@ -157,7 +158,10 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
   const W1 = 1024, H1 = Math.round(1024 * ALTO_T / ANCHO_T);
   const titulo = (g, color) => {
     g.save(); g.scale(W1 / 1000, W1 / 1000);
-    cartel(g, ['La Portal', 'Jam Band'], { x: 62, y: 806, w: 880, h: 500, color, aire: 26, estira: 1.5 });
+    logo(g, 62, 1010, 880, color);
+    g.fillStyle = color; g.font = `84px ${GRITO}`; g.textBaseline = 'alphabetic';
+    g.textAlign = 'left'; g.fillText('LA', 62, 980);
+    g.textAlign = 'right'; g.fillText('BAND', 942, 1268);
     g.restore();
   };
   const cTapa = lienzoDe(W1, H1, (g, w, h) => { g.fillStyle = '#0c0a0a'; g.fillRect(0, 0, w, h); titulo(g, ROJO); });
@@ -393,12 +397,64 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     pedir(); avisar();
   }
 
-  /* De a una, al último pliego no le queda nada para mostrar: se saltea. */
-  const ultimo = () => (sola ? N - 1 : N);
+  /* El último pliego es la guarda, o un dorso si van de a una: se saltea,
+     así lo último que se ve es la foto de todos. */
+  const ultimo = () => N - 1;
   const avanzar = () => { if (destino <= N) ir(destino < ultimo() ? destino + 1 : N + 1); };
   const volver = () => { if (destino >= 0) ir(destino > N ? ultimo() : destino - 1); };
   const irAPagina = n => ir(pliegoDe(n));
-  const avisar = () => alCambiar({ alPrincipio: destino < 0, alFinal: destino > N, vistas: aLaVista(destino) });
+  const avisar = () => {
+    if (cine && !aLaVista(destino).includes(cine.n)) apagar();
+    alCambiar({ alPrincipio: destino < 0, alFinal: destino > N, vistas: aLaVista(destino) });
+  };
+
+  /* ---------- el reel ---------- */
+
+  /* Se pasa sobre la página: cada cuadro del video se dibuja en su papel.
+     El <video> está en el documento porque Safari frena a los que no. */
+  let cine = null;                             // { n, video, estado, visto }
+  function repintar(n) {
+    const e = hojas.get(n);
+    if (e) { e.pintar(); e.tex.needsUpdate = true; }
+    pedir();
+  }
+  function apagar() {
+    if (!cine) return;
+    const { n, video } = cine;
+    cine = paginas[n].cine = null;
+    video.pause(); video.removeAttribute('src'); video.load(); video.remove();
+    repintar(n);
+  }
+  /** Prende el reel de la página n o, si es el que está, lo pausa y lo sigue. */
+  function pasarReel(n) {
+    if (cine && cine.n === n && cine.estado !== 'falla') {
+      const { video } = cine;
+      if (video.paused) video.play().catch(() => {}); else video.pause();
+      return;
+    }
+    apagar();
+    const video = document.createElement('video');
+    const c = cine = paginas[n].cine = { n, video, estado: 'trae', visto: -1 };
+    video.crossOrigin = 'anonymous';           // viene de otro dominio y se dibuja en un canvas
+    video.playsInline = true; video.preload = 'auto'; video.className = 'lib-cine';
+    const pasa = estado => () => { if (cine === c) { c.estado = estado; repintar(n); } };
+    video.addEventListener('playing', pasa('pasa'));
+    video.addEventListener('pause', pasa('quieto'));
+    video.addEventListener('ended', () => { if (cine === c) apagar(); });
+    video.addEventListener('error', pasa('falla'));
+    video.src = urlDeFoto(paginas[n].reel);
+    lienzo.parentElement.append(video);
+    video.play().catch(() => { if (c.estado === 'trae') pasa('quieto')(); });
+    repintar(n);
+  }
+  /** Dibuja el cuadro que toca. Dice si hay que seguir mirando. */
+  function rodar() {
+    if (!cine || cine.estado !== 'pasa') return false;
+    if (cine.video.currentTime !== cine.visto) { cine.visto = cine.video.currentTime; repintar(cine.n); }
+    return true;
+  }
+  const alEsconder = () => { if (document.hidden && cine) cine.video.pause(); };
+  document.addEventListener('visibilitychange', alEsconder);
 
   /* ---------- un cuadro ---------- */
 
@@ -576,11 +632,11 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     if (muerto || !ancho) return;
     const dt = antes ? Math.min(0.04, (ahora - antes) / 1000) : 0.016;
     antes = ahora;
-    const a = avanzarTiempo(dt), b = mirar(dt);
+    const a = avanzarTiempo(dt), b = mirar(dt), v = rodar();
     acomodar();
     const c = adornos && adornos.mover(dt, abre, destino < 0);
     render.render(escena, camara);
-    if (a || b || c || arrastre) pedir(); else { antes = 0; prever(); }
+    if (a || b || c || v || arrastre) pedir(); else { antes = 0; prever(); }
   }
   function pedir() { if (!pedido && !muerto) pedido = requestAnimationFrame(cuadro); }
 
@@ -726,6 +782,7 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     if (destino > N) { volver(); return; }
     const z = zonaEn(p);
     if (z && z.ir != null) { irAPagina(z.ir); return; }
+    if (z && z.reel) { pasarReel(z.n); return; }
     if (z && z.zoom) { acercar(sola ? 1.9 : 1.8, { x: z.cx, y: z.cy }); return; }
     /* Se pasa la hoja desde los bordes; en el medio, dos toques acercan. */
     const r = lienzo.getBoundingClientRect(), u = (cx - r.left) / r.width;
@@ -790,9 +847,17 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
 
   return {
     avanzar, volver, irAPagina, abrir: () => ir(-1),
+    /** Prende o pausa el reel que esté a la vista. Dice si había uno. */
+    reel() {
+      const n = aLaVista(destino).find(q => paginas[q].reel);
+      if (n != null) pasarReel(n);
+      return n != null;
+    },
+    callar() { if (cine) cine.video.pause(); },
     /** La página en la que está abierto, para volver a abrirlo ahí. */
     get pagina() { return destino < 0 ? -1 : destino > N ? paginas.length : aLaVista(destino)[0] ?? 0; },
     soltar() {
+      apagar(); document.removeEventListener('visibilitychange', alEsconder);
       muerto = true; clearInterval(guino); cancelAnimationFrame(pedido); clearTimeout(precarga); mirada.disconnect();
       for (const e of hojas.values()) { e.viva = false; e.tex.dispose(); }
       hojas.clear(); render.dispose(); render.forceContextLoss();

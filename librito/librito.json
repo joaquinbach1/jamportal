@@ -8,6 +8,11 @@
    "jam": "hist-jam-peace-love-6-6",
    "titulo": "Peace & Love",
    "fecha": "2026-06-06",
+   "reel": {
+    "video": "https://res.cloudinary.com/dfsvhma8r/video/upload/portal/librito/reel-junio-2026.mp4",
+    "foto": "reels/junio.jpg",
+    "tira": "reels/junio-tira.jpg"
+   },
    "afiche": "jun0174",
    "cartel": [
     "Peace",
@@ -18,44 +23,6 @@
     {
      "escrito": "2026-06-08",
      "hora": "07:10",
-     "gestos": [
-      [
-       "canciones descosidas",
-       "descose"
-      ],
-      [
-       "Pesco fragmentos en movimiento",
-       "ola"
-      ],
-      [
-       "se ahoga en un refill de Fernet",
-       "hunde"
-      ],
-      [
-       "todo sube un escalón",
-       "sube"
-      ],
-      [
-       "la batería se multiplica",
-       "eco"
-      ],
-      [
-       "levitan los brazos",
-       "levita"
-      ],
-      [
-       "de bailar alrededor del fuego",
-       "tiembla"
-      ],
-      [
-       "se apagan las velas",
-       "apaga"
-      ],
-      [
-       "Pasan cosas en el bosque.",
-       "grande"
-      ]
-     ],
      "pasajes": [
       {
        "texto": "Escucho en baja fidelidad canciones descosidas. Paso el calderin de la memoria subjetiva. Pesco fragmentos en movimiento, con un poco de ayuda de mis amigos. Oh darling, por favor querida, si tengo cambio, still loving you, cuento los centavos de libra, los pennys. No tengo nada y me llevo todo en la maleta a Barajas. Ine se va a España, viaja en el De Lorean con el poder del amor. Denle un poco de tiempo extra, denle un Kiss de despedida.",
@@ -100,6 +67,11 @@
    "jam": "hist-jam-nostalgia-15-8",
    "titulo": "Pre-Nostalgia",
    "fecha": "2026-08-15",
+   "reel": {
+    "video": "https://res.cloudinary.com/dfsvhma8r/video/upload/portal/librito/reel-agosto-2026.mp4",
+    "foto": "reels/agosto.jpg",
+    "tira": "reels/agosto-tira.jpg"
+   },
    "flyer": {
     "archivo": "flyers/2026-08-15.jpg",
     "chico": "flyers/chico/2026-08-15.jpg",
@@ -118,32 +90,6 @@
     {
      "escrito": "2026-08-16",
      "hora": "22:35",
-     "gestos": [
-      [
-       "Acoplan las acacias en flor",
-       "eco"
-      ],
-      [
-       "bamboleo coreografico",
-       "tiembla"
-      ],
-      [
-       "ola de tres metros de rock",
-       "ola"
-      ],
-      [
-       "le flamea el jopo",
-       "ola"
-      ],
-      [
-       "Por siempre jóvenes. Por siempre viejos. Chotos jamás.",
-       "grande"
-      ],
-      [
-       "todo esto también será nostalgia",
-       "apaga"
-      ]
-     ],
      "pasajes": [
       {
        "texto": "Entro al tunel del tiempo por la tranquera del costado. Soy proveedor de melodias. Subime la araucaria, dice Nito. Acoplan las acacias en flor. Se abre la semilla de la Jam entre guiso, vino y charlas de enganches.",
@@ -184,20 +130,6 @@
     {
      "escrito": "2026-08-18",
      "hora": "15:38",
-     "gestos": [
-      [
-       "vozarrón",
-       "infla"
-      ],
-      [
-       "epifanía",
-       "levita"
-      ],
-      [
-       "también es afinar",
-       "sube"
-      ]
-     ],
      "pasajes": [
       {
        "texto": "Dos flashbacks del sabado.\nMomento 1: En el break me fui hasta la semilla. Estaba Martin, el de mantenimiento, el folclorista. Le dije cantate algo por favor. Le metió uña al nylon y cantó con un vozarrón que me movilizó hasta el intestino grueso. Llevado por el deleite del momento y la vibración del vivo ~y algo que me convidó Agas~ me puse a solear cantando como un trompetista en la ducha. Hay un tapado ahí, un Raly Barrionuevo disfrazado de overol que pide pista.",
@@ -216,6 +148,11 @@
    "jam": "jam-1ne7u0wfpg",
    "titulo": "JAMando el Sol",
    "fecha": "2026-09-05",
+   "reel": {
+    "video": "https://res.cloudinary.com/dfsvhma8r/video/upload/portal/librito/reel-septiembre-2026.mp4",
+    "foto": "reels/septiembre.jpg",
+    "tira": "reels/septiembre-tira.jpg"
+   },
    "flyer": {
     "archivo": "flyers/2026-09-05.jpg",
     "chico": "flyers/chico/2026-09-05.jpg",
@@ -234,52 +171,6 @@
     {
      "escrito": "2026-09-06",
      "hora": "23:33",
-     "gestos": [
-      [
-       "bordes gastados",
-       "apaga"
-      ],
-      [
-       "Subo y bajo en partes",
-       "ola"
-      ],
-      [
-       "sube y sube",
-       "sube"
-      ],
-      [
-       "se astillan sus cuerdas",
-       "descose"
-      ],
-      [
-       "frankfurter desabrido",
-       "palido"
-      ],
-      [
-       "cafeina contagiosa",
-       "tiembla"
-      ],
-      [
-       "ola de sonido Atlántico",
-       "ola"
-      ],
-      [
-       "El sol se resiste a caer sobre tu corazon.",
-       "grande"
-      ],
-      [
-       "Llueven estrellas, o sera granizo?",
-       "granizo"
-      ],
-      [
-       "cayeron por distintos afluentes",
-       "cae"
-      ],
-      [
-       "sigo sintiendome joven",
-       "levita"
-      ]
-     ],
      "pasajes": [
       {
        "texto": "Busco en mi mente colador los bordes gastados del rompecabezas del dìa después. Me topo con un ganglio inflamado como saldo de la intemperie austral. Me acuerdo de mis dedos destapados abrazados al caño dorado como a un poma. Subo y bajo en partes, tallo un solo en slalom, me entrego a la pendiente y vuelvo a subir.",
@@ -338,6 +229,11 @@
    "jam": "jam-kcsbjwmu8p",
    "titulo": "JAM Arriba el Sol",
    "fecha": "2026-12-19",
+   "reel": {
+    "video": "https://res.cloudinary.com/dfsvhma8r/video/upload/portal/librito/reel-diciembre-2026.mp4",
+    "foto": "reels/diciembre.jpg",
+    "tira": "reels/diciembre-tira.jpg"
+   },
    "flyer": {
     "archivo": "flyers/2026-12-19.jpg",
     "chico": "flyers/chico/2026-12-19.jpg",
@@ -356,44 +252,6 @@
     {
      "escrito": "2026-12-22",
      "hora": "15:24",
-     "gestos": [
-      [
-       "balón inflado",
-       "infla"
-      ],
-      [
-       "cráter del olvido glotón",
-       "cae"
-      ],
-      [
-       "cucarachas ebrias de urbanismo",
-       "tiembla"
-      ],
-      [
-       "sin deconstruir",
-       "descose"
-      ],
-      [
-       "Basta de tanta locura",
-       "grande"
-      ],
-      [
-       "temblar y bambolear",
-       "tiembla"
-      ],
-      [
-       "la gente no se quiere ir",
-       "grande"
-      ],
-      [
-       "ulular como las palomas",
-       "ola"
-      ],
-      [
-       "qué sentí que no puedo olvidar.",
-       "grande"
-      ]
-     ],
      "pasajes": [
       {
        "texto": "La memoria de corto plazo es un balón inflado, incontrolable, barranca abajo hacia el cráter del olvido glotón. Me demoro en escribir y hay agujeros en mi relato. Por qué si la efervesencia de un Fernet no es igual para todos, debería importar la exactitud de los recuerdos. Para serle fiel a qué, si la vivencia palpitada queda por siempre incrustada.",
@@ -731,8 +589,8 @@
  "fotos": {
   "todos": {
    "archivo": "libro/todos.jpg",
-   "ancho": 1800,
-   "alto": 1202,
+   "ancho": 2200,
+   "alto": 1469,
    "pie": "Todos, en la jam de febrero de 2026.",
    "credito": ""
   },
@@ -776,245 +634,245 @@
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "jun0127": {
    "archivo": "libro/jun0127.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "jun0157": {
    "archivo": "libro/jun0157.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "jun0081": {
    "archivo": "libro/jun0081.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "jun0094": {
    "archivo": "libro/jun0094.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "jun0071": {
    "archivo": "libro/jun0071.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "jun0086": {
    "archivo": "libro/jun0086.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "ago0016": {
    "archivo": "libro/ago0016.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "ago0110": {
    "archivo": "libro/ago0110.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "ago0040": {
    "archivo": "libro/ago0040.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "ago0145": {
    "archivo": "libro/ago0145.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "ago0020": {
    "archivo": "libro/ago0020.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "ago0149": {
    "archivo": "libro/ago0149.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "ago0129": {
    "archivo": "libro/ago0129.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "ago0011": {
    "archivo": "libro/ago0011.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "ago0033": {
    "archivo": "libro/ago0033.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "sep0060": {
    "archivo": "libro/sep0060.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "sep0009": {
    "archivo": "libro/sep0009.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "sep0005": {
    "archivo": "libro/sep0005.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "sep0090": {
    "archivo": "libro/sep0090.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "sep0026": {
    "archivo": "libro/sep0026.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "sep0002": {
    "archivo": "libro/sep0002.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "sep0018": {
    "archivo": "libro/sep0018.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "sep0014": {
    "archivo": "libro/sep0014.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "sep0078": {
    "archivo": "libro/sep0078.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "sep0121": {
    "archivo": "libro/sep0121.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "sep0066": {
    "archivo": "libro/sep0066.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "sep0038": {
    "archivo": "libro/sep0038.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "dic0147": {
    "archivo": "libro/dic0147.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "dic0101": {
    "archivo": "libro/dic0101.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "dic0151": {
    "archivo": "libro/dic0151.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "dic0136": {
    "archivo": "libro/dic0136.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "dic0132": {
    "archivo": "libro/dic0132.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "dic0142": {
    "archivo": "libro/dic0142.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   },
   "jun0174": {
    "archivo": "libro/jun0174.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfo"
+   "credito": "Alfon"
   }
  },
  "tapa": "libro/tapa.jpg"

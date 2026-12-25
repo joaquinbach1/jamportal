@@ -9,7 +9,8 @@
 let contenido = null;            // el librito.json, ya leído
 let leyendo = null;              // o la promesa, mientras llega
 
-export const urlDeFoto = archivo => `librito/${archivo}`;
+/* Los reels no están en el repo: van con su dirección de Cloudinary. */
+export const urlDeFoto = archivo => (archivo.startsWith('https:') ? archivo : `librito/${archivo}`);
 
 /** El librito si ya se leyó, para dibujar sin esperar. */
 export const libritoLeido = () => contenido;

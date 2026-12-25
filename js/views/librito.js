@@ -44,8 +44,9 @@ const fecha = iso => new Date(`${iso}T12:00:00`).toLocaleDateString('es-AR', { d
     prefiera leerlo de corrido. */
 const textoCorrido = lib => h('article.lib-corrido', {},
   h('h1', {}, lib.titulo), h('p', {}, 'Prosas de ' + lib.autor),
-  lib.capitulos.map(c => h('section', {}, h('h2', {}, c.titulo),
-    h('p', {}, fecha(c.fecha)), c.textos.flatMap(parrafosDe).map(p => h('p', {}, p.replace(/[*~]/g, ''))))));
+  lib.capitulos.map(c => h('section', {}, h('h2', {}, c.titulo), h('p', {}, fecha(c.fecha)),
+    c.reel && h('video', { src: urlDeFoto(c.reel.video), poster: urlDeFoto(c.reel.foto), controls: true, preload: 'none', playsinline: true, 'aria-label': `Reel de ${c.titulo}` }),
+    c.textos.flatMap(parrafosDe).map(p => h('p', {}, p.replace(/[*~]/g, ''))))));
 
 /* El libro sigue vivo mientras se lo mira: si alguien edita una jam la
    vista se redibuja, y no tiene por qué cerrarse solo. */
@@ -76,7 +77,7 @@ async function montar(nodo, lib) {
   const ir = n => () => { panel.close(); libro.irAPagina(n); };
   const panel = h('dialog.lib-panel', { 'aria-label': 'Índice', onclick: e => { if (e.target === panel) panel.close(); } },
     h('ol', {}, entradas.map(e => h('li', {}, h('button', { onclick: ir(e.pagina) }, h('b', {}, e.titulo), h('span', {}, String(e.pagina + 1)))))),
-    h('button.lib-otro', { onclick: () => { panel.close(); nodo.classList.add('en-texto'); nodo.scrollTo(0, 0); } }, 'Leer solo el texto'),
+    h('button.lib-otro', { onclick: () => { panel.close(); nodo.classList.add('en-texto'); nodo.scrollTo(0, 0); libro.callar(); } }, 'Leer solo el texto'),
     h('button.lib-otro', { onclick: () => panel.close() }, 'Cerrar'));
 
   clear(nodo).append(
@@ -99,6 +100,7 @@ async function montar(nodo, lib) {
   const tecla = e => {
     if (panel.open || nodo.classList.contains('en-texto') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); libro.avanzar(); }
+    if (e.key === ' ' && e.target.tagName !== 'BUTTON' && libro.reel()) e.preventDefault();
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); libro.volver(); }
   };
   document.addEventListener('keydown', tecla);

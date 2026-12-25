@@ -10,7 +10,8 @@
    Cada página es { fotos, dibujar(ctx, foto, izq, sola), zonas, folio }.
    `fotos` son los archivos que necesita y `zonas`, lo que responde al
    toque. En el celular van de a una (`sola`) y no aparecen las que son
-   `soloDeADos`: las lisas y la mitad de lo que ocupa dos páginas.
+   `soloDeADos`: las lisas y la mitad de lo que ocupa dos páginas. La que
+   tiene `reel` es un video: el libro lo pasa ahí mismo, sobre el papel.
    ============================================================ */
 
 import { ANCHO, ALTO, NEGRO, BLANCO, ROJO, GRITO, PROSA,
@@ -53,11 +54,12 @@ const primera = (lib, f) => ({
 });
 
 /** Una foto que ocupa las dos páginas: cada una dibuja su mitad. */
-const fotoDoble = f => [0, 1].map(der => ({
+const fotoDoble = (f, deAUna) => [0, 1].map(der => ({
   soloDeADos: !der,
   fotos: [f.archivo],
-  dibujar(ctx, foto) {
+  dibujar(ctx, foto, izq, sola) {
     fondo(ctx, NEGRO);
+    if (sola && deAUna) { deAUna(ctx, foto(f.archivo)); return; }
     ctx.save(); ctx.translate(-der * ANCHO, 0);
     tapar(ctx, foto(f.archivo), 0, 0, 2 * ANCHO, ALTO);
     ctx.restore();
@@ -71,11 +73,11 @@ const fotoDoble = f => [0, 1].map(der => ({
 function rotulo(ctx, cap, m, { x, w, y, titulo, fechaC, cuerpo = m.cuerpo, lado = 'left' }) {
   ctx.save();
   ctx.textAlign = lado; ctx.textBaseline = 'alphabetic';
-  const px = lado === 'left' ? x : x + w;
+  const px = lado === 'left' ? x : x + w, nombre = m.mayus ? cap.titulo.toUpperCase() : cap.titulo;
   ctx.font = `800 ${cuerpo}px "${m.letra}"`;
-  const c = Math.min(cuerpo, cuerpo * w / ctx.measureText(cap.titulo).width);
+  const c = Math.min(cuerpo, cuerpo * w / ctx.measureText(nombre).width);
   ctx.font = `800 ${c}px "${m.letra}"`;
-  ctx.fillStyle = titulo; ctx.fillText(cap.titulo, px, y);
+  ctx.fillStyle = titulo; ctx.fillText(nombre, px, y);
   if (m.raya) { ctx.fillStyle = fechaC; ctx.globalAlpha = 0.5; ctx.fillRect(x, y + 24, w, 2); ctx.globalAlpha = 1; }
   ctx.font = `800 ${Math.max(25, cuerpo * 0.36)}px Outfit`;
   ctx.letterSpacing = '3px';
@@ -107,7 +109,7 @@ const hojaDeFoto = (cap, m, f) => ({
 
 const hojaDeTexto = (cap, m, t, pasaje, avance) => {
   const [desde, hasta] = m.texto, c = { ...m, ...(m.tintas && m.tintas(avance)) };
-  const compuesto = componer(pasaje.texto, t.gestos, { ancho: ANCHO - CORTE - LOMO, alto: hasta - desde });
+  const compuesto = componer(pasaje.texto, { ancho: ANCHO - CORTE - LOMO, alto: hasta - desde });
   return {
     folio: true, tintaFolio: m.folio || c.fecha, fotos: m.fotos,
     dibujar(ctx, foto, izq) {
@@ -115,7 +117,7 @@ const hojaDeTexto = (cap, m, t, pasaje, avance) => {
       granear(ctx, 0, 0, ANCHO, ALTO, 0.1);
       const { x, w } = caja(izq);
       rotulo(ctx, cap, m, { x, w, y: m.nombre, titulo: c.titulo, fechaC: c.fecha });
-      prosa(ctx, compuesto, x, desde + (hasta - desde - compuesto.alto) * 0.36, c.tinta, c.acento);
+      prosa(ctx, compuesto, x, desde + (hasta - desde - compuesto.alto) * 0.36, c.tinta);
     },
   };
 };
@@ -149,7 +151,7 @@ const portadilla = (cap, m) => ({
     const { x, w } = caja(izq);
     let y = 96;
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = m.portadaC || m.titulo;
-    for (const r of cap.cartel) {
+    for (const r of cap.cartel.map(q => (m.mayus ? q.toUpperCase() : q))) {
       ctx.font = `800 100px "${m.letra}"`;
       const c = Math.min(270, 100 * w / ctx.measureText(r).width);
       ctx.font = `800 ${c}px "${m.letra}"`;
@@ -164,6 +166,52 @@ const portadilla = (cap, m) => ({
     const e = cap.textos[0];
     pie(ctx, `Escrito el ${fecha(e.escrito, { weekday: 'long' })} ${diaYMes(e.escrito)}, a las ${e.hora}`,
       x, y + 92, { color: m.tinta, cuerpo: 32, w });
+  },
+});
+
+/* ---------- el reel ---------- */
+
+/** Los fotogramas del reel, como una plancha de contactos. */
+const plancha = (cap, m) => ({
+  soloDeADos: true,
+  fotos: [cap.reel.tira],
+  dibujar(ctx, foto) {
+    fondo(ctx, NEGRO);
+    const x = CORTE, w = ANCHO - 2 * CORTE;
+    const img = foto(cap.reel.tira), alto = w * 1268 / 976;
+    if (img) ctx.drawImage(img, x, 60, w, alto);
+    granear(ctx, 0, 0, ANCHO, ALTO, 0.12);
+    rotulo(ctx, cap, { ...m, raya: false }, { x, w, y: ALTO - 78, titulo: '#fff', fechaC: '#fff', cuerpo: Math.min(m.cuerpo * 0.6, 62) });
+  },
+});
+
+/** El reel de esa noche. Quieto muestra un cuadro y el botón; `cine` lo
+    pone el libro mientras lo pasa: { video, estado }. */
+const hojaDeReel = (cap, m) => ({
+  fotos: [cap.reel.foto],
+  reel: cap.reel.video,
+  cine: null,
+  zonas: [{ x: 200, y: 0, w: ANCHO - 400, h: ALTO, reel: true }],
+  dibujar(ctx, foto, izq) {
+    const { video, estado } = this.cine || {};
+    fondo(ctx, NEGRO);
+    if (video && video.readyState > 1 && !video.ended) {
+      const e = ANCHO / video.videoWidth, alto = video.videoHeight * e;
+      ctx.drawImage(video, 0, (ALTO - alto) / 2, ANCHO, alto);
+    } else tapar(ctx, foto(cap.reel.foto), 0, 0, ANCHO, ALTO);
+    if (estado === 'pasa') return;
+
+    epigrafe(ctx, cap, m, {}, izq);
+    const cx = ANCHO / 2, cy = ALTO * 0.68, r = 112;
+    ctx.fillStyle = ROJO;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.moveTo(cx - 36, cy - 58); ctx.lineTo(cx + 66, cy); ctx.lineTo(cx - 36, cy + 58); ctx.fill();
+    const dice = { trae: 'Trayendo el video…', quieto: 'Seguir', falla: 'No pude traer el video' }[estado] || 'Ver el reel';
+    ctx.font = '800 40px Outfit'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 18;
+    ctx.fillText(dice, cx, cy + r + 66);
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
   },
 });
 
@@ -234,6 +282,12 @@ const empapelado = flyers => [0, 1].map(der => ({
   },
 }));
 
+/** De a una página la foto va entera, para que no falte nadie. */
+const ultima = f => fotoDoble(f, (ctx, img) => {
+  tapar(ctx, img, 0, 300, ANCHO, 668);
+  pie(ctx, f.pie, LOMO, 1030, { color: '#fff', cuerpo: 34 });
+});
+
 const cuatro = (fs, oscura) => ({
   folio: true, oscura, fotos: fs.map(f => f.archivo),
   zonas: fs.map((_, i) => ({ x: 40 + (i % 2) * 465, y: 70 + (i >> 1) * 600, w: 455, h: 590, zoom: true })),
@@ -270,8 +324,7 @@ const colofon = lib => ({
   dibujar(ctx, _, izq) {
     fondo(ctx, BLANCO);
     const { x, w } = caja(izq);
-    const quienes = [...new Set(Object.values(lib.fotos).map(f => f.credito).filter(Boolean))];
-    const partes = [['Prosas', lib.autor], ['Fotos', quienes.join(', ')], ['Flyers', 'Portal Bosque']];
+    const partes = [['Prosas', lib.autor], ['Fotos', 'Alfon y otros'], ['Flyers', 'Portal Bosque']];
     let y = 860;
     for (const [q, r] of partes) {
       pie(ctx, q, x, y, { color: ROJO, cuerpo: 27 });
@@ -298,6 +351,7 @@ export function armarPaginas(lib, temasDe) {
     const m = MUNDOS[cap.id];
     entradas.push({ titulo: cap.titulo, fecha: cap.fecha, pagina: P.length, mundo: m });
     poner(cap.flyer ? hojaDeFlyer(cap) : hojaDeAfiche(cap, m, f[cap.afiche]), portadilla(cap, m));
+    if (cap.reel) poner(plancha(cap, m), hojaDeReel(cap, m));
 
     const pasajes = cap.textos.flatMap(t => t.pasajes.map(p => [t, p]));
     pasajes.forEach(([t, p], i) => poner(
@@ -316,9 +370,9 @@ export function armarPaginas(lib, temasDe) {
     poner(cuatro(lib.flyers.slice(i, i + 4), Math.floor((P.length + 1) / 2) % 2 === 1));
   }
   if (P.length % 2 === 1) poner(lisa(NEGRO));
-  poner(colofon(lib), lisa(ROJO));
-  /* La última hoja también tiene dos caras. */
-  if (P.length % 2 === 1) poner(lisa(ROJO));
+  poner(colofon(lib));
+  /* Termina con todos, a dos páginas; atrás queda la guarda. */
+  poner(ultima(f.todos), lisa(ROJO));
 
   return { paginas: P, entradas };
 }
