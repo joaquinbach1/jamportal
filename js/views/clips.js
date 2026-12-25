@@ -9,9 +9,9 @@
 import { store, norm } from '../store.js';
 import { h, clear, select, fechaLinda } from '../ui.js';
 import { clipsLeidos, contarClips, cuantosClips, jamsConClips, porRevisar, traerClips } from '../clips.js';
-import { abrirClip, cuantos, mayus, SIN, titulo } from './clip-ficha.js';
+import { abrirClip, cuantos, estrella, mayus, SIN, titulo } from './clip-ficha.js';
 
-const VACIO = { texto: '', canta: '', reel: '', mood: '', muestra: '', revision: '', orden: '' };
+const VACIO = { texto: '', canta: '', reel: '', mood: '', muestra: '', revision: '', favorito: '', orden: '' };
 
 /* Afuera de la vista: si alguien edita una jam la pantalla se redibuja
    sola, y los filtros no tienen por qué perderse. */
@@ -38,14 +38,16 @@ function foto(c) {
     : h('span.clip-sinfoto', {}, c.archivo);
 }
 
-function tarjeta(c, abrir) {
-  return h('button.clip', { onclick: abrir },
+function tarjeta(c, abrir, alMarcar) {
+  /* La estrella va al lado y no adentro: un botón no puede tener otro. */
+  return h('div.clip-caja', {}, h('button.clip', { onclick: abrir },
     h('span.clip-foto', {}, foto(c),
       h('span.clip-puntaje' + (c.reel === 'sí' ? '.si' : ''), { title: `Para el reel: ${c.reel}` }, c.puntaje),
       porRevisar(c) ? h('span.clip-falta', {}, c.estado === 'dudoso' ? '¿Es ' + c.canta + '?' : '¿Quién canta?') : null),
     h('b', {}, titulo(c)),
     c.tambien.length ? h('small', {}, 'con ' + c.tambien.join(', ')) : null,
-    h('small', {}, c.mood.join(', ')));
+    h('small', {}, c.mood.join(', '))),
+  estrella(c, alMarcar));
 }
 
 /* ---------- la pantalla ---------- */
@@ -107,6 +109,7 @@ export function vistaClips(jamId, cabecera = null) {
         (!f.canta || cantan(c).includes(f.canta)) && (!f.reel || c.reel === f.reel)
         && (!f.mood || c.mood.includes(f.mood)) && (!f.muestra || c.muestra === f.muestra)
         && (!f.revision || (f.revision === 'falta' ? porRevisar(c) : !!c.revisado_en))
+        && (!f.favorito || c.favorito)
         && palabras.every(p => textos.get(c).includes(p)));
       if (f.orden) lista.sort((a, b) => b.puntaje - a.puntaje || a.orden - b.orden);
 
@@ -130,7 +133,8 @@ export function vistaClips(jamId, cabecera = null) {
       resultado.append(...grupos.map(g => h('section', {},
         f.orden ? null : h('h2.clips-tema', {}, g[0].tema || 'Sin tema', h('span', {}, cuantos(g.length))),
         h('div.clips-grid', {}, g.map(c => tarjeta(c, () => abrirClip({
-          jam, clips, lista: enPantalla, i: enPantalla.indexOf(c), alCambiar })))))));
+          jam, clips, lista: enPantalla, i: enPantalla.indexOf(c), alCambiar }),
+        () => { if (filtros.favorito) pintar(); }))))));
     }
 
     const elegir = (clave, nombre, ops) => h('label', {}, nombre,
@@ -148,6 +152,7 @@ export function vistaClips(jamId, cabecera = null) {
       elegir('revision', 'Revisión', [{ value: '', label: 'Todos' },
         { value: 'falta', label: `Por revisar (${pendientes.length})` },
         { value: 'corregido', label: `Corregidos (${clips.filter(c => c.revisado_en).length})` }]),
+      elegir('favorito', 'Favoritos', [{ value: '', label: 'Todos' }, { value: 'sí', label: '★ Solo favoritos' }]),
       elegir('orden', 'Orden', [{ value: '', label: 'Orden del show' }, { value: 'reel', label: 'Mejor puntaje de reel' }]),
       h('button.btn', { onclick: e => {
         filtros = { ...VACIO };

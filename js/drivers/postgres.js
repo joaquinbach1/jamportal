@@ -230,6 +230,8 @@ export class PostgresDriver {
     return this.rpc('corregir_clip', { p_id: id, p_cambios: cambios, p_visto: visto || null });
   }
 
+  marcarFavorito(id, si)       { return this.rpc('marcar_favorito', { p_id: id, p_si: si }); }
+
   /** El bucket es privado: cada miniatura se pide con una dirección que
       vence. @returns {Promise<Map<string, string>>} camino → dirección */
   async firmarMiniaturas(caminos, segundos) {

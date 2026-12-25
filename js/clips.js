@@ -54,6 +54,14 @@ export async function corregirClip(clip, cambios) {
   Object.assign(clip, await store.driver.corregirClip(clip.id, cambios, clip.revisado_en));
 }
 
+/** La estrella es de toda la banda. Se ve al toque y, si no se pudo
+    guardar, vuelve a como estaba. */
+export async function marcarFavorito(clip, si) {
+  clip.favorito = si;
+  try { await store.driver.marcarFavorito(clip.id, si); }
+  catch (e) { clip.favorito = !si; throw e; }
+}
+
 /** «All Night Long (2003 Edit)» → «all night long»; «12. Perra» → «perra». */
 const pelado = t => norm((t || '').replace(/^\d+[a-z]?\. /, '').replace(/\s*\([^)]*\)\s*$/, ''));
 

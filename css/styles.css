@@ -3271,6 +3271,18 @@ tr:hover .ens-x { opacity: .6; }
 }
 .clip-puntaje.si { background: #ffc94d; color: #241d05; }
 
+.clip-caja { position: relative; display: grid; align-content: start; }
+.clip-estrella {
+  display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+  border: 0; border-radius: 50%; background: none; cursor: pointer;
+  font-size: 22px; line-height: 1; color: var(--txt-3);
+}
+.clip-estrella[aria-pressed="true"] { color: #e0a100; }
+.clip-estrella:focus-visible { outline: 2px solid var(--acc); }
+.clip-caja .clip-estrella { position: absolute; top: 2px; left: 2px; color: #fff; text-shadow: 0 0 4px #000, 0 1px 2px #000; }
+.clip-caja .clip-estrella[aria-pressed="true"] { color: #ffc94d; }
+.clip-modal .modal-head h3 { margin-right: 4px; }
+.clip-modal .modal-head .icon-btn { margin-left: auto; }
 .clip-falta {
   position: absolute; left: 6px; right: 6px; bottom: 6px;
   padding: 5px 6px; border-radius: 6px; background: #ffc94d; color: #241d05;

@@ -9,7 +9,7 @@
 
 import { store } from '../store.js';
 import { h, clear, confirmar, modal, field, input, nombreDeMail, personPicker, select, toast } from '../ui.js';
-import { corregirClip, enDrive, paraVerAca, porRevisar, quienesPueden, temasDelShow, traerClips } from '../clips.js';
+import { corregirClip, enDrive, marcarFavorito, paraVerAca, porRevisar, quienesPueden, temasDelShow, traerClips } from '../clips.js';
 
 export const SIN = 'Sin identificar';
 export const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -29,6 +29,26 @@ export function titulo(c) {
   if (c.estado === 'no se ve') return c.muestra === 'cantante' ? 'Cantante sin ver' : mayus(c.muestra);
   if (c.estado === 'sin identificar') return SIN;
   return c.canta + (c.estado === 'dudoso' ? ' (a confirmar)' : '');
+}
+
+/** El botón de la estrella. `alCambiar` corre después de guardar. */
+export function estrella(c, alCambiar) {
+  const pintar = () => {
+    b.textContent = c.favorito ? '★' : '☆';
+    b.title = c.favorito ? 'Sacar de favoritos' : 'Marcar como favorito';
+    b.setAttribute('aria-pressed', String(!!c.favorito));
+    b.setAttribute('aria-label', `Favorito, clip ${c.archivo}`);
+  };
+  const b = h('button.clip-estrella', { onclick: async () => {
+    b.disabled = true;               // dos toques rápidos se cruzarían en la base
+    const guardado = marcarFavorito(c, !c.favorito);
+    pintar();
+    try { await guardado; alCambiar(); }
+    catch (e) { console.error(e); toast('No se guardó el favorito: ' + e.message, 'err'); pintar(); }
+    finally { b.disabled = false; }
+  } });
+  pintar();
+  return b;
 }
 
 /** Todos los nombres que se pueden elegir, sin repetir. */
@@ -61,6 +81,7 @@ export function abrirClip(o) {
 
   const m = modal({ title: titulo(c), wide: true, body: h('div.clip-detalle', {}, pregunta, pantalla, panel), footer: pie });
   m.box.classList.add('clip-modal');
+  m.box.querySelector('.modal-head h3').after(estrella(c, () => alCambiar()));
 
   let guardando = false;
   /** @returns {Promise<boolean>} si quedó guardado */
