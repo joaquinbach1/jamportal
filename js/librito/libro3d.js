@@ -81,6 +81,8 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
         img.onload = () => { p.lista = true; res(); };
         img.onerror = () => { bajadas.delete(archivo); res(); };
       });
+      /* Los retratos vienen de Cloudinary, y se dibujan en un canvas. */
+      if (archivo.startsWith('https:')) img.crossOrigin = 'anonymous';
       img.src = urlDeFoto(archivo);
       bajadas.set(archivo, p);
     }

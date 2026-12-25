@@ -60,6 +60,20 @@
       }
      ]
     }
+   ],
+   "quienes": [
+    "jun0043",
+    "jun0056",
+    "jun0052",
+    "jun0051",
+    "jun0060",
+    "jun0069",
+    "jun0085",
+    "jun0093",
+    "jun0097",
+    "jun0103",
+    "jun0142",
+    "jun0162"
    ]
   },
   {
@@ -141,6 +155,21 @@
       }
      ]
     }
+   ],
+   "quienes": [
+    "ago0041",
+    "ago0118",
+    "ago0030",
+    "ago0029",
+    "ago0027",
+    "ago0056",
+    "ago0073",
+    "ago0086",
+    "ago0088",
+    "ago0101",
+    "ago0105",
+    "ago0131",
+    "ago0146"
    ]
   },
   {
@@ -222,6 +251,16 @@
       }
      ]
     }
+   ],
+   "quienes": [
+    "sep0003",
+    "sep0010",
+    "sep0012",
+    "sep0027",
+    "sep0028",
+    "sep0045",
+    "sep0099",
+    "sep0112"
    ]
   },
   {
@@ -309,8 +348,40 @@
     "flyer": {
      "archivo": "flyers/2026-10-10.jpg"
     },
-    "foto": "octPachu"
-   }
+    "foto": "octPachu",
+    "quienes": [
+     "oct0018",
+     "oct0037",
+     "oct0015",
+     "oct0021",
+     "oct0047",
+     "oct0048",
+     "oct0057",
+     "oct0075",
+     "oct0085",
+     "oct0102",
+     "oct0104",
+     "oct0108"
+    ]
+   },
+   "quienes": [
+    "dic0056",
+    "dic0088",
+    "dic0002",
+    "dic0006",
+    "dic0011",
+    "dic0018",
+    "dic0019",
+    "dic0030",
+    "dic0031",
+    "dic0054",
+    "dic0055",
+    "dic0068",
+    "dic0085",
+    "dic0111",
+    "dic0115",
+    "dic0131"
+   ]
   }
  ],
  "flyers": [
@@ -663,14 +734,16 @@
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfon"
+   "credito": "Alfon",
+   "nombre": "Nano"
   },
   "jun0094": {
    "archivo": "libro/jun0094.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfon"
+   "credito": "Alfon",
+   "nombre": "Alvaro"
   },
   "jun0071": {
    "archivo": "libro/jun0071.jpg",
@@ -712,7 +785,8 @@
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfon"
+   "credito": "Alfon",
+   "nombre": "Penny"
   },
   "ago0020": {
    "archivo": "libro/ago0020.jpg",
@@ -761,7 +835,8 @@
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfon"
+   "credito": "Alfon",
+   "nombre": "Nano"
   },
   "sep0005": {
    "archivo": "libro/sep0005.jpg",
@@ -775,7 +850,8 @@
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfon"
+   "credito": "Alfon",
+   "nombre": "Isa"
   },
   "sep0026": {
    "archivo": "libro/sep0026.jpg",
@@ -796,7 +872,8 @@
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfon"
+   "credito": "Alfon",
+   "nombre": "Tomi"
   },
   "sep0014": {
    "archivo": "libro/sep0014.jpg",
@@ -810,7 +887,8 @@
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfon"
+   "credito": "Alfon",
+   "nombre": "Joaco"
   },
   "sep0121": {
    "archivo": "libro/sep0121.jpg",
@@ -845,7 +923,8 @@
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfon"
+   "credito": "Alfon",
+   "nombre": "Cris Vivaldi"
   },
   "dic0151": {
    "archivo": "libro/dic0151.jpg",
@@ -859,14 +938,16 @@
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfon"
+   "credito": "Alfon",
+   "nombre": "Fede"
   },
   "dic0132": {
    "archivo": "libro/dic0132.jpg",
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
-   "credito": "Alfon"
+   "credito": "Alfon",
+   "nombre": "Nahue"
   },
   "dic0142": {
    "archivo": "libro/dic0142.jpg",
@@ -886,7 +967,496 @@
    "archivo": "libro/oct-pachu.jpg",
    "ancho": 1000,
    "alto": 1360,
-   "pie": "Pachu.",
+   "pie": "",
+   "credito": "Alfon",
+   "nombre": "Pachu"
+  },
+  "jun0043": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169943/portal/librito/retratos/jun0043.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Magela",
+   "credito": "Alfon"
+  },
+  "ago0041": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169949/portal/librito/retratos/ago0041.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Ine",
+   "credito": "Alfon"
+  },
+  "dic0056": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169953/portal/librito/retratos/dic0056.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Fede",
+   "credito": "Alfon"
+  },
+  "dic0088": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169953/portal/librito/retratos/dic0088.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Nahue",
+   "credito": "Alfon"
+  },
+  "jun0056": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169948/portal/librito/retratos/jun0056.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Ine",
+   "credito": "Alfon"
+  },
+  "jun0052": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169948/portal/librito/retratos/jun0052.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Penny",
+   "credito": "Alfon"
+  },
+  "jun0051": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169948/portal/librito/retratos/jun0051.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Tomi",
+   "credito": "Alfon"
+  },
+  "jun0060": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169948/portal/librito/retratos/jun0060.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Mati",
+   "credito": "Alfon"
+  },
+  "jun0069": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169948/portal/librito/retratos/jun0069.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Alvaro",
+   "credito": "Alfon"
+  },
+  "jun0085": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169949/portal/librito/retratos/jun0085.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Joaco",
+   "credito": "Alfon"
+  },
+  "jun0093": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169949/portal/librito/retratos/jun0093.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Pachu",
+   "credito": "Alfon"
+  },
+  "jun0097": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169949/portal/librito/retratos/jun0097.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Nano",
+   "credito": "Alfon"
+  },
+  "jun0103": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169949/portal/librito/retratos/jun0103.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Shumi",
+   "credito": "Alfon"
+  },
+  "jun0142": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169949/portal/librito/retratos/jun0142.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Ine",
+   "credito": "Alfon"
+  },
+  "jun0162": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169949/portal/librito/retratos/jun0162.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Valen",
+   "credito": "Alfon"
+  },
+  "ago0118": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169949/portal/librito/retratos/ago0118.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Gaston Levy",
+   "credito": "Alfon"
+  },
+  "ago0030": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169949/portal/librito/retratos/ago0030.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Pachu",
+   "credito": "Alfon"
+  },
+  "ago0029": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169949/portal/librito/retratos/ago0029.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Gaston Levy",
+   "credito": "Alfon"
+  },
+  "ago0027": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169949/portal/librito/retratos/ago0027.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Tomi",
+   "credito": "Alfon"
+  },
+  "ago0056": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169950/portal/librito/retratos/ago0056.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Ale",
+   "credito": "Alfon"
+  },
+  "ago0073": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169950/portal/librito/retratos/ago0073.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Alvaro",
+   "credito": "Alfon"
+  },
+  "ago0086": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169950/portal/librito/retratos/ago0086.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Fabo",
+   "credito": "Alfon"
+  },
+  "ago0088": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169950/portal/librito/retratos/ago0088.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Ine",
+   "credito": "Alfon"
+  },
+  "ago0101": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169950/portal/librito/retratos/ago0101.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Cris Maguna",
+   "credito": "Alfon"
+  },
+  "ago0105": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169950/portal/librito/retratos/ago0105.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Cris Maguna",
+   "credito": "Alfon"
+  },
+  "ago0131": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169950/portal/librito/retratos/ago0131.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Ine",
+   "credito": "Alfon"
+  },
+  "ago0146": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169950/portal/librito/retratos/ago0146.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Penny",
+   "credito": "Alfon"
+  },
+  "sep0003": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169951/portal/librito/retratos/sep0003.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Maca",
+   "credito": "Alfon"
+  },
+  "sep0010": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169951/portal/librito/retratos/sep0010.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Nahue",
+   "credito": "Alfon"
+  },
+  "sep0012": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169951/portal/librito/retratos/sep0012.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Agas",
+   "credito": "Alfon"
+  },
+  "sep0027": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169951/portal/librito/retratos/sep0027.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Ale",
+   "credito": "Alfon"
+  },
+  "sep0028": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169951/portal/librito/retratos/sep0028.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Mati",
+   "credito": "Alfon"
+  },
+  "sep0045": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169951/portal/librito/retratos/sep0045.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Alvaro",
+   "credito": "Alfon"
+  },
+  "sep0099": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169951/portal/librito/retratos/sep0099.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Nahue",
+   "credito": "Alfon"
+  },
+  "sep0112": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169951/portal/librito/retratos/sep0112.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Nico",
+   "credito": "Alfon"
+  },
+  "oct0018": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169951/portal/librito/retratos/oct0018.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Alvaro",
+   "credito": "Alfon"
+  },
+  "oct0037": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169951/portal/librito/retratos/oct0037.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Penny",
+   "credito": "Alfon"
+  },
+  "oct0015": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169951/portal/librito/retratos/oct0015.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Agas",
+   "credito": "Alfon"
+  },
+  "oct0021": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169952/portal/librito/retratos/oct0021.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Nahue",
+   "credito": "Alfon"
+  },
+  "oct0047": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169952/portal/librito/retratos/oct0047.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Nano",
+   "credito": "Alfon"
+  },
+  "oct0048": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169952/portal/librito/retratos/oct0048.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "San Pulso",
+   "credito": "Alfon"
+  },
+  "oct0057": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169952/portal/librito/retratos/oct0057.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Joaco",
+   "credito": "Alfon"
+  },
+  "oct0075": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169952/portal/librito/retratos/oct0075.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "San Pulso",
+   "credito": "Alfon"
+  },
+  "oct0085": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169952/portal/librito/retratos/oct0085.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Maca",
+   "credito": "Alfon"
+  },
+  "oct0102": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169952/portal/librito/retratos/oct0102.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Ale",
+   "credito": "Alfon"
+  },
+  "oct0104": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169952/portal/librito/retratos/oct0104.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Pachu",
+   "credito": "Alfon"
+  },
+  "oct0108": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169952/portal/librito/retratos/oct0108.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Penny",
+   "credito": "Alfon"
+  },
+  "dic0002": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169953/portal/librito/retratos/dic0002.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Ale",
+   "credito": "Alfon"
+  },
+  "dic0006": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169953/portal/librito/retratos/dic0006.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Icari",
+   "credito": "Alfon"
+  },
+  "dic0011": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169953/portal/librito/retratos/dic0011.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Ine",
+   "credito": "Alfon"
+  },
+  "dic0018": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169953/portal/librito/retratos/dic0018.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Nano",
+   "credito": "Alfon"
+  },
+  "dic0019": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169953/portal/librito/retratos/dic0019.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Mati",
+   "credito": "Alfon"
+  },
+  "dic0030": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169953/portal/librito/retratos/dic0030.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Agas",
+   "credito": "Alfon"
+  },
+  "dic0031": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169954/portal/librito/retratos/dic0031.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Penny",
+   "credito": "Alfon"
+  },
+  "dic0054": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169954/portal/librito/retratos/dic0054.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "San Pulso",
+   "credito": "Alfon"
+  },
+  "dic0055": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169954/portal/librito/retratos/dic0055.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Joaco",
+   "credito": "Alfon"
+  },
+  "dic0068": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169954/portal/librito/retratos/dic0068.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Tomi",
+   "credito": "Alfon"
+  },
+  "dic0085": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169954/portal/librito/retratos/dic0085.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Mati",
+   "credito": "Alfon"
+  },
+  "dic0111": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169954/portal/librito/retratos/dic0111.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Maxi Pardo",
+   "credito": "Alfon"
+  },
+  "dic0115": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169954/portal/librito/retratos/dic0115.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "Shumi",
+   "credito": "Alfon"
+  },
+  "dic0131": {
+   "archivo": "https://res.cloudinary.com/dfsvhma8r/image/upload/v1798169954/portal/librito/retratos/dic0131.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "",
+   "nombre": "China",
    "credito": "Alfon"
   }
  },

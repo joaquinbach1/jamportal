@@ -93,6 +93,13 @@ function epigrafe(ctx, cap, m, f, izq) {
   s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,0,0,.82)');
   ctx.fillStyle = s; ctx.fillRect(0, ALTO - 330, ANCHO, 330);
   const { x, w } = caja(izq);
+  if (f.nombre) {
+    /* Los retratos: el nombre abajo a la derecha, y la jam del otro lado. */
+    rotulo(ctx, { titulo: f.nombre, bajada: `Foto: ${f.credito}` }, { ...m, raya: false },
+      { x: x + w * 0.4, w: w * 0.6, y: ALTO - 108, titulo: '#fff', fechaC: '#fff', cuerpo: m.cuerpo * 0.8, lado: 'right' });
+    rotulo(ctx, cap, { ...m, raya: false }, { x, w: w * 0.36, y: ALTO - 108, titulo: '#fff', fechaC: '#fff', cuerpo: m.cuerpo * 0.4 });
+    return;
+  }
   rotulo(ctx, cap, { ...m, raya: false }, { x, w: w * 0.72, y: ALTO - 108, titulo: '#fff', fechaC: '#fff', cuerpo: m.cuerpo * 0.7 });
   pie(ctx, autoria(f), x + w, ALTO - 64, { color: '#fff', lado: 'right', cuerpo: 24, w: 360 });
 }
@@ -344,13 +351,22 @@ export function armarPaginas(lib, temasDe) {
   poner(primera(lib, f.todos));
   poner(fotoDoble(f.frente));
   poner(grito(['Donde más', 'vas a encontrar', 'una banda', 'que te haga', 'esta música'], ROJO, NEGRO));
+  /* Quienes cantaron y tocaron, uno por página. Si son impares, una lisa
+     mantiene los pares: el capítulo que sigue arranca a la izquierda. */
+  const quienes = (cap, m) => {
+    const hojas = (cap.quienes || []).map(id => hojaDeFoto(cap, m, f[id]));
+    return hojas.length % 2 ? [...hojas, lisa(m.papel)] : hojas;
+  };
   const entradas = [];
   poner(indice(entradas));
 
   for (const cap of lib.capitulos) {
     const m = MUNDOS[cap.id];
-    /* Una jam sin prosa: su flyer y una foto, entre dos capítulos. */
-    if (cap.antes) poner(hojaDeFlyer(cap.antes), hojaDeFoto(cap.antes, { papel: NEGRO, letra: 'Outfit', cuerpo: 86 }, f[cap.antes.foto]));
+    /* Una jam sin prosa: su flyer y las fotos, entre dos capítulos. */
+    if (cap.antes) {
+      const n = { papel: NEGRO, letra: 'Outfit', cuerpo: 86 };
+      poner(hojaDeFlyer(cap.antes), hojaDeFoto(cap.antes, n, f[cap.antes.foto]), quienes(cap.antes, n));
+    }
     entradas.push({ titulo: cap.titulo, fecha: cap.fecha, pagina: P.length, mundo: m });
     poner(cap.flyer ? hojaDeFlyer(cap) : hojaDeAfiche(cap, m, f[cap.afiche]), portadilla(cap, m));
     if (cap.reel) poner(plancha(cap, m), hojaDeReel(cap, m));
@@ -360,6 +376,8 @@ export function armarPaginas(lib, temasDe) {
       hojaDeFoto(cap, m, f[p.foto]),
       hojaDeTexto(cap, m, t, p, i / (pasajes.length - 1)),
     ));
+
+    poner(quienes(cap, m));
 
     const temas = temasDe(cap);
     if (temas && temas.length) poner(hojaDeCita(cap, m), hojaDeTemas(cap, m, temas));
