@@ -24,7 +24,8 @@ const H = ALTO / ANCHO;            // alto de la hoja, con ancho 1
 const GROSOR = 0.115;              // todas las hojas juntas
 const TAPA = 0.02, SOBRA = 0.026;  // cartón, y cuánto asoma
 const ABIERTO = GROSOR * 0.4;      // lo que separa a las tapas con el libro abierto
-const NX = 34, NY = 10;            // en cuántos pedazos se dobla una hoja
+const NX = 40, NY = 22;            // en cuántos pedazos se dobla una hoja
+const ROLLO = 0.13;                // el radio con el que se enrosca el papel
 const PI = Math.PI;
 const entre = (v, a, b) => Math.min(b, Math.max(a, v));
 const mezcla = (a, b, t) => a + (b - a) * t;
@@ -274,6 +275,46 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
         p.needsUpdate = true;
         frente.geometry.computeVertexNormals();      // la normal es compartida
       },
+      /** La hoja en el aire: queda apoyada hasta el doblez, se enrosca en
+          un cilindro y sigue de largo por arriba, dada vuelta. `t` es
+          cuánto se pasó; `hd`, `hi`, las hojas donde se apoya a cada lado. */
+      enrollar(t, v, alza, hd, hi) {
+        const { gx, gy, dy } = v;
+        const [aca, alla] = v.espejo ? [hi, hd] : [hd, hi];
+        const viaje = 2 * gx * (v.espejo ? 1 - t : t);         // lo que se corrió el punto agarrado
+        const r = Math.min(v.rollo, (2 * gx - viaje) / PI);
+        /* El doblez es una recta: (c, s) es para dónde mira y f, dónde está. */
+        const doblez = a => {
+          const c = Math.cos(a), q = Math.sin(a), D = viaje / c, medio = Math.abs(q) * H / 2;
+          const f = Math.max(gx * c + gy * q - (D + PI * r) / 2, c + medio - 1.6 * D);
+          return { c, q, f, entra: f >= medio - 1e-6 };        // si no, arrancaría la hoja del lomo
+        };
+        /* Se inclina hacia la punta que agarra la mano. */
+        const quiere = entre(0.8 * gy / H + Math.atan2(-dy, viaje + 0.5), -0.75, 0.75);
+        let k = doblez(quiere);
+        if (!k.entra) {
+          let a = 0, b = 1;
+          for (let n = 0; n < 12; n++) { const m = (a + b) / 2; if (doblez(quiere * m).entra) a = m; else b = m; }
+          k = doblez(quiere * a);
+        }
+        for (let j = 0; j <= filas; j++) for (let i = 0; i <= NX; i++) {
+          let x = i / NX, y = (j / filas - 0.5) * H, z = 0;
+          const d = x * k.c + y * k.q - k.f;
+          if (d > 0) {
+            const vuelta = d < PI * r;
+            const corre = vuelta ? r * Math.sin(d / r) - d : PI * r - 2 * d;
+            z = vuelta ? r * (1 - Math.cos(d / r)) : 2 * r;
+            x += corre * k.c; y += corre * k.q;
+          }
+          /* Lo que da apoyo no es plano: sigue la curva de las otras hojas. */
+          const suelo = x >= 0 ? aca : alla, u = Math.min(Math.abs(x), 1) * NX, m = Math.min(NX - 1, Math.floor(u));
+          const en = q => mezcla(suelo[m * 3 + q], suelo[m * 3 + 3 + q], u - m);
+          const w = (j * (NX + 1) + i) * 3;
+          pos[w] = en(0); pos[w + 1] = y; pos[w + 2] = en(2) + alza + z;
+        }
+        p.needsUpdate = true;
+        frente.geometry.computeVertexNormals();
+      },
       ver(a, b) { frente.visible = a; dorso.visible = b; },
       vestir(a, b) {
         for (const [m, n] of [[frente, a], [dorso, b]]) {
@@ -352,7 +393,14 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
   let destino = -1;                             // -1 cerrado, 0..N abierto en ese pliego, N+1 dado vuelta
   let abre = 0, cierra = 0;
   let base = 0;                               // hojas que ya cayeron a la izquierda
-  let vuelo = [];                               // { t, recto, verso, peso } desde la hoja `base`
+  let vuelo = [];                               // las hojas en el aire, desde la hoja `base`
+  /** Una hoja que se despega. (gx, gy) es de dónde la agarra la mano y dy
+      cuánto subió. La que vuelve con el libro a dos páginas se enrosca en
+      espejo, desde el borde izquierdo. Las que salen después van por afuera. */
+  const alaDe = (n, t, orden = vuelo.length) => ({
+    t, recto: 2 * n, verso: 2 * n + 1, peso: 1, gx: 1, gy: -0.32 * H, dy: 0,
+    espejo: t === 1 && !sola, rollo: ROLLO * (1 + (t === 1 && sola ? -0.14 : 0.2) * Math.min(orden, 4)),
+  });
   let salto = null;                             // mientras se saltea: qué queda fijo a cada lado
   let pendiente = null;
   const enUso = new Set();
@@ -384,12 +432,12 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
       /* De lejos no pasan todas: tres hojas alcanzan para contar el viaje. */
       if (quieto()) { base = j; } else if (j > base) {
         const desde = base; base = j - 3;
-        vuelo = [0, 1, 2].map(i => ({ t: 0, recto: 2 * (base + i), verso: 2 * (base + i) + 1, peso: 1 }));
+        vuelo = [0, 1, 2].map(i => alaDe(base + i, 0, i));
         vuelo[0].recto = 2 * desde; vuelo[0].peso = j - 2 - desde;
         salto = { izq: 2 * desde - 1, cuenta: desde, der: null };
       } else {
         const desde = base; base = j;
-        vuelo = [0, 1, 2].map(i => ({ t: 1, recto: 2 * (base + i), verso: 2 * (base + i) + 1, peso: 1 }));
+        vuelo = [0, 1, 2].map(i => alaDe(base + i, 1, 2 - i));
         vuelo[2].verso = 2 * desde - 1; vuelo[2].peso = desde - j - 2;
         salto = { izq: null, cuenta: j, der: 2 * desde };
       }
@@ -483,13 +531,14 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
       const ult = vuelo[vuelo.length - 1], pri = vuelo[0];
       if (!salto && vuelo.length < alas.length) {
         if (j > base + vuelo.length && (!ult || ult.t > 0.2)) {
-          const h = base + vuelo.length; vuelo.push({ t: 0, recto: 2 * h, verso: 2 * h + 1, peso: 1 });
+          vuelo.push(alaDe(base + vuelo.length, 0));
         } else if (j < base && (!pri || pri.t < 0.8)) {
-          base--; vuelo.unshift({ t: 1, recto: 2 * base, verso: 2 * base + 1, peso: 1 });
+          base--; vuelo.unshift(alaDe(base, 1));
         }
       }
       vuelo.forEach((h, i) => {
         if (arrastre && arrastre.hoja === h) return;
+        h.dy *= Math.exp(-dt * 5);
         const meta = base + i < j ? 1 : 0;
         const t = paso(h.t, meta, dt, 1.55);
         const libre = meta ? (i === 0 || vuelo[i - 1].t - t > 0.14 || vuelo[i - 1].t === 1)
@@ -572,16 +621,9 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
       if (!h) return;
       enUso.add(h.recto); enUso.add(h.verso);
       ala.vestir(h.recto, h.verso);
-      const aire = Math.sin(PI * h.t);
       const alza = mezcla(vuelo.length - n, n + 1, h.t) * 0.0009 + 0.0006;
-      ala.doblar(g + alza, (i, j) => {
-        const s = i / (NX - 1);
-        /* Primero sube el borde que agarra la mano, y al caer es el último. */
-        const lomoT = h.t + aire * ((s - 0.45) * 0.62 * Math.cos(PI * h.t) + (0.5 - j / NY) * 0.13 * s);
-        const t = entre(lomoT, 0, 1);
-        return mezcla(angD[i], PI - angI[i], t);
-      });
-    });
+      ala.enrollar(h.t, h, alza, fijaD.pos, fijaI.pos);
+   });
     return g;
   }
 
@@ -693,7 +735,7 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
       return;
     }
     if (dedos.size > 2) return;
-    arrastre = { x0: e.clientX, y0: e.clientY, x: e.clientX, t: performance.now(), v: 0, movio: false };
+    arrastre = { x0: e.clientX, y0: e.clientY, x: e.clientX, t: performance.now(), v: 0, movio: false, p0: enPlano(e.clientX, e.clientY) };
   }
 
   function mover(e) {
@@ -719,10 +761,18 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     const ya = performance.now();
     A.v = mezcla(A.v, dx / Math.max(1, ya - A.t), 0.5); A.t = ya;
     if (zoom > 1.05) { correr(dx, dy); return; }
-    const recorrido = entre((A.haciaAdelante ? -total : total) / (anchoHojaPx() * (sola ? 0.95 : 1.7)), 0, 1);
-    A.p = recorrido;
-    const t = A.haciaAdelante ? recorrido : 1 - recorrido;
-    if (A.hoja) A.hoja.t = entre(t, 0.001, 0.999);
+    const lleva = A.haciaAdelante ? -total : total;
+    if (A.hoja) {
+      /* El punto agarrado va donde va el dedo. */
+      const p = enPlano(e.clientX, e.clientY);
+      A.p = entre(lleva / anchoHojaPx() * A.rinde / (2 * A.hoja.gx), 0.001, 0.999);
+      A.hoja.t = A.haciaAdelante ? A.p : 1 - A.p;
+      A.hoja.dy = p.y - A.p0.y;
+      pedir();
+      return;
+    }
+    A.p = entre(lleva / (anchoHojaPx() * (sola ? 0.95 : 1.7)), 0, 1);
+    const t = A.haciaAdelante ? A.p : 1 - A.p;
     if (A.tapa === 'abre') abre = t;
     if (A.tapa === 'cierra') cierra = t;
     pedir();
@@ -740,9 +790,12 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     if (era < 0 || destino < 0) A.tapa = 'abre';
     else if (era > N || destino > N) A.tapa = 'cierra';
     else {
-      if (adelante) vuelo = [{ t: 0.001, recto: 2 * base, verso: 2 * base + 1, peso: 1 }];
-      else { base--; vuelo = [{ t: 0.999, recto: 2 * base, verso: 2 * base + 1, peso: 1 }]; }
-      A.hoja = vuelo[0];
+      if (!adelante) base--;
+      const { x, y } = A.p0, tocada = adelante ? x > 0 : x < 0 && !sola;
+      A.hoja = Object.assign(alaDe(base, adelante ? 0 : 1, 0), { gy: entre(y, -H / 2, H / 2), gx: tocada ? entre(Math.abs(x), 0.6, 1) : 1 });
+      /* Si el dedo no está sobre la hoja que se mueve, ella corre más. */
+      A.rinde = tocada ? 1 : 1.9;
+      vuelo = [A.hoja];
     }
   }
 
@@ -751,7 +804,7 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     arrastre = null;
     if (!A || A.era == null) return;
     const empuje = A.haciaAdelante ? -v : v;
-    if (!((A.p || 0) > 0.38 || empuje > 0.35) || empuje < -0.35) { destino = A.era; avisar(); }
+    if (!((A.p || 0) > (A.hoja ? 0.24 : 0.38) || empuje > 0.35) || empuje < -0.35) { destino = A.era; avisar(); }
     pedir();
   }
 
