@@ -106,6 +106,18 @@ export function abrirClip(o) {
     tambien: c.tambien.filter(n => n !== nombre), otros: c.otros.filter(n => n !== nombre),
   });
 
+  /* ---------- la canción ---------- */
+  const elegirTema = (props = {}) => select(
+    [{ value: '', label: 'Sin tema' }, ...new Set([c.tema, ...temasDelShow(jam, clips).map(t => t.nombre)].filter(Boolean))],
+    { value: c.tema, 'aria-label': 'Canción', ...props });
+
+  /** Se guarda al elegirla y no pasa al que sigue: con la canción bien
+      puesta cambian los que pueden ser. */
+  const temaAlToque = () => elegirTema({ onchange: async e => {
+    if (await guardar({ tema: e.target.value })) toast('Canción guardada', 'ok');
+    ver();
+  } });
+
   function verPregunta() {
     clear(pregunta);
     if (!porRevisar(c)) return;
@@ -117,7 +129,8 @@ export function abrirClip(o) {
     pregunta.append(...[
       revisando ? h('small', {}, `Clip ${i + 1} de ${lista.length}`) : null,
       h('h4', {}, dudoso ? `¿Canta ${c.canta}?` : '¿Quién canta?'),
-      enLista.length ? h('p', {}, `En la lista, ${c.tema.replace(/^\d+[a-z]?\. /, '')} es de ${enLista.join(' y ')}.`) : null,
+      h('label.clip-tema', {}, 'Canción que suena', temaAlToque()),
+      enLista.length ? h('p', {}, `En la lista la canta ${enLista.join(' y ')}.`) : null,
       h('div.clip-opciones', {},
         dudoso ? h('button.btn.primary', { onclick: () => esDe(c.canta) }, `Sí, es ${c.canta}`) : null,
         pueden.map(n => h('button.btn', { onclick: () => esDe(n) }, n)),
@@ -137,7 +150,7 @@ export function abrirClip(o) {
     verPregunta();
     clear(panel).append(...[
       h('dl', {},
-        dato('Tema aproximado', c.tema),
+        porRevisar(c) ? null : dato('Canción que suena', temaAlToque()),
         dato('También cantan', c.tambien.join(', ')),
         dato('Aparecen', c.otros.join(', ')),
         dato('Muestra', c.muestra),
@@ -189,8 +202,7 @@ export function abrirClip(o) {
     }
     verEstado();
 
-    const temas = [...new Set([c.tema, ...temasDelShow(jam, clips).map(t => t.nombre)].filter(Boolean))];
-    const tema = select([{ value: '', label: 'Sin tema' }, ...temas], { value: c.tema });
+    const tema = elegirTema();
     const muestra = select([...new Set([...MUESTRA, c.muestra].filter(Boolean))].map(v => ({ value: v, label: mayus(v) })), { value: c.muestra });
     const reel = select(['sí', 'quizás', 'no'].map(v => ({ value: v, label: mayus(v) })), { value: c.reel });
     const puntaje = select(Array.from({ length: 11 }, (_, n) => String(n)), { value: String(c.puntaje) });
@@ -242,7 +254,7 @@ export function abrirClip(o) {
     clear(pregunta);
     m.box.querySelector('.modal-head h3').textContent = 'Corregir ' + c.archivo;
     clear(panel).append(pickers, h('div.clip-form', {},
-      field('Tema', tema), field('Muestra', muestra),
+      field('Canción', tema), field('Muestra', muestra),
       h('div.clip-dos', {}, field('Para el reel', reel), field('Puntaje', puntaje)),
       field('Por qué', motivo), campo('Momentos', momentos)));
     clear(pie).append(
