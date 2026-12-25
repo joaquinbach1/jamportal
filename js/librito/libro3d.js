@@ -29,7 +29,7 @@ const entre = (v, a, b) => Math.min(b, Math.max(a, v));
 const mezcla = (a, b, t) => a + (b - a) * t;
 const suave = t => t * t * (3 - 2 * t);
 
-export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambiar, quieto, inicio = -1, navidad = false, modo = 'pasar' }) {
+export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambiar, quieto, inicio = -1, navidad = false }) {
   /* Qué página va en cada cara; null es un dorso en blanco. */
   const DE_A_DOS = paginas.map((_, n) => n);
   const DE_A_UNA = DE_A_DOS.filter(n => !paginas[n].soloDeADos).flatMap(n => [n, null]);
@@ -271,7 +271,6 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
         frente.geometry.computeVertexNormals();      // la normal es compartida
       },
       ver(a, b) { frente.visible = a; dorso.visible = b; },
-      mover(y, giro) { for (const m of [frente, dorso]) { m.position.y = y; m.rotation.z = giro; } },
       vestir(a, b) {
         for (const [m, n] of [[frente, a], [dorso, b]]) {
           if (n == null || m.n === n) continue;
@@ -514,19 +513,14 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     alas.forEach((ala, n) => {
       const h = vuelo[n];
       ala.ver(!!h, !!h);
-      ala.mover(0, 0);
       if (!h) return;
-      /* La otra manera: la hoja está suelta y se va para arriba. */
-      const suelta = sola && modo === 'subir';
-      if (suelta) ala.mover(h.t * 1.95, Math.sin(PI * h.t) * -0.05);
       enUso.add(h.recto); enUso.add(h.verso);
       ala.vestir(h.recto, h.verso);
       const aire = Math.sin(PI * h.t);
-      const alza = (suelta ? (vuelo.length - n) * 0.004 : mezcla(vuelo.length - n, n + 1, h.t) * 0.0009) + 0.0006;
+      const alza = mezcla(vuelo.length - n, n + 1, h.t) * 0.0009 + 0.0006;
       ala.doblar(g + alza, (i, j) => {
         const s = i / (NX - 1);
         /* Primero sube el borde que agarra la mano, y al caer es el último. */
-        if (suelta) return angD[i];
         const lomoT = h.t + aire * ((s - 0.45) * 0.62 * Math.cos(PI * h.t) + (0.5 - j / NY) * 0.13 * s);
         const t = entre(lomoT, 0, 1);
         return mezcla(angD[i], PI - angI[i], t);
@@ -663,14 +657,13 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
     }
     const A = arrastre;
     if (!A) return;
-    const vertical = sola && modo === 'subir';
-    const total = vertical ? e.clientY - A.y0 : e.clientX - A.x0;
-    if (!A.movio && Math.hypot(e.clientX - A.x0, e.clientY - A.y0) < 7) return;
+    const total = e.clientX - A.x0;
+    if (!A.movio && Math.hypot(total, e.clientY - A.y0) < 7) return;
     if (!A.movio) { A.movio = true; if (zoom <= 1.05) agarrar(total < 0); }
     const ya = performance.now();
-    A.v = mezcla(A.v, (vertical ? dy : dx) / Math.max(1, ya - A.t), 0.5); A.t = ya;
+    A.v = mezcla(A.v, dx / Math.max(1, ya - A.t), 0.5); A.t = ya;
     if (zoom > 1.05) { correr(dx, dy); return; }
-    const recorrido = entre((A.haciaAdelante ? -total : total) / (sola && modo === 'subir' ? alto * 0.6 : anchoHojaPx() * (sola ? 0.95 : 1.7)), 0, 1);
+    const recorrido = entre((A.haciaAdelante ? -total : total) / (anchoHojaPx() * (sola ? 0.95 : 1.7)), 0, 1);
     A.p = recorrido;
     const t = A.haciaAdelante ? recorrido : 1 - recorrido;
     if (A.hoja) A.hoja.t = entre(t, 0.001, 0.999);
@@ -797,8 +790,6 @@ export function crearLibro({ THREE: T, lienzo, paginas, lib, urlDeFoto, alCambia
 
   return {
     avanzar, volver, irAPagina, abrir: () => ir(-1),
-    /** 'pasar' o 'subir': cómo se va la hoja cuando se ve una sola. */
-    set modo(m) { modo = m; },
     /** La página en la que está abierto, para volver a abrirlo ahí. */
     get pagina() { return destino < 0 ? -1 : destino > N ? paginas.length : aLaVista(destino)[0] ?? 0; },
     soltar() {

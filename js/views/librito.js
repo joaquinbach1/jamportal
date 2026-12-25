@@ -108,9 +108,6 @@ async function montar(nodo, lib) {
   soltarSiSeFue();                      // por si se fue mientras cargaba
 }
 
-/** El libro que se está mirando, si hay uno. */
-export const libroAbierto = () => (vivo ? vivo.libro : null);
-
 export function vistaLibrito() {
   if (vivo) return vivo.nodo;
   if (trayendo) return trayendo;
