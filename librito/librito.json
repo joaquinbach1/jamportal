@@ -2,40 +2,12 @@
  "titulo": "La Portal Jam Band",
  "autor": "Federico Stange",
  "vuelta": "Donde más vas a encontrar una banda que te haga esta música",
- "entrada": "por la tranquera del costado",
- "portada": {
-  "alta": {
-   "archivo": "fotos/portada-alta.jpg",
-   "ancho": 1462,
-   "alto": 2600,
-   "pie": "",
-   "credito": "",
-   "foco": [
-    49.8,
-    50.5
-   ],
-   "aro": 0.09
-  },
-  "ancha": {
-   "archivo": "fotos/portada-ancha.jpg",
-   "ancho": 3000,
-   "alto": 1688,
-   "pie": "",
-   "credito": "",
-   "foco": [
-    50.2,
-    63.5
-   ],
-   "aro": 0.052
-  }
- },
  "capitulos": [
   {
    "id": "junio",
    "jam": "hist-jam-peace-love-6-6",
    "titulo": "Peace & Love",
    "fecha": "2026-06-06",
-   "frase": "Hay olor a Bob Marley.",
    "textos": [
     {
      "escrito": "2026-06-08",
@@ -50,16 +22,8 @@
        "ola"
       ],
       [
-       "Hay olor a Bob Marley",
-       "humo"
-      ],
-      [
        "se ahoga en un refill de Fernet",
        "hunde"
-      ],
-      [
-       "el mundo",
-       "patas"
       ],
       [
        "todo sube un escalón",
@@ -74,10 +38,6 @@
        "levita"
       ],
       [
-       "me sacan el aire",
-       "aire"
-      ],
-      [
        "de bailar alrededor del fuego",
        "tiembla"
       ],
@@ -90,12 +50,19 @@
        "grande"
       ]
      ],
-     "bloques": [
-      {
-       "p": "Escucho en baja fidelidad canciones descosidas. Paso el calderin de la memoria subjetiva. Pesco fragmentos en movimiento, con un poco de ayuda de mis amigos. Oh darling, por favor querida, si tengo cambio, still loving you, cuento los centavos de libra, los pennys. No tengo nada y me llevo todo en la maleta a Barajas. Ine se va a España, viaja en el De Lorean con el poder del amor. Denle un poco de tiempo extra, denle un Kiss de despedida. Alguien prendió uno? Hay olor a Bob Marley. Me convida un duende en el rincón de los fumadores. Un pucho armado se ahoga en un refill de Fernet. Nano pesca con carnada, is this love, lanza, alguien en el público muerde el anzuelo. Todo lo que trato de hacer es cambiar el mundo, nace un dueto, todo en mi vida nace de a dos. Alguien pide un whisky, Orgullo Irlandés, en el nombre del amor y del aguinaldo de Bono. Todo esto es en vivo? Y entra Ella, tan sónica, a45 brass, todo sube un escalón, la batería se multiplica, un chico de 9 mira a sus padres, levitan los brazos. Llegó la IA, llegó Lalo que cumple en octubre y vive en Rincón del Indio. El ritual de la soledad lleva distorsión, una Gibson negra levanta olas en Montoya. Cayó la cana, todo lo que hace el sheriff es magia, hay disparos, balas de paz me sacan el aire. Destapo una tapita verde y me convido Agua del Cantor. Nada es para siempre, canta el De Lorean en el pre-embarque. Mi flaca duerme y yo, sentado de un puntazo, canturreo la melodía que tendría que haber tocado. La música es una enfermedad que convalecemos juntos, la costumbre de bailar alrededor del fuego, de decir te quiero igual, de nadar contra la corriente. No me quedan cartuchos, se apagan las velas, jijiji se rie el duende convidador. Pasan cosas en el bosque."
-      }
+     "parrafos": [
+      "Escucho en baja fidelidad canciones descosidas. Paso el calderin de la memoria subjetiva. Pesco fragmentos en movimiento, con un poco de ayuda de mis amigos. Oh darling, por favor querida, si tengo cambio, still loving you, cuento los centavos de libra, los pennys. No tengo nada y me llevo todo en la maleta a Barajas. Ine se va a España, viaja en el De Lorean con el poder del amor. Denle un poco de tiempo extra, denle un Kiss de despedida. Alguien prendió uno? Hay olor a Bob Marley. Me convida un duende en el rincón de los fumadores. Un pucho armado se ahoga en un refill de Fernet. Nano pesca con carnada, is this love, lanza, alguien en el público muerde el anzuelo. Todo lo que trato de hacer es cambiar el mundo, nace un dueto, todo en mi vida nace de a dos. Alguien pide un whisky, Orgullo Irlandés, en el nombre del amor y del aguinaldo de Bono. Todo esto es en vivo? Y entra Ella, tan sónica, a45 brass, todo sube un escalón, la batería se multiplica, un chico de 9 mira a sus padres, levitan los brazos. Llegó la IA, llegó Lalo que cumple en octubre y vive en Rincón del Indio. El ritual de la soledad lleva distorsión, una Gibson negra levanta olas en Montoya. Cayó la cana, todo lo que hace el sheriff es magia, hay disparos, balas de paz me sacan el aire. Destapo una tapita verde y me convido Agua del Cantor. Nada es para siempre, canta el De Lorean en el pre-embarque. Mi flaca duerme y yo, sentado de un puntazo, canturreo la melodía que tendría que haber tocado. La música es una enfermedad que convalecemos juntos, la costumbre de bailar alrededor del fuego, de decir te quiero igual, de nadar contra la corriente. No me quedan cartuchos, se apagan las velas, jijiji se rie el duende convidador. Pasan cosas en el bosque."
      ]
     }
+   ],
+   "citas": [
+    "Pasan|cosas|en el|bosque.",
+    "levitan|los|brazos"
+   ],
+   "frente": "Hay|olor a|Bob|Marley.",
+   "cartel": [
+    "Peace",
+    "& Love"
    ]
   },
   {
@@ -103,7 +70,6 @@
    "jam": "hist-jam-nostalgia-15-8",
    "titulo": "Pre-Nostalgia",
    "fecha": "2026-08-15",
-   "frase": "Chotos jamás.",
    "flyer": {
     "archivo": "flyers/2026-08-15.jpg",
     "chico": "flyers/chico/2026-08-15.jpg",
@@ -119,20 +85,12 @@
      "hora": "22:35",
      "gestos": [
       [
-       "tunel del tiempo",
-       "tunel"
-      ],
-      [
        "Acoplan las acacias en flor",
        "eco"
       ],
       [
        "bamboleo coreografico",
        "tiembla"
-      ],
-      [
-       "nos rebobina",
-       "espejo"
       ],
       [
        "ola de tres metros de rock",
@@ -143,26 +101,16 @@
        "ola"
       ],
       [
-       "jeans demasiado apretados",
-       "aprieta"
-      ],
-      [
        "Por siempre jóvenes. Por siempre viejos. Chotos jamás.",
        "grande"
-      ],
-      [
-       "inhalo un frio",
-       "aire"
       ],
       [
        "todo esto también será nostalgia",
        "apaga"
       ]
      ],
-     "bloques": [
-      {
-       "p": "Entro al tunel del tiempo por la tranquera del costado. Soy proveedor de melodias. Subime la araucaria, dice Nito. Acoplan las acacias en flor. Se abre la semilla de la Jam entre guiso, vino y charlas de enganches. No se olviden de corear a Penny, corean los pinos en un bamboleo coreografico. Creci escuchando Sui Generis en la adolescencia, como cantan Cacho y Susi con su hijo en las teclas, el que armó todo este quilombo. La banda de sonido de la nostalgia permea generaciones. Los sintes ochentosos hilvanan recuerdos en cassete, la amalgama del hit nos rebobina a nuestros años mozos. Nosotros los GenZ tambien podemos sentir nostalgia, dice Nano con un iPod en la mano. No te la puedo beliebe, baby. Me revuelca una ola de tres metros de rock y muerdo la arena. Alguien le tira una perdida a Enzo; se bajó de un crucero a nado con la trompeta de snorkel. Sopla el noreste y a Tomy le flamea el jopo. Levy pasa en liana. Ah-ha, asi fuimos: jovenes y cool, con flequillo eston, con jeans demasiado apretados, con anteojos de noche, tomando whiskola y fumando Lucky Strike, rebotando en boliches, prestándonos CDs, zurcando la brava en el Gol blanco de alguien, siempre escuchando musica. Donde más vas a encontrar una banda que te haga esta música, repito a cada uno que me cruzo. Por siempre jóvenes. Por siempre viejos. Chotos jamás. Guardo mi saxo del 58, inhalo un frio que me devuelve al presente. Dejo atrás otra noche en el Bosque y pienso: todo esto también será nostalgia."
-      }
+     "parrafos": [
+      "Entro al tunel del tiempo por la tranquera del costado. Soy proveedor de melodias. Subime la araucaria, dice Nito. Acoplan las acacias en flor. Se abre la semilla de la Jam entre guiso, vino y charlas de enganches. No se olviden de corear a Penny, corean los pinos en un bamboleo coreografico. Creci escuchando Sui Generis en la adolescencia, como cantan Cacho y Susi con su hijo en las teclas, el que armó todo este quilombo. La banda de sonido de la nostalgia permea generaciones. Los sintes ochentosos hilvanan recuerdos en cassete, la amalgama del hit nos rebobina a nuestros años mozos. Nosotros los GenZ tambien podemos sentir nostalgia, dice Nano con un iPod en la mano. No te la puedo beliebe, baby. Me revuelca una ola de tres metros de rock y muerdo la arena. Alguien le tira una perdida a Enzo; se bajó de un crucero a nado con la trompeta de snorkel. Sopla el noreste y a Tomy le flamea el jopo. Levy pasa en liana. Ah-ha, asi fuimos: jovenes y cool, con flequillo eston, con jeans demasiado apretados, con anteojos de noche, tomando whiskola y fumando Lucky Strike, rebotando en boliches, prestándonos CDs, zurcando la brava en el Gol blanco de alguien, siempre escuchando musica. Donde más vas a encontrar una banda que te haga esta música, repito a cada uno que me cruzo. Por siempre jóvenes. Por siempre viejos. Chotos jamás. Guardo mi saxo del 58, inhalo un frio que me devuelve al presente. Dejo atrás otra noche en el Bosque y pienso: todo esto también será nostalgia."
      ]
     },
     {
@@ -182,18 +130,20 @@
        "sube"
       ]
      ],
-     "bloques": [
-      {
-       "p": "Dos flashbacks del sabado."
-      },
-      {
-       "p": "Momento 1: En el break me fui hasta la semilla. Estaba Martin, el de mantenimiento, el folclorista. Le dije cantate algo por favor. Le metió uña al nylon y cantó con un vozarrón que me movilizó hasta el intestino grueso. Llevado por el deleite del momento y la vibración del vivo ~y algo que me convidó Agas~ me puse a solear cantando como un trompetista en la ducha. Hay un tapado ahí, un Raly Barrionuevo disfrazado de overol que pide pista."
-      },
-      {
-       "p": "Momento 2: una epifanía y destape de un segundo nivel al acrónimo SIVIBRA. Sindicato de vientos, bronces y *afines*. Hasta ahí, afines era similar, parecido, que comparte. Cuando caí en que también es afinar. 🤯"
-      }
+     "parrafos": [
+      "Dos flashbacks del sabado.",
+      "Momento 1: En el break me fui hasta la semilla. Estaba Martin, el de mantenimiento, el folclorista. Le dije cantate algo por favor. Le metió uña al nylon y cantó con un vozarrón que me movilizó hasta el intestino grueso. Llevado por el deleite del momento y la vibración del vivo ~y algo que me convidó Agas~ me puse a solear cantando como un trompetista en la ducha. Hay un tapado ahí, un Raly Barrionuevo disfrazado de overol que pide pista.",
+      "Momento 2: una epifanía y destape de un segundo nivel al acrónimo SIVIBRA. Sindicato de vientos, bronces y *afines*. Hasta ahí, afines era similar, parecido, que comparte. Cuando caí en que también es afinar. 🤯"
      ]
     }
+   ],
+   "citas": [
+    "Por siempre|jóvenes.|Por siempre|viejos.|Chotos|jamás.",
+    "todo esto|también|será|nostalgia"
+   ],
+   "cartel": [
+    "Pre-",
+    "Nostalgia"
    ]
   },
   {
@@ -201,7 +151,6 @@
    "jam": "jam-1ne7u0wfpg",
    "titulo": "JAMando el Sol",
    "fecha": "2026-09-05",
-   "frase": "Llueven estrellas, o sera granizo?",
    "flyer": {
     "archivo": "flyers/2026-09-05.jpg",
     "chico": "flyers/chico/2026-09-05.jpg",
@@ -233,10 +182,6 @@
        "descose"
       ],
       [
-       "nadie atiende",
-       "aire"
-      ],
-      [
        "frankfurter desabrido",
        "palido"
       ],
@@ -247,10 +192,6 @@
       [
        "ola de sonido Atlántico",
        "ola"
-      ],
-      [
-       "caminar y caminar",
-       "pasos"
       ],
       [
        "El sol se resiste a caer sobre tu corazon.",
@@ -269,45 +210,29 @@
        "levita"
       ]
      ],
-     "bloques": [
-      {
-       "p": "Busco en mi mente colador los bordes gastados del rompecabezas del dìa después. Me topo con un ganglio inflamado como saldo de la intemperie austral. Me acuerdo de mis dedos destapados abrazados al caño dorado como a un poma. Subo y bajo en partes, tallo un solo en slalom, me entrego a la pendiente y vuelvo a subir."
-      },
-      {
-       "p": "Somos Harrison haciendo dedo en la Brava desolada JAMando al sol mientras el pampero se caga de risa. Nano quiere volar de nuevo y de nuevo, sube y sube, se astillan sus cuerdas donde los trastes son fideos. Agas tocandole la puerta al cielo hace media hora, todos sus héroes estàn del otro lado pero nadie atiende. Quedate ahi que sos un afortunado, dice Charlie pensando en baja California."
-      },
-      {
-       "p": "Tomy juega a ser Knopfler de paseo por La Barra, lo saluda Peter desde un Mustang adentro de una tele de tubo, Fede le pega a todos los fills. Me olvido de las notas y solo pienso en cantar, es lo unico que podria tocar de Brecker, le habria confesado al compañero Andres. Luismi es un frankfurter desabrido al que él le pone mostaza de bebop."
-      },
-      {
-       "p": "Nos vestimos de rojo para homenajear a Rada. Sus manos curtidas se hicieron uno acá con el cuero de los bongoes, esos que palmea Fabo y camina por Montevideo con toda la gente que no quiere un funeral."
-      },
-      {
-       "p": "Pulso levanta la pausa con una cafeina contagiosa. No te enamores decia Miguel, no te enamores repitio Nito, no hay bengalies en la costa muchachos. Eso sí, tengo mis dudas de que Marilu vaya a aparecer: la revolcó fuerte nuestra ola de sonido Atlántico."
-      },
-      {
-       "p": "Desfile de sirenas bien compuestas en primera fila al mar: Isa, Abi, Valen me mandan a comprar puchos a los ‘90, me hacen descorchar un cosecha 2010 y me dicen ya esta, gracias, ahora te podes marchar, nene. No, no nos va a calentar el sol mientras el Sur siga trayendo tantas postales desde Ushuaia."
-      },
-      {
-       "p": "Hay tiempo para la liturgia poetica del freestyle, de los solos compartidos, de la plomeria espontanea, la abundancia de un groove que paga la fiesta y pide otra y otra ronda."
-      },
-      {
-       "p": "No dejes caer al sol sobre mi, dicen Alvaro y Penny, tejen su propia pelicula donde el invierno es largo y no se quiere ir. El sol se resiste a caer sobre tu corazon. Llueven estrellas, o sera granizo?"
-      },
-      {
-       "p": "Nahue camina por Coconut Grove, fue a ver al amigo de un amigo cara de medialuna tallada en piedra. Joaco insiste en caminar y caminar a todos lados con su marcapasos, racatun tun, pracu pracu, parche y a la bolsa."
-      },
-      {
-       "p": "Hay tiempo para Lalo de Rincon del Indio, siempre hay tiempo para una mas, en Cadillac por el faldeo hasta la rotonda de ricota, derecho por circunvalacion a la garganta del diablo que con risa asmatica sacude el gazebo con otro chaparron de hielo."
-      },
-      {
-       "p": "A veces pienso que somos piedras que cayeron por distintos afluentes y el rio nos limó, nos enjuagó y acomodó en este beril. We rock, decimos las piedras encostadas sobre la playa. Si lo construyes ellos vendrán, le dijo la virazón a Matias, nuestro Kevin Costner en el bosque de los sueños."
-      },
-      {
-       "p": "Estoy mas viejo que cuando empecé, pero acá y ahora, en la cima del poma del pico fortissimo, de un acorde mayor del que nadie se quiere bajar, sigo sintiendome joven."
-      }
+     "parrafos": [
+      "Busco en mi mente colador los bordes gastados del rompecabezas del dìa después. Me topo con un ganglio inflamado como saldo de la intemperie austral. Me acuerdo de mis dedos destapados abrazados al caño dorado como a un poma. Subo y bajo en partes, tallo un solo en slalom, me entrego a la pendiente y vuelvo a subir.",
+      "Somos Harrison haciendo dedo en la Brava desolada JAMando al sol mientras el pampero se caga de risa. Nano quiere volar de nuevo y de nuevo, sube y sube, se astillan sus cuerdas donde los trastes son fideos. Agas tocandole la puerta al cielo hace media hora, todos sus héroes estàn del otro lado pero nadie atiende. Quedate ahi que sos un afortunado, dice Charlie pensando en baja California.",
+      "Tomy juega a ser Knopfler de paseo por La Barra, lo saluda Peter desde un Mustang adentro de una tele de tubo, Fede le pega a todos los fills. Me olvido de las notas y solo pienso en cantar, es lo unico que podria tocar de Brecker, le habria confesado al compañero Andres. Luismi es un frankfurter desabrido al que él le pone mostaza de bebop.",
+      "Nos vestimos de rojo para homenajear a Rada. Sus manos curtidas se hicieron uno acá con el cuero de los bongoes, esos que palmea Fabo y camina por Montevideo con toda la gente que no quiere un funeral.",
+      "Pulso levanta la pausa con una cafeina contagiosa. No te enamores decia Miguel, no te enamores repitio Nito, no hay bengalies en la costa muchachos. Eso sí, tengo mis dudas de que Marilu vaya a aparecer: la revolcó fuerte nuestra ola de sonido Atlántico.",
+      "Desfile de sirenas bien compuestas en primera fila al mar: Isa, Abi, Valen me mandan a comprar puchos a los ‘90, me hacen descorchar un cosecha 2010 y me dicen ya esta, gracias, ahora te podes marchar, nene. No, no nos va a calentar el sol mientras el Sur siga trayendo tantas postales desde Ushuaia.",
+      "Hay tiempo para la liturgia poetica del freestyle, de los solos compartidos, de la plomeria espontanea, la abundancia de un groove que paga la fiesta y pide otra y otra ronda.",
+      "No dejes caer al sol sobre mi, dicen Alvaro y Penny, tejen su propia pelicula donde el invierno es largo y no se quiere ir. El sol se resiste a caer sobre tu corazon. Llueven estrellas, o sera granizo?",
+      "Nahue camina por Coconut Grove, fue a ver al amigo de un amigo cara de medialuna tallada en piedra. Joaco insiste en caminar y caminar a todos lados con su marcapasos, racatun tun, pracu pracu, parche y a la bolsa.",
+      "Hay tiempo para Lalo de Rincon del Indio, siempre hay tiempo para una mas, en Cadillac por el faldeo hasta la rotonda de ricota, derecho por circunvalacion a la garganta del diablo que con risa asmatica sacude el gazebo con otro chaparron de hielo.",
+      "A veces pienso que somos piedras que cayeron por distintos afluentes y el rio nos limó, nos enjuagó y acomodó en este beril. We rock, decimos las piedras encostadas sobre la playa. Si lo construyes ellos vendrán, le dijo la virazón a Matias, nuestro Kevin Costner en el bosque de los sueños.",
+      "Estoy mas viejo que cuando empecé, pero acá y ahora, en la cima del poma del pico fortissimo, de un acorde mayor del que nadie se quiere bajar, sigo sintiendome joven."
      ]
     }
+   ],
+   "citas": [
+    "Llueven|estrellas,|o sera|granizo?",
+    "El sol|se resiste|a caer|sobre tu|corazon."
+   ],
+   "cartel": [
+    "JAMando",
+    "el Sol"
    ]
   },
   {
@@ -315,7 +240,6 @@
    "jam": "jam-kcsbjwmu8p",
    "titulo": "JAM Arriba el Sol",
    "fecha": "2026-12-19",
-   "frase": "Somos Bach clásico, somos Rach sinfónico.",
    "flyer": {
     "archivo": "flyers/2026-12-19.jpg",
     "chico": "flyers/chico/2026-12-19.jpg",
@@ -339,10 +263,6 @@
        "cae"
       ],
       [
-       "esto va para largo",
-       "aire"
-      ],
-      [
        "cucarachas ebrias de urbanismo",
        "tiembla"
       ],
@@ -355,16 +275,8 @@
        "grande"
       ],
       [
-       "poniendo órden",
-       "orden"
-      ],
-      [
        "temblar y bambolear",
        "tiembla"
-      ],
-      [
-       "rueda barranca abajo",
-       "rueda"
       ],
       [
        "la gente no se quiere ir",
@@ -379,115 +291,21 @@
        "grande"
       ]
      ],
-     "bloques": [
-      {
-       "p": "La memoria de corto plazo es un balón inflado, incontrolable, barranca abajo hacia el cráter del olvido glotón. Me demoro en escribir y hay agujeros en mi relato. Por qué si la efervesencia de un Fernet no es igual para todos, debería importar la exactitud de los recuerdos. Para serle fiel a qué, si la vivencia palpitada queda por siempre incrustada."
-      },
-      {
-       "p": "En un puente hacia lo improbable, Ale, la antorcha olímpica y su bocanada de fuego iluminan el fogón musical. Tengo sueños con dos tonos que van y vienen, rezo por las noches de libro de cuentos. Nano me muestra una remera, frente y dorso, que invita a morir en sus brazos. El show ni empezó y Penny dice siga, siga, que esto va para largo. Todo nylon, 100% poliéster en la etiqueta de Agas Rose, nuestro Axel en garrafa. No, no quiero experiencias supérfluas, quiero congregación, simpatía de las cuerdas vocales, fulgurantes entre los pinos salados por el spray. No somos cero kilómetro ni llegamos acá de casualidad. Fuimos reyes de la noche, fuimos cucarachas ebrias de urbanismo, nos tomamos el puslo como intoxicados, y cuando nos quemó el cemento ardiente, vinimos a estar mucho mejor. Verano, calor, quiero seguir rodando, quiero seguir viviendo sin tu amor. Si me lastimaste, sos una perra y te lo digo así, sin deconstruir.",
-       "flota": {
-        "archivo": "fotos/01.jpg",
-        "ancho": 960,
-        "alto": 1280,
-        "pie": "La banda en el escenario, todavía de día.",
-        "credito": "Ale Kurz",
-        "forma": "luna",
-        "foco": "50% 62%"
-       }
-      },
-      {
-       "fotos": [
-        {
-         "archivo": "fotos/03.jpg",
-         "ancho": 881,
-         "alto": 1600,
-         "pie": "De noche, con el carrito de golf en el círculo.",
-         "credito": "Agus Simon",
-         "forma": "luna",
-         "foco": "50% 26%"
-        },
-        {
-         "archivo": "fotos/05.jpg",
-         "ancho": 1149,
-         "alto": 1223,
-         "pie": "Dos guitarras.",
-         "credito": "Tomibraun",
-         "forma": "ventana",
-         "foco": "50% 50%"
-        }
-       ]
-      },
-      {
-       "p": "Basta de tanta locura, hagamos una pausa de agua con gas y seguimos. Vuelvo a mi núcleo en la semilla, mi pulgar repasa el órden, ¿ya la mitad? Hay parejas que no se entienden, como Michael Bolton compartiendo pieza con Kurt Cobain, Alvaro poniendo órden, con detergente hasta los codos y un repasador para las chapas. O Michael y su mono con el chabón de Metálica que ahora toma mate y pita puritos en el backstage. Hay olor a casamiento, prendeme el CO2, meta titánio a las placas en blanco y negro con bocas de pescado en pleno estribillo. Si sos para mi, si realmente sos para mi, invitame a bailar un lento, sacame a pasear como la China que hace temblar y bambolear a más de uno en el lugar. Alquien que me filme aunque esa dos notas. Despedimos a la primavera con Vivaldi. Somos chetos con Pardo. Somos Bach clásico, somos Rach sinfónico. Abran paso a los recien re-casados, echando azúcar al cachengue, ventilando las sábanas sobre una isla tropical con tiburones. Apa, pero no, no me digas que hay cumbia, y resulta que Cheyenne ahora tiene gorrito piluso y canta mientras toca las 5 cuerdas. La cumbia se va al lado del palo, rueda barranca abajo, como la pelota de mis recuerdos hacia el cráter donde va todo lo que no se donde guardar. Final redondo con Lalo de Rincón del Indio, marchamos, cada uno a su casa, pero la gente no se quiere ir. Quiere reverberar en el bosque, ulular como las palomas en la madrugada, buscando el celular para ver qué hora es, que día es, qué me puedo acordar y qué sentí que no puedo olvidar."
-      },
-      {
-       "lavado": [
-        {
-         "archivo": "fotos/06.jpg",
-         "ancho": 993,
-         "alto": 1600,
-         "pie": "Los teclados, como fueron.",
-         "credito": "Matias",
-         "forma": "",
-         "foco": "50% 50%"
-        },
-        {
-         "archivo": "fotos/07.jpg",
-         "ancho": 985,
-         "alto": 1588,
-         "pie": "Los teclados, con detergente hasta los codos.",
-         "credito": "Agus Simon",
-         "forma": "",
-         "foco": "50% 50%"
-        }
-       ]
-      },
-      {
-       "fotos": [
-        {
-         "archivo": "fotos/04.jpg",
-         "ancho": 576,
-         "alto": 1024,
-         "pie": "Los saxos en la luz azul.",
-         "credito": "Diega",
-         "forma": "huevo",
-         "foco": "50% 55%"
-        },
-        {
-         "archivo": "fotos/13.jpg",
-         "ancho": 462,
-         "alto": 934,
-         "pie": "Guitarra en vivo.",
-         "credito": "Matias",
-         "forma": "ventana",
-         "foco": "50% 45%"
-        },
-        {
-         "archivo": "fotos/14.jpg",
-         "ancho": 880,
-         "alto": 1276,
-         "pie": "Abrazo entre el público.",
-         "credito": "Matias",
-         "forma": "luna",
-         "foco": "50% 48%"
-        }
-       ]
-      },
-      {
-       "fotos": [
-        {
-         "archivo": "fotos/12.jpg",
-         "ancho": 1600,
-         "alto": 900,
-         "pie": "Luz roja.",
-         "credito": "Diega",
-         "forma": "",
-         "foco": "50% 50%"
-        }
-       ]
-      }
+     "parrafos": [
+      "La memoria de corto plazo es un balón inflado, incontrolable, barranca abajo hacia el cráter del olvido glotón. Me demoro en escribir y hay agujeros en mi relato. Por qué si la efervesencia de un Fernet no es igual para todos, debería importar la exactitud de los recuerdos. Para serle fiel a qué, si la vivencia palpitada queda por siempre incrustada.",
+      "En un puente hacia lo improbable, Ale, la antorcha olímpica y su bocanada de fuego iluminan el fogón musical. Tengo sueños con dos tonos que van y vienen, rezo por las noches de libro de cuentos. Nano me muestra una remera, frente y dorso, que invita a morir en sus brazos. El show ni empezó y Penny dice siga, siga, que esto va para largo. Todo nylon, 100% poliéster en la etiqueta de Agas Rose, nuestro Axel en garrafa. No, no quiero experiencias supérfluas, quiero congregación, simpatía de las cuerdas vocales, fulgurantes entre los pinos salados por el spray. No somos cero kilómetro ni llegamos acá de casualidad. Fuimos reyes de la noche, fuimos cucarachas ebrias de urbanismo, nos tomamos el puslo como intoxicados, y cuando nos quemó el cemento ardiente, vinimos a estar mucho mejor. Verano, calor, quiero seguir rodando, quiero seguir viviendo sin tu amor. Si me lastimaste, sos una perra y te lo digo así, sin deconstruir.",
+      "Basta de tanta locura, hagamos una pausa de agua con gas y seguimos. Vuelvo a mi núcleo en la semilla, mi pulgar repasa el órden, ¿ya la mitad? Hay parejas que no se entienden, como Michael Bolton compartiendo pieza con Kurt Cobain, Alvaro poniendo órden, con detergente hasta los codos y un repasador para las chapas. O Michael y su mono con el chabón de Metálica que ahora toma mate y pita puritos en el backstage. Hay olor a casamiento, prendeme el CO2, meta titánio a las placas en blanco y negro con bocas de pescado en pleno estribillo. Si sos para mi, si realmente sos para mi, invitame a bailar un lento, sacame a pasear como la China que hace temblar y bambolear a más de uno en el lugar. Alquien que me filme aunque esa dos notas. Despedimos a la primavera con Vivaldi. Somos chetos con Pardo. Somos Bach clásico, somos Rach sinfónico. Abran paso a los recien re-casados, echando azúcar al cachengue, ventilando las sábanas sobre una isla tropical con tiburones. Apa, pero no, no me digas que hay cumbia, y resulta que Cheyenne ahora tiene gorrito piluso y canta mientras toca las 5 cuerdas. La cumbia se va al lado del palo, rueda barranca abajo, como la pelota de mis recuerdos hacia el cráter donde va todo lo que no se donde guardar. Final redondo con Lalo de Rincón del Indio, marchamos, cada uno a su casa, pero la gente no se quiere ir. Quiere reverberar en el bosque, ulular como las palomas en la madrugada, buscando el celular para ver qué hora es, que día es, qué me puedo acordar y qué sentí que no puedo olvidar."
      ]
     }
+   ],
+   "citas": [
+    "la gente|no se|quiere|ir",
+    "Basta|de tanta|locura"
+   ],
+   "cartel": [
+    "JAM",
+    "Arriba",
+    "el Sol"
    ]
   }
  ],
@@ -771,5 +589,78 @@
    "fecha": "2027-02-20",
    "jam": null
   }
- ]
+ ],
+ "fotos": {
+  "frente": {
+   "archivo": "libro/frente.jpg",
+   "ancho": 2400,
+   "alto": 1632,
+   "pie": "El escenario prendido.",
+   "credito": ""
+  },
+  "dia": {
+   "archivo": "libro/dia.jpg",
+   "ancho": 942,
+   "alto": 1280,
+   "pie": "La banda en el escenario, todavía de día.",
+   "credito": "Ale Kurz"
+  },
+  "guitarras": {
+   "archivo": "libro/guitarras.jpg",
+   "ancho": 1149,
+   "alto": 1223,
+   "pie": "Dos guitarras.",
+   "credito": "Tomibraun"
+  },
+  "carrito": {
+   "archivo": "libro/carrito.jpg",
+   "ancho": 881,
+   "alto": 1198,
+   "pie": "De noche, con el carrito de golf en el círculo.",
+   "credito": "Agus Simon"
+  },
+  "teclados": {
+   "archivo": "libro/teclados.jpg",
+   "ancho": 993,
+   "alto": 1350,
+   "pie": "Los teclados, como fueron.",
+   "credito": "Matias"
+  },
+  "platos": {
+   "archivo": "libro/platos.jpg",
+   "ancho": 985,
+   "alto": 1340,
+   "pie": "Los teclados, con detergente hasta los codos. Montaje.",
+   "credito": "Agus Simon"
+  },
+  "roja": {
+   "archivo": "libro/roja.jpg",
+   "ancho": 1324,
+   "alto": 900,
+   "pie": "Luz roja.",
+   "credito": "Diega"
+  },
+  "abrazo": {
+   "archivo": "libro/abrazo.jpg",
+   "ancho": 856,
+   "alto": 1164,
+   "pie": "Abrazo entre el público.",
+   "credito": "Matias"
+  },
+  "viola": {
+   "archivo": "libro/viola.jpg",
+   "ancho": 418,
+   "alto": 934,
+   "pie": "Guitarra en vivo.",
+   "credito": "Matias"
+  },
+  "saxos": {
+   "archivo": "libro/saxos.jpg",
+   "ancho": 576,
+   "alto": 1024,
+   "pie": "Los saxos en la luz azul.",
+   "credito": "Diega"
+  }
+ },
+ "tapa": "libro/tapa.jpg"
 }

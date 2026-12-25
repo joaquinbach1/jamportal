@@ -1,265 +1,84 @@
 /* ============================================================
    librito.css — La Portal Jam Band
    ------------------------------------------------------------
-   Va aparte de styles.css porque no comparte nada con el resto: acá
-   no se trabaja, se lee. Los colores son fijos en los dos temas; los
-   de cada mundo salen del flyer de esa jam.
+   Va aparte de styles.css porque no comparte nada con el resto. El
+   libro lo dibuja js/librito/; acá está solo lo que lo rodea, igual en
+   los dos temas.
 
-   Letras: Oi para lo que grita y Piazzolla para la prosa. Las dos son
-   libres (fonts/OFL-*.txt).
+   Letras: League Gothic y Piazzolla, las dos libres (fonts/OFL-*.txt).
    ============================================================ */
-@font-face { font-family: Oi; src: url(../fonts/oi.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "League Gothic"; src: url(../fonts/league-gothic.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Piazzolla; src: url(../fonts/piazzolla.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 
-.view:has(.librito), body.modo-compartido .view:has(.librito) { padding: 0; max-width: none; }
+.view:has(.librito), body.modo-compartido .view:has(.librito) { padding: 0; max-width: none; margin: 0; width: 100%; }
 
 .librito {
-  --noche: #07080d; --crema: #f6ecd2;
-  background: var(--noche); color: var(--crema);
-  font-family: Piazzolla, Georgia, serif; font-size: 20px; line-height: 1.72;
-  overflow: clip;
+  position: relative; height: 100vh; height: 100svh; overflow: hidden;
+  background: #080606; color: #f4f2ee;
+  font: 500 19px/1.5 Piazzolla, Georgia, serif;
 }
 .librito button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-.librito :focus-visible, .lib-ampliada :focus-visible { outline: 3px solid #ffd400; outline-offset: 4px; }
-.librito h1, .librito h2 { font-family: Oi, serif; font-weight: 400; margin: 0; line-height: .95; }
-.librito img { display: block; }
+.librito :focus-visible { outline: 3px solid #ff3a45; outline-offset: 3px; }
 
-/* ---------- la tapa: se entra por el aro ---------- */
-.lib-tapa { height: 230vh; }
-.lib-escena { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--noche); }
-.lib-hueco { position: absolute; inset: 0; }
-.lib-hueco img { width: 100%; height: 100%; object-fit: cover; }
-.lib-vuelta { position: absolute; pointer-events: none; }
-.lib-vuelta svg { width: 100%; height: 100%; animation: lib-gira 70s linear infinite; }
-.lib-vuelta text { font: 500 16px Piazzolla, serif; fill: #ff8f4a; }
-@keyframes lib-gira { to { transform: rotate(360deg); } }
-.lib-escena h1 {
-  position: absolute; inset: 0; color: var(--crema); pointer-events: none;
-  font-size: min(15.5vw, 21vh);
+.lib-mesa { position: absolute; inset: 0; }
+.lib-mesa canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.lib-mesa canvas:active { cursor: grabbing; }
+
+.lib-barra {
+  position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; align-items: center; white-space: nowrap;
+  background: #080606; border-radius: 4px;
+  font: 24px/1 "League Gothic", Impact, sans-serif;
 }
-.lib-escena h1 span { position: absolute; }
-.lib-escena h1 .p0 { left: 4%; top: 7%; font-size: .46em; transform: rotate(-9deg); }
-.lib-escena h1 .p1 { left: 15%; top: 7%; transform: translateX(calc(var(--abre, 0) * -8vw)); }
-.lib-escena h1 .p2 { right: 5%; top: 30%; color: #ff5a1f; transform: translateX(calc(var(--abre, 0) * 8vw)) rotate(5deg); }
-.lib-escena h1 .p3 { left: 4%; bottom: 7%; color: #ffd400; transform: translateY(calc(var(--abre, 0) * 6vh)) rotate(-4deg); }
-.lib-abajo { position: absolute; right: 5%; bottom: 5%; text-align: right; line-height: 1.35; opacity: calc(1 - var(--abre, 0) * 2.5); }
-.lib-abajo p { margin: 0 0 4px; }
-.lib-abajo button { padding: 8px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.lib-barra button { min-width: 52px; height: 48px; font-size: 34px; }
+.lib-barra .lib-ver { font-size: 24px; padding: 0 18px; }
+.lib-barra button:hover:not(:disabled) { color: #ff3a45; }
+.lib-barra button:disabled { opacity: .3; cursor: default; }
+.lib-barra output { min-width: 92px; text-align: center; }
 
-/* ---------- el índice ---------- */
-.lib-indice { padding: 16vh 5vw 20vh; display: grid; gap: 26px; }
-.lib-indice button { text-align: left; width: fit-content; max-width: 100%; transition: transform .5s cubic-bezier(.2, 1.6, .4, 1); }
-.lib-indice button:nth-child(even) { justify-self: end; text-align: right; }
-.lib-indice button:hover { transform: rotate(-2deg) scale(1.03); }
-.lib-indice b { display: block; font: 400 clamp(27px, 4.6vw, 66px)/1.05 Oi, serif; text-wrap: balance; }
-.lib-indice span { font-size: 18px; }
-.lib-indice .junio b { color: #ff9b45; } .lib-indice .agosto b { color: #7d78ff; }
-.lib-indice .septiembre b { color: #ffa9d8; } .lib-indice .diciembre b { color: #ffc21a; }
-
-/* ---------- los mundos ---------- */
-.lib-mundo {
-  position: relative; padding: 15vw 24px 24vw; margin-top: -10vw;
-  border-radius: 50% 50% 0 0 / 10vw 10vw 0 0; overflow: clip;
-  background: var(--suelo); color: var(--tinta);
+.lib-pista {
+  position: absolute; left: 0; right: 0; bottom: 76px; margin: 0; text-align: center; pointer-events: none;
+  opacity: 0; transition: opacity .4s;
 }
-.lib-mundo > * { position: relative; }
-.lib-fondo { position: absolute !important; inset: 0; pointer-events: none; }
-.lib-pegado { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.lib-pista.va { opacity: 1; }
+.lib-espera { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; margin: 0; }
+.lib-espera button { text-decoration: underline; height: 48px; }
 
-.lib-cabeza {
-  max-width: 1200px; margin: 0 auto 9vh; min-height: 50vh;
-  display: flex; align-items: center; justify-content: space-between; gap: 5vw;
+.lib-panel {
+  width: min(460px, calc(100vw - 32px)); max-height: calc(100svh - 32px); overflow: auto;
+  border: 0; padding: 12px 24px 16px; background: #d0101c; color: #100e0e;
 }
-.lib-cabeza h2 { font-size: clamp(44px, 7.6vw, 112px); color: var(--grito); text-wrap: balance; overflow-wrap: break-word; }
-.lib-cabeza p { margin: 18px 0 0; }
-.lib-flyer { flex: 0 0 min(25vw, 330px); transform: rotate(4deg); transition: transform .5s cubic-bezier(.2, 1.6, .4, 1); }
-.lib-flyer:hover { transform: rotate(-2deg) scale(1.04); }
-.lib-flyer img { width: 100%; height: auto; }
+.lib-panel::backdrop { background: rgb(0 0 0 / .6); }
+.lib-panel ol { list-style: none; margin: 0 0 10px; padding: 0; }
+.lib-panel li button {
+  display: flex; justify-content: space-between; align-items: baseline; width: 100%; text-align: left;
+  border-bottom: 3px solid #100e0e; padding: 12px 0 8px;
+  font: clamp(32px, 10.4vw, 46px)/1 "League Gothic", Impact, sans-serif; text-transform: uppercase;
+}
+.lib-panel li b { font-weight: 400; }
+.lib-panel li button:hover { color: #fff; }
+.lib-panel .lib-otro { height: 48px; margin-right: 26px; font-weight: 700; text-decoration: underline; }
+.librito .lib-panel :focus-visible { outline-color: #fff; }
 
-.lib-texto { max-width: 650px; margin: 0 auto; }
-.lib-texto + .lib-texto { margin-top: 16vh; }
-.lib-texto::after { content: ""; display: block; clear: both; }
-.lib-texto > p { margin: 0 0 1.1em; }
-.lib-texto > .lib-cuando { font-size: 16px; margin-bottom: 1.4em; }
-
-/* junio: el bosque a oscuras, con brasas. No tiene flyer */
-.lib-mundo.junio { --suelo: #14201a; --tinta: #f3e6c4; --grito: #ff9b45; }
-/* agosto: el flyer de Pre Nostalgia, con sus dos carretes */
-.lib-mundo.agosto { --suelo: #252423; --tinta: #f6ecd2; --grito: #f6ecd2; }
-/* septiembre: el flyer de JAMado al Sol */
-.lib-mundo.septiembre { --suelo: linear-gradient(#74b9e3, #ffa9d8 58%, #ff9a6b); --tinta: #1d1140; --grito: #1d1140; }
-/* diciembre: la escalera al sol de Arriba el Sol */
-.lib-mundo.diciembre { --suelo: #10160b; --tinta: #f4efcd; --grito: #ffc21a; --hondo: 27vw; padding-bottom: 0; }
-
-.lib-carrete { position: absolute; width: 92vmin; height: 92vmin; top: 4vh; }
-.lib-carrete:nth-child(1) { left: max(-34vmin, -12vw); transform: rotate(calc(var(--p, 0) * 900deg)); }
-.lib-carrete:nth-child(2) { right: max(-34vmin, -12vw); transform: rotate(calc(var(--p, 0) * 900deg + 90deg)); }
-.lib-carrete svg { width: 100%; height: 100%; }
-.lib-carrete ellipse { fill: none; stroke: #463cff; stroke-width: 1.5; opacity: .62; }
-.lib-carrete ellipse:first-child { fill: #4a2d29; fill-opacity: .55; }
-
-.lib-sol {
-  position: absolute; left: 50%; top: 8vh; width: 74vmin; height: 74vmin; margin-left: -37vmin;
-  border-radius: 50%; background: #ffd800; transform: translateY(calc(var(--sol, 0) * 46vh));
+/* El texto corrido está siempre, para quien usa lector de pantalla. */
+.lib-corrido { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lib-volver { display: none; }
+.librito.en-texto { overflow-y: auto; background: #f4f2ee; color: #100e0e; }
+.en-texto .lib-mesa { display: none; }
+.en-texto .lib-corrido {
+  position: static; width: auto; height: auto; overflow: visible; clip-path: none;
+  max-width: 62ch; margin: 0 auto; padding: 72px 22px 90px; font-size: 20px; line-height: 1.6;
+}
+.en-texto .lib-corrido h1, .en-texto .lib-corrido h2 {
+  font: 400 72px/.95 "League Gothic", Impact, sans-serif; text-transform: uppercase; color: #d0101c; margin: 64px 0 18px;
+}
+.en-texto .lib-corrido h1 { margin-top: 0; }
+.en-texto .lib-volver {
+  display: block; position: fixed; right: 16px; bottom: 16px; height: 48px; padding: 0 18px;
+  background: #100e0e; color: #fff; font: 24px/1 "League Gothic", Impact, sans-serif; border-radius: 4px;
 }
 
-.lib-pelota {
-  position: absolute; left: 0; top: 0; width: 23vmin; height: 23vmin; border-radius: 50%;
-  background: conic-gradient(#8a6100 0 12.5%, #4d3a05 0 25%, #8a6100 0 37.5%, #4d3a05 0 50%, #8a6100 0 62.5%, #4d3a05 0 75%, #8a6100 0 87.5%, #4d3a05 0);
-  transform:
-    translate(calc(var(--p, 0) * (50cqw - 14.5vmin) + 3vmin), calc(12vh + var(--p, 0) * (88vh - var(--hondo) - 11.5vmin) - var(--pica, 0) * 13vh))
-    rotate(calc(var(--p, 0) * 2600deg)) scale(var(--cabe, 1));
-}
-.lib-pegado { container-type: inline-size; }
-.lib-crater { height: 30vw; margin: 6vh -24px 0; border-bottom: 12vw solid transparent; box-sizing: content-box; background-clip: padding-box; background-image: radial-gradient(50% 50% at 50% 50%, #000 0 62%, #2c3517 63% 74%, transparent 75%); background-repeat: no-repeat; }
-
-/* las velas de junio */
-.lib-velas { max-width: 650px; height: 58vh; margin: 8vh auto 0; display: flex; align-items: flex-end; justify-content: space-between; }
-.lib-vela { width: 9%; height: 34%; background: #f3e6c4; border-radius: 5px 5px 0 0; position: relative; transition: background 1s; }
-.lib-vela:nth-child(2) { height: 21%; } .lib-vela:nth-child(3) { height: 43%; } .lib-vela:nth-child(4) { height: 16%; } .lib-vela:nth-child(5) { height: 29%; }
-.lib-vela i {
-  position: absolute; left: 50%; bottom: calc(100% + 7px); width: 24px; height: 46px; margin-left: -12px;
-  background: radial-gradient(50% 60% at 50% 72%, #fff3b8 0 30%, #ffb03a 60%, #ff6a1f);
-  border-radius: 50% 50% 50% 50% / 72% 72% 28% 28%; box-shadow: 0 0 70px 26px rgba(255, 140, 50, .3);
-  transform-origin: 50% 100%; animation: lib-llama 1.3s ease-in-out infinite alternate; transition: opacity .35s, scale .35s;
-}
-.lib-vela:nth-child(even) i { animation-duration: .9s; }
-@keyframes lib-llama { from { transform: rotate(-5deg) scaleY(.94); } to { transform: rotate(5deg) scaleY(1.07); } }
-.lib-vela.apagada { background: #3a4435; }
-.lib-vela.apagada i { opacity: 0; scale: .2; }
-.lib-ojos { position: absolute; display: flex; gap: 11px; opacity: 0; transition: opacity 1.2s .4s; }
-.lib-ojos i { width: 13px; height: 17px; border-radius: 50%; background: #ffd400; animation: lib-pestanea 5s infinite; }
-.lib-ojos:nth-of-type(odd) i { animation-delay: 1.7s; }
-.a-oscuras .lib-ojos { opacity: 1; }
-@keyframes lib-pestanea { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.06); } }
-
-/* ---------- fotos ---------- */
-.lib-fotos { display: flex; align-items: center; gap: 22px; margin: 9vh -120px; }
-.lib-fotos.sola { margin-inline: -60px; }
-.librito figure { margin: 0; min-width: 0; }
-.lib-foto { display: block; width: 100%; overflow: hidden; background: #000 !important; }
-.lib-foto.luna, .lib-foto.huevo { border-radius: 50%; }
-.lib-foto.ventana { border-radius: 50vw 50vw 0 0; }
-.lib-foto img { width: 100%; height: 100%; object-fit: cover; transition: scale .9s cubic-bezier(.2, .8, .2, 1); }
-.lib-foto:hover img { scale: 1.06; }
-.librito figcaption { font-size: 16px; line-height: 1.4; margin-top: 12px; text-align: center; text-wrap: balance; }
-.lib-flota { float: left; width: 400px; margin: 8px 34px 14px -190px !important; shape-outside: ellipse(52% 50% at 48% 46%); }
-
-.lib-lavado { max-width: 500px; margin: 10vh auto !important; }
-.lib-pileta { position: relative; }
-.lib-pileta img { width: 100%; height: 100%; object-fit: cover; }
-.lib-limpia { position: absolute; inset: 0; clip-path: circle(120% at 30% 52%); transition: clip-path 1.5s cubic-bezier(.5, 0, .2, 1); }
-.lib-pileta.sucia .lib-limpia { clip-path: circle(0% at 30% 52%); }
-.lib-burbujas { position: absolute; inset: 0 -30px; pointer-events: none; }
-.lib-burbujas i {
-  position: absolute; left: var(--x); bottom: -10%; width: var(--t); height: var(--t); border-radius: 50%; opacity: 0;
-  background: radial-gradient(circle at 32% 28%, #fff 0 9%, rgba(255, 255, 255, .12) 24% 60%, rgba(190, 235, 255, .75));
-}
-.lib-pileta:not(.sucia) .lib-burbujas i { animation: lib-burbuja 3.4s var(--d) ease-out 2; }
-@keyframes lib-burbuja { 0% { opacity: 0; transform: none; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(24px, -95vh) scale(1.25); } }
-.librito .lib-jabon {
-  position: absolute; right: -14px; bottom: 26px; padding: 13px 24px 12px; transform: rotate(-5deg);
-  background: #3df08f; color: #08210f; font: 400 22px/1 Oi, serif; border-radius: 40px;
-}
-.librito .lib-jabon:hover { background: #8dffbf; }
-
-/* ---------- los temas ---------- */
-.lib-temas { max-width: 650px; margin: 10vh auto 0; font-size: 18px; line-height: 1.5; }
-.lib-temas summary { cursor: pointer; padding: 8px 0; font-weight: 700; font-size: 21px; }
-.lib-temas ul { list-style: none; margin: 12px 0 20px; padding: 0; }
-.lib-temas li { padding: 4px 0; }
-.lib-temas li span { opacity: .74; }
-.lib-temas li ul { margin: 0; padding-left: 20px; }
-.lib-temas .lib-bloque { margin-top: 18px; font: 400 17px/1.2 Oi, serif; color: var(--grito); }
-.lib-ir, .lib-ampliada a { text-decoration: underline; text-underline-offset: 4px; }
-
-/* ---------- la pared ---------- */
-.lib-pared { position: relative; background: #0b0b0b; margin-top: -10vw; padding-top: 11vw; border-radius: 50% 50% 0 0 / 10vw 10vw 0 0; overflow: clip; }
-.lib-pared h2 { font-size: clamp(54px, 12vw, 190px); text-align: center; color: #ff5a1f; margin-bottom: -.13em; }
-.lib-papeles { display: flex; align-items: flex-start; }
-.lib-papeles > div { flex: 1 1 0; min-width: 0; }
-.lib-papeles button { display: block; width: 100%; position: relative; transition: transform .45s cubic-bezier(.2, 1.6, .4, 1); }
-.lib-papeles button:nth-child(3n+1) { transform: rotate(-.9deg); }
-.lib-papeles button:nth-child(3n+2) { transform: rotate(.7deg) translateX(3px); }
-.lib-papeles button:hover, .lib-papeles button:focus-visible { transform: rotate(-3deg) scale(1.16); z-index: 3; }
-.lib-papeles img { width: 100%; height: auto; }
-
-.lib-ampliada {
-  position: fixed; inset: 0; z-index: 200; cursor: zoom-out; padding: 14px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-  background: rgba(4, 4, 6, .95); color: #f6ecd2; font: 18px/1.4 Piazzolla, serif;
-}
-.lib-ampliada img { width: auto; height: auto; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; }
-.lib-ampliada p { margin: 0; text-align: center; }
-.lib-cerrar {
-  position: absolute; right: 12px; top: calc(12px + env(safe-area-inset-top));
-  width: 44px; height: 44px; border: 0; border-radius: 22px; cursor: pointer;
-  background: rgba(0, 0, 0, .7); color: #fff; font-size: 17px;
-}
-
-/* ---------- los gestos ----------
-   Las letras arrancan derechas y hacen lo suyo cuando se las lee. */
-.g-palabra { display: inline-block; white-space: nowrap; }
-.g-letra { display: inline-block; line-height: 1; transition: transform 1.1s var(--d) cubic-bezier(.3, 1.5, .5, 1), opacity 1.1s var(--d); }
-.viva .g-letra { transform: var(--m); opacity: var(--o); }
-.g-descose .g-letra { margin-right: .07em; border-bottom: 2px dotted; }
-.g-orden .g-letra { width: 1.25em; margin: 0 1px; text-align: center; outline: 1px solid; font-weight: 700; }
-.viva.g-tiembla .g-palabra { animation: lib-tiembla .34s infinite alternate ease-in-out; }
-.viva.g-tiembla .g-palabra:nth-child(even) { animation-delay: -.17s; }
-@keyframes lib-tiembla { from { transform: rotate(-2.4deg) translateY(1px); } to { transform: rotate(2.4deg) translateY(-2px); } }
-.viva.g-levita .g-palabra { animation: lib-levita 3s infinite alternate ease-in-out; }
-@keyframes lib-levita { to { transform: translateY(-.28em); } }
-.g-eco { transition: text-shadow 1.4s; }
-.viva.g-eco { text-shadow: .22em .13em 0 rgba(255, 155, 69, .5), .44em .26em 0 rgba(255, 155, 69, .26), .66em .39em 0 rgba(255, 155, 69, .13); }
-.g-aire { transition: letter-spacing 2s; }
-.viva.g-aire { letter-spacing: .3em; }
-.g-aprieta { transition: letter-spacing 1s, font-weight 1s; }
-.viva.g-aprieta { letter-spacing: -.085em; font-weight: 900; }
-.g-espejo { display: inline-block; transition: transform 1.2s; }
-.viva.g-espejo { transform: scaleX(-1); }
-.g-patas { display: inline-block; transition: transform 1.4s cubic-bezier(.3, 1.5, .5, 1); }
-.viva.g-patas { transform: rotate(180deg); }
-.g-palido { font-weight: 200; opacity: .62; }
-.g-grande {
-  display: block; position: relative; margin: .5em -1.3em; font: 400 clamp(33px, 6vw, 74px)/1.04 Oi, serif;
-  color: var(--grito); text-wrap: balance;
-}
-.septiembre .g-grande { color: #d8230b; }
-.septiembre .g-granizo { color: #1d1140; }
-.g-piedras { position: absolute; inset: -34vh 0 0; pointer-events: none; overflow: hidden; }
-.g-piedras i { position: absolute; left: var(--px); top: 0; width: var(--pt); height: var(--pt); border-radius: 50%; background: #fff; opacity: 0; }
-.viva .g-piedras i { animation: lib-granizo 1.9s var(--pd) cubic-bezier(.5, 0, 1, .7) infinite; }
-@keyframes lib-granizo { 0% { opacity: 1; transform: none; } 70% { transform: translateY(46vh); opacity: 1; animation-timing-function: ease-out; } 100% { transform: translate(24px, 38vh); opacity: 0; } }
-
-@media (max-width: 1100px) {
-  .lib-fotos, .lib-fotos.sola { margin-inline: 0; }
-  .lib-flota { margin-left: 0 !important; width: 330px; }
-  .g-grande { margin-inline: 0; }
-}
 @media (max-width: 820px) {
-  .librito { font-size: 18.5px; line-height: 1.68; }
-  .lib-escena { top: var(--tb); height: calc(100vh - var(--tb)); height: calc(100svh - var(--tb)); }
-  .modo-compartido .lib-escena { top: 0; height: 100vh; height: 100svh; }
-  .lib-escena h1 { font-size: min(17.8vw, 15vh); }
-  .lib-escena h1 .p0 { top: 3%; } .lib-escena h1 .p1 { left: 5%; top: 8%; }
-  .lib-escena h1 .p2 { top: 19%; right: 7%; } .lib-escena h1 .p3 { bottom: 15%; left: 6%; }
-  .lib-abajo { left: 6%; right: 6%; text-align: left; bottom: 3%; }
-  .lib-mundo { padding: 22vw 20px 30vw; }
-  .lib-cabeza { flex-direction: column; align-items: flex-start; min-height: 0; gap: 34px; }
-  .lib-cabeza h2 { font-size: 11.4vw; }
-  .lib-flyer { flex: none; width: 74%; align-self: flex-end; }
-  .lib-flota { float: none; width: 100%; margin: 7vh 0 !important; }
-  .lib-fotos { gap: 12px; flex-wrap: wrap; }
-  .lib-fotos figure { min-width: 58%; }
-  .lib-fotos figure:nth-child(even) { margin-left: 24%; }
-  .lib-fotos.sola figure { min-width: 100%; }
-  .g-grande { font-size: 10.4vw; }
-  .librito .lib-jabon { right: -6px; }
-  .lib-crater { margin-inline: -20px; height: 44vw; }
-  .lib-mundo.diciembre { --hondo: 34vw; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .librito *, .librito *::before { animation: none !important; transition: none !important; }
-  .lib-tapa { height: auto; }
-  .g-piedras i { opacity: 1; top: calc(var(--pt) * 14); }
+  /* Con cuenta, arriba está la barra del portal. */
+  body:not(.modo-compartido) .librito { height: calc(100svh - var(--tb) - env(safe-area-inset-top)); }
 }
