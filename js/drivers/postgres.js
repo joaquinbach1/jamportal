@@ -218,7 +218,7 @@ export class PostgresDriver {
   /* ---------- los clips ---------- */
   async clipsDe(jamId) {
     const res = await fetch(
-      `${this.url}/rest/v1/clip?select=*,clip_favorito(email)&jam_id=eq.${encodeURIComponent(jamId)}&order=orden`,
+      `${this.url}/rest/v1/clip?select=*,clip_favorito(quien)&jam_id=eq.${encodeURIComponent(jamId)}&order=orden`,
       { headers: await this.cabeceras() });
     if (!res.ok) throw new Error(`Supabase ${res.status}`);
     /* De los favoritos la base manda solo los propios (db/34). */

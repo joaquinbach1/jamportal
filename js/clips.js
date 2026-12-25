@@ -6,14 +6,15 @@
    jam, para la grilla, y la lista entera recién al abrirla.
 
    Son de la banda. Afuera se ven solo con el link de Clips
-   (db/33), que es de una jam y solo deja cambiar
-   quién canta y qué canción es (db/35).
+   (db/33), que es de una jam y solo deja corregir
+   quién canta y qué canción es, y marcar favoritos (db/35).
    ============================================================ */
 
 import { store, norm } from './store.js';
 import { PublicoDriver } from './drivers/publico.js';
 
 const FIRMA_SEG = 6 * 3600;      // lo que dura el permiso de cada miniatura
+const CLAVE_LINK = 'jamportal.clips-link';
 const FRESCO_MS = 3600 * 1000;   // pasado esto se vuelve a pedir la lista
 
 let delLink = null;              // { driver, nombres } si se entró por el link
@@ -66,8 +67,31 @@ export async function corregirClip(clip, cambios) {
     y, si no se pudo guardar, vuelve a como estaba. */
 export async function marcarFavorito(clip, si) {
   clip.mio = si;
-  try { clip.favoritos = await store.driver.marcarFavorito(clip.id, si); }
+  try { clip.favoritos = await (delLink ? marcarPorLink(clip.id, si) : store.driver.marcarFavorito(clip.id, si)); }
   catch (e) { clip.mio = !si; throw e; }
+}
+
+/* Sin cuenta, el navegador se acuerda de quién es (un uuid al azar) y de
+   lo que marcó. Si no deja guardar, dura hasta cerrar la página. */
+let enElLink = null;             // { yo, mios: [clipId] }
+function misMarcas() {
+  if (!enElLink) {
+    try { enElLink = JSON.parse(localStorage.getItem(CLAVE_LINK)); } catch { /* sin permiso */ }
+    enElLink ||= { yo: crypto.randomUUID(), mios: [] };
+  }
+  return enElLink;
+}
+
+async function marcarPorLink(id, si) {
+  const m = misMarcas();
+  const guardar = () => {
+    try { localStorage.setItem(CLAVE_LINK, JSON.stringify(m)); } catch { /* sin permiso o sin espacio */ }
+  };
+  guardar();                     // el uuid primero: si se perdiera, contaría dos veces
+  const n = await delLink.driver.rpc('marcar_favorito_publico', { t: delLink.driver.token, p_id: id, p_yo: m.yo, p_si: si });
+  m.mios = m.mios.filter(x => x !== id).concat(si ? id : []);
+  guardar();
+  return n;
 }
 
 /** Los nombres para elegir quién canta. */
@@ -129,7 +153,10 @@ export async function clipsDelLink(token) {
   const datos = await driver.rpc('clips_publicos', { t: token });
   if (datos) delLink = { driver, nombres: datos.nombres };
   /* La miniatura nuestra es privada; la de Drive se ve igual que el video. */
-  for (const c of datos ? datos.clips : []) c.foto = `https://drive.google.com/thumbnail?id=${encodeURIComponent(c.id)}&sz=w400`;
+  for (const c of datos ? datos.clips : []) {
+    c.foto = `https://drive.google.com/thumbnail?id=${encodeURIComponent(c.id)}&sz=w400`;
+    c.mio = misMarcas().mios.includes(c.id);
+  }
   return datos;
 }
 

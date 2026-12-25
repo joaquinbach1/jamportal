@@ -5,8 +5,8 @@
    para encontrar los que sirven. Los que la IA no pudo resolver
    van marcados; se contestan y se corrigen en clip-ficha.js.
 
-   La misma pantalla se comparte con un link: ahí solo se cambia
-   quién canta y qué canción es.
+   La misma pantalla se comparte con un link: ahí solo se corrige
+   quién canta y qué canción es, y se marcan favoritos.
    ============================================================ */
 
 import { store, norm } from '../store.js';
@@ -42,7 +42,7 @@ function foto(c) {
     : h('span.clip-sinfoto', {}, c.archivo);
 }
 
-function tarjeta(c, abrir, alMarcar, porLink) {
+function tarjeta(c, abrir, alMarcar) {
   /* La estrella va al lado y no adentro: un botón no puede tener otro. */
   return h('div.clip-caja', {}, h('button.clip', { onclick: abrir },
     h('span.clip-foto', {}, foto(c),
@@ -51,7 +51,7 @@ function tarjeta(c, abrir, alMarcar, porLink) {
     h('b', {}, titulo(c)),
     c.tambien.length ? h('small', {}, 'con ' + c.tambien.join(', ')) : null,
     h('small', {}, c.mood.join(', '))),
-  porLink ? null : estrella(c, alMarcar));
+  estrella(c, alMarcar));
 }
 
 /* ---------- la pantalla ---------- */
@@ -172,7 +172,7 @@ function pantalla({ jam, cabecera, leidos, traer: pedir, porLink = false }) {
           h('span', {}, [cantanElTema(g[0].tema, temas).join(', '), cuantos(g.length)].filter(Boolean).join(' · '))),
         h('div.clips-grid', {}, g.map(c => tarjeta(c, () => abrirClip({
           jam, clips, lista: enPantalla, i: enPantalla.indexOf(c), porLink, alCambiar }),
-        () => { if (filtros.favorito) pintar(); }, porLink))))));
+        () => { if (filtros.favorito) pintar(); }))))));
     }
 
     const elegir = (clave, nombre, ops) => {
@@ -195,8 +195,7 @@ function pantalla({ jam, cabecera, leidos, traer: pedir, porLink = false }) {
         { value: 'falta', label: `Por revisar (${pendientes.length})` },
         { value: 'corregido', label: `Corregidos (${clips.filter(c => c.revisado_en).length})` }]),
       elegir('favorito', 'Favoritos', [{ value: '', label: 'Todos' },
-        ...(porLink ? [] : [{ value: 'míos', label: '★ Mis favoritos' }]),
-        { value: 'sí', label: 'De la banda' }]),
+        { value: 'míos', label: '★ Mis favoritos' }, { value: 'sí', label: 'De todos' }]),
       elegir('orden', 'Orden', [{ value: '', label: 'Orden del show' }, { value: 'reel', label: 'Mejor puntaje de reel' },
         { value: 'favoritos', label: 'Más favoritos' }]),
       h('button.btn', { onclick: e => {

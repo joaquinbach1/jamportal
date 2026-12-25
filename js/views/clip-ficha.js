@@ -6,7 +6,7 @@
    «Corregir» abre la ficha entera. El video no se corta mientras
    tanto, porque solo cambia lo que está al lado.
 
-   Por el link compartido se cambian dos cosas: quién canta y qué
+   Por el link compartido se corrigen dos cosas: quién canta y qué
    canción es. El límite lo pone la base (db/35).
    ============================================================ */
 
@@ -63,7 +63,7 @@ const nombres = clips => [...new Set([
  * @param {object[]} o.clips      todos los de la jam
  * @param {object[]} o.lista      los que se recorren con Anterior y Siguiente
  * @param {boolean}  o.revisando  al contestar pasa solo al que sigue
- * @param {boolean}  o.porLink    entró por el link: cambia solo quién canta y la canción
+ * @param {boolean}  o.porLink    entró por el link: corrige solo quién canta y la canción
  * @param {Function} o.alCambiar  después de guardar; recibe la lista si se volvió a traer
  */
 export function abrirClip(o) {
@@ -83,7 +83,7 @@ export function abrirClip(o) {
 
   const m = modal({ title: titulo(c), wide: true, body: h('div.clip-detalle', {}, pregunta, pantalla, panel), footer: pie });
   m.box.classList.add('clip-modal');
-  if (!porLink) m.box.querySelector('.modal-head h3').after(estrella(c, () => { alCambiar(); contar(); }));
+  m.box.querySelector('.modal-head h3').after(estrella(c, () => { alCambiar(); contar(); }));
 
   const favoritos = h('dd');
   const contar = () => {

@@ -1,9 +1,10 @@
 -- ============================================================
 -- JAM PORTAL — corregir clips desde el link compartido
 -- ------------------------------------------------------------
--- Quien abre el link de Clips puede cambiar dos cosas y nada más:
+-- Quien abre el link de Clips puede corregir dos cosas y nada más:
 -- quién canta y qué canción es. Lo demás que mande se ignora acá,
--- no en la pantalla.
+-- no en la pantalla. También puede marcar favoritos: su navegador
+-- se inventa un uuid y cuenta uno por navegador.
 --
 -- Como no hay cuenta, no se sabe quién fue. Por eso el primer
 -- cambio del link guarda cómo estaba la ficha en `antes_link`, y
@@ -132,6 +133,17 @@ begin
 end
 $fn$;
 
+create or replace function marcar_favorito_publico(t text, p_id text, p_yo uuid, p_si boolean) returns integer
+language plpgsql security definer set search_path = public, pg_temp as $fn$
+begin
+  if p_yo is null or not exists (
+    select 1 from clip c join jam j on j.id = c.jam_id where c.id = p_id and j.token_clips = t and t <> '') then
+    raise exception 'Este link no sirve o fue revocado' using errcode = 'PT403';
+  end if;
+  return poner_favorito(p_id, 'link:' || p_yo, p_si);
+end
+$fn$;
+
 -- Además de los clips van la lista de la jam, con quién canta cada tema,
 -- y los nombres para elegir. Solo nombres: sin mails, teléfonos ni notas.
 create or replace function clips_publicos(t text) returns jsonb
@@ -167,7 +179,9 @@ end $do$;
 
 revoke all on function ficha_de_clip(clip), clip_publico(clip), corregir_clip(text, jsonb, timestamptz),
                       aplicar_correccion(text, jsonb, timestamptz, text, boolean),
-                      corregir_clip_publico(text, text, jsonb, timestamptz), clips_publicos(text)
+                      corregir_clip_publico(text, text, jsonb, timestamptz), clips_publicos(text),
+                      marcar_favorito_publico(text, text, uuid, boolean)
   from public, anon, authenticated;
 grant execute on function corregir_clip(text, jsonb, timestamptz) to authenticated;
-grant execute on function corregir_clip_publico(text, text, jsonb, timestamptz), clips_publicos(text) to anon, authenticated;
+grant execute on function corregir_clip_publico(text, text, jsonb, timestamptz), clips_publicos(text),
+                          marcar_favorito_publico(text, text, uuid, boolean) to anon, authenticated;
