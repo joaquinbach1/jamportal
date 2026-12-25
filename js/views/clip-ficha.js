@@ -5,11 +5,13 @@
    pueden ser según la lista de la jam: se contesta de un toque.
    «Corregir» abre la ficha entera. El video no se corta mientras
    tanto, porque solo cambia lo que está al lado.
+
+   Por el link compartido se cambian dos cosas: quién canta y qué
+   canción es. El límite lo pone la base (db/35).
    ============================================================ */
 
-import { store } from '../store.js';
 import { h, clear, confirmar, modal, field, input, nombreDeMail, personPicker, select, toast } from '../ui.js';
-import { corregirClip, enDrive, marcarFavorito, paraVerAca, porRevisar, quienesPueden, temasDelShow, traerClips } from '../clips.js';
+import { cantanElTema, corregirClip, enDrive, gente, marcarFavorito, paraVerAca, porRevisar, quienesPueden, temasDelShow, traerClips } from '../clips.js';
 
 export const SIN = 'Sin identificar';
 export const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -34,14 +36,14 @@ export function titulo(c) {
 /** El botón de la estrella. `alCambiar` corre después de guardar. */
 export function estrella(c, alCambiar) {
   const pintar = () => {
-    b.textContent = c.favorito ? '★' : '☆';
-    b.title = c.favorito ? 'Sacar de favoritos' : 'Marcar como favorito';
-    b.setAttribute('aria-pressed', String(!!c.favorito));
+    b.textContent = c.mio ? '★' : '☆';
+    b.title = c.mio ? 'Sacar de mis favoritos' : 'Marcar como favorito';
+    b.setAttribute('aria-pressed', String(!!c.mio));
     b.setAttribute('aria-label', `Favorito, clip ${c.archivo}`);
   };
   const b = h('button.clip-estrella', { onclick: async () => {
     b.disabled = true;               // dos toques rápidos se cruzarían en la base
-    const guardado = marcarFavorito(c, !c.favorito);
+    const guardado = marcarFavorito(c, !c.mio);
     pintar();
     try { await guardado; alCambiar(); }
     catch (e) { console.error(e); toast('No se guardó el favorito: ' + e.message, 'err'); pintar(); }
@@ -53,8 +55,7 @@ export function estrella(c, alCambiar) {
 
 /** Todos los nombres que se pueden elegir, sin repetir. */
 const nombres = clips => [...new Set([
-  ...store.cantantes.map(p => p.nombre), ...store.musicos.map(p => p.nombre),
-  ...clips.flatMap(c => [c.canta, ...c.tambien, ...c.otros]),
+  ...gente(), ...clips.flatMap(c => [c.canta, ...c.tambien, ...c.otros]),
 ].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
 
 /**
@@ -62,11 +63,11 @@ const nombres = clips => [...new Set([
  * @param {object[]} o.clips      todos los de la jam
  * @param {object[]} o.lista      los que se recorren con Anterior y Siguiente
  * @param {boolean}  o.revisando  al contestar pasa solo al que sigue
- * @param {boolean}  o.soloVer    entró por el link: no se corrige ni se marca nada
+ * @param {boolean}  o.porLink    entró por el link: cambia solo quién canta y la canción
  * @param {Function} o.alCambiar  después de guardar; recibe la lista si se volvió a traer
  */
 export function abrirClip(o) {
-  const { jam, clips, lista, i, revisando = false, soloVer = false, alCambiar } = o;
+  const { jam, clips, lista, i, revisando = false, porLink = false, alCambiar } = o;
   const c = lista[i];
   const ir = j => abrirClip({ ...o, i: j });
 
@@ -82,7 +83,12 @@ export function abrirClip(o) {
 
   const m = modal({ title: titulo(c), wide: true, body: h('div.clip-detalle', {}, pregunta, pantalla, panel), footer: pie });
   m.box.classList.add('clip-modal');
-  if (!soloVer) m.box.querySelector('.modal-head h3').after(estrella(c, () => alCambiar()));
+  if (!porLink) m.box.querySelector('.modal-head h3').after(estrella(c, () => { alCambiar(); contar(); }));
+
+  const favoritos = h('dd');
+  const contar = () => {
+    favoritos.textContent = c.favoritos ? `${c.favoritos} persona${c.favoritos > 1 ? 's' : ''}` : 'nadie todavía';
+  };
 
   let guardando = false;
   /** @returns {Promise<boolean>} si quedó guardado */
@@ -142,9 +148,9 @@ export function abrirClip(o) {
 
   function verPregunta() {
     clear(pregunta);
-    if (soloVer || !porRevisar(c)) return;
+    if (!porRevisar(c)) return;
     const temas = temasDelShow(jam, clips);
-    const enLista = temas.find(t => t.nombre === c.tema)?.cantan || [];
+    const enLista = cantanElTema(c.tema, temas);
     const dudoso = c.estado === 'dudoso';
     const pueden = quienesPueden(c, temas).filter(n => n !== c.canta);
 
@@ -170,26 +176,37 @@ export function abrirClip(o) {
     const dato = (nombre, valor) => (valor ? [h('dt', {}, nombre), h('dd', {}, valor)] : null);
     m.box.querySelector('.modal-head h3').textContent = titulo(c);
     verPregunta();
+    contar();
     clear(panel).append(...[
       h('dl', {},
-        soloVer ? dato('Canción aproximada', c.tema) : porRevisar(c) ? null : dato('Canción que suena', temaAlToque()),
-        dato('También cantan', c.tambien.join(', ')),
+        porRevisar(c) ? null : dato('Canción que suena', temaAlToque()),
+        dato('La canta', cantanElTema(c.tema, temasDelShow(jam, clips)).join(', ')),
+        dato('Se ve cantando', c.estado === 'sin identificar' ? '' : [c.canta, ...c.tambien].filter(Boolean).join(', ')),
         dato('Aparecen', c.otros.join(', ')),
         dato('Muestra', c.muestra),
         dato('Mood', c.mood.join(', ')),
         dato('Para el reel', `${c.reel}, ${c.puntaje}/10`),
+        h('dt', {}, 'Favorito de'), favoritos,
         dato('Archivo', c.archivo)),
       c.motivo ? h('p', {}, c.motivo) : null,
       h('ol', {}, c.momentos.map(x => h('li', {}, h('b', {}, tiempo(x.seg)), h('span', {}, x.texto)))),
-      c.revisado_en ? h('p.dim.clip-corregido', {}, 'Corregida por ' + (nombreDeMail(c.revisado_por) || 'alguien de la banda') + '. ',
+      c.revisado_en && !porLink ? h('p.dim.clip-corregido', {},
+        c.revisado_por === 'link' ? 'Corregida desde el link compartido. '
+          : 'Corregida por ' + (nombreDeMail(c.revisado_por) || 'alguien de la banda') + '. ',
+        c.antes_link ? [h('button.clip-link', { onclick: deshacerLoDelLink }, 'Deshacer lo del link'), ' · '] : null,
         c.original ? h('button.clip-link', { onclick: volverALaOriginal }, 'Volver a la ficha de la IA') : null) : null,
     ].filter(Boolean));
     clear(pie).append(
       h('button.btn.ghost', { disabled: i === 0, onclick: () => ir(i - 1) }, '‹ Anterior'),
       h('button.btn.ghost', { disabled: i === lista.length - 1, onclick: () => ir(i + 1) }, 'Siguiente ›'),
-      ...(soloVer ? [] : [
-        h('a.btn', { href: enDrive(c), target: '_blank', rel: 'noopener' }, 'Drive'),
-        h('button.btn' + (porRevisar(c) ? '' : '.primary'), { onclick: editar }, 'Corregir')]));
+      ...(porLink ? [] : [h('a.btn', { href: enDrive(c), target: '_blank', rel: 'noopener' }, 'Drive')]),
+      h('button.btn' + (porRevisar(c) ? '' : '.primary'), { onclick: editar }, porLink ? 'Quién canta' : 'Corregir'));
+  }
+
+  /** Vuelve a como estaba antes del primer cambio hecho con el link. */
+  async function deshacerLoDelLink() {
+    if (await guardar(c.antes_link)) toast('Volvió como estaba antes del link', 'ok');
+    ver();
   }
 
   async function volverALaOriginal() {
@@ -205,7 +222,7 @@ export function abrirClip(o) {
       cantan: [c.canta, ...c.tambien].filter(Boolean), otros: [...c.otros], mood: [...c.mood],
       momentos: c.momentos.map(x => ({ ...x, cuando: tiempo(x.seg) })),
     };
-    const gente = nombres(clips);
+    const todos = nombres(clips);
     const elegir = (clave, opciones, vacio) => personPicker({
       opciones, seleccionados: f[clave], vacio, placeholder: 'Agregar…',
       onChange: v => { f[clave] = v; if (clave === 'cantan') verEstado(); },
@@ -246,10 +263,10 @@ export function abrirClip(o) {
     verMomentos();
 
     const pickers = h('div.clip-form', {},
-      campo('Cantan', elegir('cantan', gente, 'Nadie'), 'El primero es el principal.'),
+      campo('Cantan', elegir('cantan', todos, 'Nadie'), 'El primero es el principal.'),
       seguro,
-      campo('Aparecen sin cantar', elegir('otros', gente, 'Nadie')),
-      campo('Mood', elegir('mood', [...new Set([...MOODS, ...clips.flatMap(x => x.mood)])], 'Ninguno')));
+      porLink ? null : campo('Aparecen sin cantar', elegir('otros', todos, 'Nadie')),
+      porLink ? null : campo('Mood', elegir('mood', [...new Set([...MOODS, ...clips.flatMap(x => x.mood)])], 'Ninguno')));
 
     async function listo() {
       /* Un nombre escrito y sin elegir se perdería sin avisar. */
@@ -263,6 +280,11 @@ export function abrirClip(o) {
       if (malo) return toast(`No entiendo el minuto «${malo.cuando}». Va como 1:05.`, 'err');
 
       const [canta = '', ...tambien] = f.cantan;
+      if (porLink) {
+        const igual = canta === c.canta && estado === c.estado && tambien.join('|') === c.tambien.join('|');
+        if (igual && tema.value === c.tema) return ver();
+        return contestar({ ...(igual ? {} : { canta, tambien, estado }), ...(tema.value === c.tema ? {} : { tema: tema.value }) });
+      }
       const nuevo = {
         canta, tambien, estado, otros: f.otros.filter(n => !f.cantan.includes(n)), mood: f.mood,
         tema: tema.value, muestra: muestra.value, reel: reel.value, puntaje: Number(puntaje.value), motivo: motivo.value.trim(),
@@ -276,7 +298,7 @@ export function abrirClip(o) {
 
     clear(pregunta);
     m.box.querySelector('.modal-head h3').textContent = 'Corregir ' + c.archivo;
-    clear(panel).append(pickers, h('div.clip-form', {},
+    clear(panel).append(pickers, porLink ? h('div.clip-form', {}, field('Canción', tema)) : h('div.clip-form', {},
       field('Canción', tema), field('Muestra', muestra),
       h('div.clip-dos', {}, field('Para el reel', reel), field('Puntaje', puntaje)),
       field('Por qué', motivo), campo('Momentos', momentos)));

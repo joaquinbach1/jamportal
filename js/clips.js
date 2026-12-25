@@ -6,7 +6,8 @@
    jam, para la grilla, y la lista entera recién al abrirla.
 
    Son de la banda. Afuera se ven solo con el link de Clips
-   (db/33), que es de una jam y de solo lectura.
+   (db/33), que es de una jam y solo deja cambiar
+   quién canta y qué canción es (db/35).
    ============================================================ */
 
 import { store, norm } from './store.js';
@@ -15,6 +16,7 @@ import { PublicoDriver } from './drivers/publico.js';
 const FIRMA_SEG = 6 * 3600;      // lo que dura el permiso de cada miniatura
 const FRESCO_MS = 3600 * 1000;   // pasado esto se vuelve a pedir la lista
 
+let delLink = null;              // { driver, nombres } si se entró por el link
 let cuentas = {};
 const listas = new Map();        // jamId → { cuando, clips }
 
@@ -39,6 +41,7 @@ export function clipsLeidos(jamId) {
 }
 
 export async function traerClips(jamId) {
+  if (delLink) return (await clipsDelLink(delLink.driver.token)).clips;
   const clips = await store.driver.clipsDe(jamId);
   const fotos = await store.driver.firmarMiniaturas(clips.map(c => c.miniatura).filter(Boolean), FIRMA_SEG)
     .catch(e => { console.warn('Clips sin miniatura:', e.message); return new Map(); });
@@ -53,16 +56,23 @@ export const porRevisar = c => c.estado === 'sin identificar' || c.estado === 'd
 
 /** Guarda la corrección y deja el clip como quedó en la base. */
 export async function corregirClip(clip, cambios) {
-  Object.assign(clip, await store.driver.corregirClip(clip.id, cambios, clip.revisado_en));
+  Object.assign(clip, delLink
+    ? await delLink.driver.rpc('corregir_clip_publico', {
+      t: delLink.driver.token, p_id: clip.id, p_cambios: cambios, p_visto: clip.revisado_en || null })
+    : await store.driver.corregirClip(clip.id, cambios, clip.revisado_en));
 }
 
-/** La estrella es de toda la banda. Se ve al toque y, si no se pudo
-    guardar, vuelve a como estaba. */
+/** Cada uno tiene su estrella y el clip lleva la cuenta. Se ve al toque
+    y, si no se pudo guardar, vuelve a como estaba. */
 export async function marcarFavorito(clip, si) {
-  clip.favorito = si;
-  try { await store.driver.marcarFavorito(clip.id, si); }
-  catch (e) { clip.favorito = !si; throw e; }
+  clip.mio = si;
+  try { clip.favoritos = await store.driver.marcarFavorito(clip.id, si); }
+  catch (e) { clip.mio = !si; throw e; }
 }
+
+/** Los nombres para elegir quién canta. */
+export const gente = () => (delLink ? delLink.nombres
+  : [...store.cantantes, ...store.musicos].map(p => p.nombre));
 
 /** «All Night Long (2003 Edit)» → «all night long»; «12. Perra» → «perra». */
 const pelado = t => norm((t || '').replace(/^\d+[a-z]?\. /, '').replace(/\s*\([^)]*\)\s*$/, ''));
@@ -76,7 +86,7 @@ export function temasDelShow(jam, clips) {
   const usados = new Map(clips.map(c => [pelado(c.tema), c.tema]));
   const temas = [];
   const sumar = (it, numero) => {
-    const titulo = store.song(it.songId)?.titulo;
+    const titulo = it.tema || store.song(it.songId)?.titulo;   // el link trae el nombre puesto
     if (!titulo) return;
     temas.push({
       nombre: usados.get(pelado(titulo)) || `${numero}. ${titulo.replace(/\s*\([^)]*\)\s*$/, '')}`,
@@ -93,6 +103,9 @@ export function temasDelShow(jam, clips) {
   }
   return temas;
 }
+
+/** Quién canta ese tema según la lista de la jam. */
+export const cantanElTema = (tema, temas) => temas.find(t => t.nombre === tema)?.cantan || [];
 
 /** Quiénes pueden ser: los que cantan ese tema según la lista y, como el
     tema es aproximado, los del anterior y el siguiente. */
@@ -112,7 +125,9 @@ export function linkDeClips(token, filtros) {
 
 /** Lo que ve quien abre el link. @returns {Promise<{jam, clips}|null>} null si lo cortaron */
 export async function clipsDelLink(token) {
-  const datos = await new PublicoDriver({ ...store.configNube(), token }).rpc('clips_publicos', { t: token });
+  const driver = new PublicoDriver({ ...store.configNube(), token });
+  const datos = await driver.rpc('clips_publicos', { t: token });
+  if (datos) delLink = { driver, nombres: datos.nombres };
   /* La miniatura nuestra es privada; la de Drive se ve igual que el video. */
   for (const c of datos ? datos.clips : []) c.foto = `https://drive.google.com/thumbnail?id=${encodeURIComponent(c.id)}&sz=w400`;
   return datos;

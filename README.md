@@ -59,7 +59,7 @@ js/librito.js         La Portal Jam Band (#/librito): se lee sin cuenta. Textos 
 js/librito/           el libro en 3D: qué va en cada hoja, la estética de cada jam (mundos.js), las fiestas (navidad.js) y cómo se pasa (usa vendor/three.js)
 js/clips.js           los videos de cada jam (tabla `clip`, db/30): solo para la banda
 js/views/clip-ficha.js un clip: el video, quién canta si falta, y corregir la ficha (db/31)
-js/views/clips.js     la galería de clips de una jam, con filtros (#/jams/:id/clips, #/clips desde el menú, y #/c/:token para compartir, db/33)
+js/views/clips.js     la galería de clips de una jam, con filtros (#/jams/:id/clips, #/clips desde el menú, y #/c/:token para compartir, db/33 y db/35)
 js/views/movil.js     la jam en el celular: un renglón por tema y el horario
 js/views/             una vista por pantalla
 js/duracion.js        cuánto dura la jam y a qué hora termina

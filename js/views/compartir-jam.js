@@ -77,12 +77,14 @@ export function dialogoLink(jam) {
 /**
  * El link para compartir los clips de una jam, con los filtros como están.
  *
- * Es otro token que el de la lista: con este no se edita nada. Los
+ * Es otro token que el de la lista: con este solo se cambia quién canta
+ * y qué canción es cada clip. Los
  * filtros son del link y no un límite, y el diálogo lo dice, porque quien
- * manda «solo favoritos» puede creer que el resto queda escondido.
+ * manda «favoritos de la banda» puede creer que el resto queda escondido.
  */
 export function dialogoLinkClips(jam, filtros) {
   const { revision, ...puestos } = filtros;      // lo pendiente es asunto de la banda
+  if (puestos.favorito) puestos.favorito = 'sí';   // sin cuenta no hay «mis favoritos»
   const caja = h('div', {}, h('div.method-hint', {}, 'Pidiendo el link…'));
   const m = modal({
     title: 'Compartir los clips',
@@ -101,12 +103,12 @@ export function dialogoLinkClips(jam, filtros) {
     const url = linkDeClips(token, puestos);
     const nombres = { canta: 'canta ', reel: 'reel: ', mood: 'mood ', muestra: 'muestra ', texto: 'búsqueda ' };
     const van = Object.entries(puestos).filter(([, v]) => v)
-      .map(([k, v]) => ({ favorito: 'solo favoritos', orden: 'por puntaje' })[k] || nombres[k] + v);
+      .map(([k, v]) => ({ favorito: 'favoritos de la banda', orden: v === 'reel' ? 'por puntaje' : 'por favoritos' })[k] || nombres[k] + v);
 
     poner(clear(caja),
       h('div.method-hint', {},
         h('b', {}, `Cualquiera con este link ve los clips de ${jam.nombre || 'esta jam'} y les da play, sin cuenta.`),
-        ' No puede cambiar nada ni ver el resto de la app. ',
+        ' También puede corregir quién canta y qué canción es. Nada más, y lo podés deshacer en cada clip. ',
         van.length
           ? `Se abre con estos filtros: ${van.join(', ')}. Quien lo abre puede sacarlos y ver todos los clips de esta jam.`
           : 'Se abre con todos los clips. Para mandarlo filtrado, elegí los filtros antes de compartir.'),

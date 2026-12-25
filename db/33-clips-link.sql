@@ -1,7 +1,8 @@
 -- ============================================================
 -- JAM PORTAL — el link para compartir los clips de una jam
 -- ------------------------------------------------------------
--- Abre sin cuenta y es de solo lectura: se ven los clips de ESA
+-- Abre sin cuenta y es de solo lectura (db/35 le deja corregir
+-- quién canta y la canción): se ven los clips de ESA
 -- jam y nada más. Es otro token que el de la lista (db/15), que
 -- deja editar: compartir los videos no puede regalar eso.
 --
