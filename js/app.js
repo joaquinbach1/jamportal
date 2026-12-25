@@ -15,7 +15,7 @@ import { vistaLyrics, vistaLetrasCompartidas } from './views/lyrics.js';
 import { desempaquetar } from './compartir.js';
 import { vistaSongs }   from './views/songs.js';
 import { vistaEnsayosAdmin } from './views/ensayos-admin.js';
-import { vistaClips, vistaMenuClips } from './views/clips.js';
+import { vistaClips, vistaClipsDelLink, vistaMenuClips } from './views/clips.js';
 import { vistaTecnica } from './views/tecnica.js';
 import { vistaIdeas }   from './views/ideas.js';
 import { vistaSingers } from './views/singers.js';
@@ -280,7 +280,7 @@ function pintarProblema(tipo = null) {
       h('button.btn.sm.primary', { onclick: () => location.reload() }, '↻ Reintentar'),
       /* "Salir" solo tiene sentido si hay sesión de la que salir. Al que
          entró por un link no le sobra nada que cerrar. */
-      (store.publico || cual === 'link') ? null : h('button.btn.sm.ghost', {
+      (store.publico || cual === 'link' || document.body.classList.contains('modo-compartido')) ? null : h('button.btn.sm.ghost', {
         onclick: () => { store.cerrarSesion(); location.reload(); },
       }, 'Salir'))));
 }
@@ -332,6 +332,22 @@ $('#temaSlot').appendChild(botonTema(h));
       clear(view);
       view.appendChild(vistaMovil(jam.id));
     });
+    return;
+  }
+
+  /* El link de los clips de una jam: solo ver, también sin cuenta. */
+  const clips = location.hash.match(/^#\/c\/([^/?]+)(?:\?(.*))?$/);
+  if (clips) {
+    rutaActual = location.hash.slice(1);
+    document.body.classList.add('modo-compartido');
+    window.addEventListener('hashchange', () => location.reload());
+    try {
+      const vista = await vistaClipsDelLink(clips[1], clips[2] || '');
+      clear(view).appendChild(vista);
+    } catch (e) {
+      console.error(e);
+      pintarProblema('red');
+    }
     return;
   }
 

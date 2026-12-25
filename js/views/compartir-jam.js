@@ -11,6 +11,7 @@
    ============================================================ */
 
 import { store } from '../store.js';
+import { linkDeClips } from '../clips.js';
 import { h, clear, modal, input, toast, confirmar, copiar, poner } from '../ui.js';
 
 /**
@@ -65,6 +66,63 @@ export function dialogoLink(jam) {
             try {
               await store.driver.rpc('quitar_token', { p_jam: jam.id });
               m.close(); toast('Link cortado');
+            } catch (e) { toast('No se pudo: ' + e.message, 'err'); }
+          },
+        }, 'Cortar el link')));
+  })();
+
+  return m;
+}
+
+/**
+ * El link para compartir los clips de una jam, con los filtros como están.
+ *
+ * Es otro token que el de la lista: con este no se edita nada. Los
+ * filtros son del link y no un límite, y el diálogo lo dice, porque quien
+ * manda «solo favoritos» puede creer que el resto queda escondido.
+ */
+export function dialogoLinkClips(jam, filtros) {
+  const { revision, ...puestos } = filtros;      // lo pendiente es asunto de la banda
+  const caja = h('div', {}, h('div.method-hint', {}, 'Pidiendo el link…'));
+  const m = modal({
+    title: 'Compartir los clips',
+    body: [caja],
+    footer: [h('button.btn.ghost', { onclick: () => m.close() }, 'Cerrar')],
+  });
+
+  (async () => {
+    let token;
+    try {
+      token = await store.driver.rpc('crear_token_clips', { p_jam: jam.id });
+    } catch (e) {
+      poner(clear(caja), h('div.method-hint', {}, 'No se pudo: ' + e.message));
+      return;
+    }
+    const url = linkDeClips(token, puestos);
+    const nombres = { canta: 'canta ', reel: 'reel: ', mood: 'mood ', muestra: 'muestra ', texto: 'búsqueda ' };
+    const van = Object.entries(puestos).filter(([, v]) => v)
+      .map(([k, v]) => ({ favorito: 'solo favoritos', orden: 'por puntaje' })[k] || nombres[k] + v);
+
+    poner(clear(caja),
+      h('div.method-hint', {},
+        h('b', {}, `Cualquiera con este link ve los clips de ${jam.nombre || 'esta jam'} y les da play, sin cuenta.`),
+        ' No puede cambiar nada ni ver el resto de la app. ',
+        van.length
+          ? `Se abre con estos filtros: ${van.join(', ')}. Quien lo abre puede sacarlos y ver todos los clips de esta jam.`
+          : 'Se abre con todos los clips. Para mandarlo filtrado, elegí los filtros antes de compartir.'),
+      input({ value: url, readonly: true, 'aria-label': 'Link', onclick: e => e.target.select() }),
+      h('div', { style: { display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' } },
+        h('button.btn.primary', { onclick: () => copiar(url) }, '📋 Copiar'),
+        h('button.btn.ghost.danger', {
+          onclick: async () => {
+            const ok = await confirmar(
+              'Dejan de funcionar todos los links de clips de esta jam, con cualquier filtro. '
+              + 'Podés generar otros cuando quieras.',
+              { titulo: 'Cortar el link', okText: 'Cortarlo' });
+            if (!ok) return;
+            try {
+              await store.driver.rpc('quitar_token_clips', { p_jam: jam.id });
+              toast('Link cortado');
             } catch (e) { toast('No se pudo: ' + e.message, 'err'); }
           },
         }, 'Cortar el link')));

@@ -62,10 +62,11 @@ const nombres = clips => [...new Set([
  * @param {object[]} o.clips      todos los de la jam
  * @param {object[]} o.lista      los que se recorren con Anterior y Siguiente
  * @param {boolean}  o.revisando  al contestar pasa solo al que sigue
+ * @param {boolean}  o.soloVer    entró por el link: no se corrige ni se marca nada
  * @param {Function} o.alCambiar  después de guardar; recibe la lista si se volvió a traer
  */
 export function abrirClip(o) {
-  const { jam, clips, lista, i, revisando = false, alCambiar } = o;
+  const { jam, clips, lista, i, revisando = false, soloVer = false, alCambiar } = o;
   const c = lista[i];
   const ir = j => abrirClip({ ...o, i: j });
 
@@ -81,7 +82,7 @@ export function abrirClip(o) {
 
   const m = modal({ title: titulo(c), wide: true, body: h('div.clip-detalle', {}, pregunta, pantalla, panel), footer: pie });
   m.box.classList.add('clip-modal');
-  m.box.querySelector('.modal-head h3').after(estrella(c, () => alCambiar()));
+  if (!soloVer) m.box.querySelector('.modal-head h3').after(estrella(c, () => alCambiar()));
 
   let guardando = false;
   /** @returns {Promise<boolean>} si quedó guardado */
@@ -141,7 +142,7 @@ export function abrirClip(o) {
 
   function verPregunta() {
     clear(pregunta);
-    if (!porRevisar(c)) return;
+    if (soloVer || !porRevisar(c)) return;
     const temas = temasDelShow(jam, clips);
     const enLista = temas.find(t => t.nombre === c.tema)?.cantan || [];
     const dudoso = c.estado === 'dudoso';
@@ -171,7 +172,7 @@ export function abrirClip(o) {
     verPregunta();
     clear(panel).append(...[
       h('dl', {},
-        porRevisar(c) ? null : dato('Canción que suena', temaAlToque()),
+        soloVer ? dato('Canción aproximada', c.tema) : porRevisar(c) ? null : dato('Canción que suena', temaAlToque()),
         dato('También cantan', c.tambien.join(', ')),
         dato('Aparecen', c.otros.join(', ')),
         dato('Muestra', c.muestra),
@@ -186,8 +187,9 @@ export function abrirClip(o) {
     clear(pie).append(
       h('button.btn.ghost', { disabled: i === 0, onclick: () => ir(i - 1) }, '‹ Anterior'),
       h('button.btn.ghost', { disabled: i === lista.length - 1, onclick: () => ir(i + 1) }, 'Siguiente ›'),
-      h('a.btn', { href: enDrive(c), target: '_blank', rel: 'noopener' }, 'Drive'),
-      h('button.btn' + (porRevisar(c) ? '' : '.primary'), { onclick: editar }, 'Corregir'));
+      ...(soloVer ? [] : [
+        h('a.btn', { href: enDrive(c), target: '_blank', rel: 'noopener' }, 'Drive'),
+        h('button.btn' + (porRevisar(c) ? '' : '.primary'), { onclick: editar }, 'Corregir')]));
   }
 
   async function volverALaOriginal() {

@@ -4,12 +4,15 @@
    Todos los videos de la noche agrupados por tema, con filtros
    para encontrar los que sirven. Los que la IA no pudo resolver
    van marcados; se contestan y se corrigen en clip-ficha.js.
+
+   La misma pantalla se comparte con un link: ahí es de solo ver.
    ============================================================ */
 
 import { store, norm } from '../store.js';
 import { h, clear, select, fechaLinda } from '../ui.js';
-import { clipsLeidos, contarClips, cuantosClips, jamsConClips, porRevisar, traerClips } from '../clips.js';
+import { clipsDelLink, clipsLeidos, contarClips, cuantosClips, jamsConClips, porRevisar, traerClips } from '../clips.js';
 import { abrirClip, cuantos, estrella, mayus, SIN, titulo } from './clip-ficha.js';
+import { dialogoLinkClips } from './compartir-jam.js';
 
 const VACIO = { texto: '', canta: '', reel: '', mood: '', muestra: '', revision: '', favorito: '', orden: '' };
 
@@ -38,16 +41,16 @@ function foto(c) {
     : h('span.clip-sinfoto', {}, c.archivo);
 }
 
-function tarjeta(c, abrir, alMarcar) {
+function tarjeta(c, abrir, alMarcar, soloVer) {
   /* La estrella va al lado y no adentro: un botón no puede tener otro. */
   return h('div.clip-caja', {}, h('button.clip', { onclick: abrir },
     h('span.clip-foto', {}, foto(c),
       h('span.clip-puntaje' + (c.reel === 'sí' ? '.si' : ''), { title: `Para el reel: ${c.reel}` }, c.puntaje),
-      porRevisar(c) ? h('span.clip-falta', {}, c.estado === 'dudoso' ? '¿Es ' + c.canta + '?' : '¿Quién canta?') : null),
+      porRevisar(c) && !soloVer ? h('span.clip-falta', {}, c.estado === 'dudoso' ? '¿Es ' + c.canta + '?' : '¿Quién canta?') : null),
     h('b', {}, titulo(c)),
     c.tambien.length ? h('small', {}, 'con ' + c.tambien.join(', ')) : null,
     h('small', {}, c.mood.join(', '))),
-  estrella(c, alMarcar));
+  soloVer ? (c.favorito ? h('span.clip-estrella', { 'aria-pressed': 'true', title: 'Favorito' }, '★') : null) : estrella(c, alMarcar));
 }
 
 /* ---------- la pantalla ---------- */
@@ -82,7 +85,38 @@ export function vistaClips(jamId, cabecera = null) {
       h('a.btn.sm', { href: '#/jams', style: { marginTop: '12px' } }, 'Volver a Jams'));
   }
   if (deQueJam !== jamId) { filtros = { ...VACIO }; deQueJam = jamId; }
+  return pantalla({
+    jam, leidos: clipsLeidos(jamId), traer: () => traerClips(jamId),
+    cabecera: cabecera || h('div.titulo-jam', {},
+      h('a.btn.sm.ghost', { href: '#/jams/' + jam.id }, '← La jam'),
+      h('h1', {}, 'Clips de ' + (jam.nombre || 'la jam'))),
+  });
+}
 
+/** Lo que abre el link compartido: sin cuenta, con los filtros que traía
+    puestos y sin nada para tocar. */
+export async function vistaClipsDelLink(token, puestos) {
+  const datos = await clipsDelLink(token);
+  if (!datos) {
+    return h('div.empty', { style: { maxWidth: '460px', margin: '14vh auto 0' } }, h('b', {}, 'Este link ya no sirve'),
+      h('div', {}, 'O lo cortaron, o está mal copiado. Pedile uno nuevo a alguien de la banda.'));
+  }
+  const titulo = 'Clips de ' + (datos.jam.nombre || 'la jam');
+  document.title = titulo;
+  filtros = { ...VACIO };
+  for (const [k, v] of new URLSearchParams(puestos)) if (k in VACIO && k !== 'revision') filtros[k] = v;
+  return pantalla({ jam: datos.jam, leidos: datos.clips, soloVer: true, cabecera: h('h1', {}, titulo) });
+}
+
+/**
+ * @param {object}   o
+ * @param {object}   o.jam
+ * @param {Node}     o.cabecera  el título
+ * @param {object[]} o.leidos    los clips, si ya están
+ * @param {Function} o.traer     cómo pedirlos si no
+ * @param {boolean}  o.soloVer   entró por el link
+ */
+function pantalla({ jam, cabecera, leidos, traer: pedir, soloVer = false }) {
   const cuenta = h('p.sub', {}, [jam.fecha && fechaLinda(jam.fecha), 'Trayendo los clips…'].filter(Boolean).join(' · '));
   const cuerpo = h('div');
 
@@ -133,12 +167,16 @@ export function vistaClips(jamId, cabecera = null) {
       resultado.append(...grupos.map(g => h('section', {},
         f.orden ? null : h('h2.clips-tema', {}, g[0].tema || 'Sin tema', h('span', {}, cuantos(g.length))),
         h('div.clips-grid', {}, g.map(c => tarjeta(c, () => abrirClip({
-          jam, clips, lista: enPantalla, i: enPantalla.indexOf(c), alCambiar }),
-        () => { if (filtros.favorito) pintar(); }))))));
+          jam, clips, lista: enPantalla, i: enPantalla.indexOf(c), soloVer, alCambiar }),
+        () => { if (filtros.favorito) pintar(); }, soloVer))))));
     }
 
-    const elegir = (clave, nombre, ops) => h('label', {}, nombre,
-      select(ops, { value: filtros[clave], onchange: e => { filtros[clave] = e.target.value; pintar(); } }));
+    const elegir = (clave, nombre, ops) => {
+      /* Un link viejo puede pedir un nombre que después se corrigió. */
+      if (!ops.some(x => x.value === filtros[clave])) filtros[clave] = '';
+      return h('label', {}, nombre,
+        select(ops, { value: filtros[clave], onchange: e => { filtros[clave] = e.target.value; pintar(); } }));
+    };
     const armarFiltros = () => h('div.clips-filtros', {},
       h('label', {}, 'Buscar', h('input', {
         type: 'search', placeholder: 'guitarra, baila…', value: filtros.texto,
@@ -149,7 +187,7 @@ export function vistaClips(jamId, cabecera = null) {
         { value: 'quizás', label: 'Quizás' }, { value: 'no', label: 'No' }]),
       elegir('mood', 'Mood', opciones(clips, c => c.mood, 'Todos')),
       elegir('muestra', 'Qué muestra', opciones(clips, c => [c.muestra].filter(Boolean), 'Todo')),
-      elegir('revision', 'Revisión', [{ value: '', label: 'Todos' },
+      soloVer ? null : elegir('revision', 'Revisión', [{ value: '', label: 'Todos' },
         { value: 'falta', label: `Por revisar (${pendientes.length})` },
         { value: 'corregido', label: `Corregidos (${clips.filter(c => c.revisado_en).length})` }]),
       elegir('favorito', 'Favoritos', [{ value: '', label: 'Todos' }, { value: 'sí', label: '★ Solo favoritos' }]),
@@ -161,18 +199,18 @@ export function vistaClips(jamId, cabecera = null) {
       } }, 'Limpiar'));
 
     const pendientes = clips.filter(porRevisar);
-    const aviso = pendientes.length ? h('div.clips-aviso', {},
+    const aviso = pendientes.length && !soloVer ? h('div.clips-aviso', {},
       h('div', {}, h('b', {}, pendientes.length === 1 ? 'Falta revisar 1 clip' : `Falta revisar ${pendientes.length} clips`),
         h('span', {}, 'La IA no pudo reconocer quién canta. Lo contestás mirando el video.')),
       h('button.btn.primary', { onclick: () => abrirClip({ jam, clips, lista: pendientes, i: 0, revisando: true, alCambiar }) }, 'Revisar')) : null;
 
     clear(cuerpo).append(...[aviso, armarFiltros(), resultado,
-      h('p.dim.clips-pie', {}, 'La ficha de cada clip la hizo una IA mirando cuadros del video, sin audio, y se puede corregir. '
+      h('p.dim.clips-pie', {}, 'La ficha de cada clip la hizo una IA mirando cuadros del video, sin audio' + (soloVer ? '. ' : ', y se puede corregir. ')
         + 'El tema es aproximado: sale del orden del show.')].filter(Boolean));
     pintar();
   }
 
-  const traer = () => traerClips(jamId).then(armar).catch(err => {
+  const traer = () => pedir().then(armar).catch(err => {
     console.error(err);
     cuenta.textContent = '';
     clear(cuerpo).appendChild(h('div.empty', {}, h('b', {}, 'No pude traer los clips'),
@@ -180,15 +218,11 @@ export function vistaClips(jamId, cabecera = null) {
       h('button.btn.sm', { style: { marginTop: '12px' }, onclick: traer }, '↻ Reintentar')));
   });
 
-  const ya = clipsLeidos(jamId);
-  if (ya) armar(ya); else traer();
+  if (leidos) armar(leidos); else traer();
 
   return h('div.clips', {},
     h('div.page-head', {},
-      h('div', {},
-        cabecera || h('div.titulo-jam', {},
-          h('a.btn.sm.ghost', { href: '#/jams/' + jam.id }, '← La jam'),
-          h('h1', {}, 'Clips de ' + (jam.nombre || 'la jam'))),
-        cuenta)),
+      h('div', {}, cabecera, cuenta),
+      soloVer ? null : h('button.btn', { onclick: () => dialogoLinkClips(jam, filtros) }, '🔗 Compartir')),
     cuerpo);
 }

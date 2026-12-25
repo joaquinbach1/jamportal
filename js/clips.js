@@ -5,10 +5,12 @@
    pantalla. Al arrancar se pide nada más que cuántos tiene cada
    jam, para la grilla, y la lista entera recién al abrirla.
 
-   Por un link compartido no se ven: son de la banda.
+   Son de la banda. Afuera se ven solo con el link de Clips
+   (db/33), que es de una jam y de solo lectura.
    ============================================================ */
 
 import { store, norm } from './store.js';
+import { PublicoDriver } from './drivers/publico.js';
 
 const FIRMA_SEG = 6 * 3600;      // lo que dura el permiso de cada miniatura
 const FRESCO_MS = 3600 * 1000;   // pasado esto se vuelve a pedir la lista
@@ -98,6 +100,22 @@ export function quienesPueden(clip, temas) {
   const i = temas.findIndex(t => t.nombre === clip.tema);
   if (i < 0) return [];
   return [...new Set([temas[i], temas[i - 1], temas[i + 1]].flatMap(t => (t ? t.cantan : [])))];
+}
+
+/* ---------- el link para compartir ---------- */
+/** La dirección con los filtros puestos. Van en el hash, que no llega a
+    ningún servidor. */
+export function linkDeClips(token, filtros) {
+  const puestos = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v)).toString();
+  return `${location.origin}/#/c/${token}${puestos ? '?' + puestos : ''}`;
+}
+
+/** Lo que ve quien abre el link. @returns {Promise<{jam, clips}|null>} null si lo cortaron */
+export async function clipsDelLink(token) {
+  const datos = await new PublicoDriver({ ...store.configNube(), token }).rpc('clips_publicos', { t: token });
+  /* La miniatura nuestra es privada; la de Drive se ve igual que el video. */
+  for (const c of datos ? datos.clips : []) c.foto = `https://drive.google.com/thumbnail?id=${encodeURIComponent(c.id)}&sz=w400`;
+  return datos;
 }
 
 export const enDrive = c => `https://drive.google.com/file/d/${encodeURIComponent(c.id)}/view`;
