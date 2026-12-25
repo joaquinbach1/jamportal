@@ -388,7 +388,7 @@ export function grupoPorcentajes({ objeto, filas, paso = 5, onCambio, textoLibre
 }
 
 /* ---------- multi-select de personas ---------- */
-export function personPicker({ opciones, seleccionados = [], onChange, placeholder = 'Agregar…' }) {
+export function personPicker({ opciones, seleccionados = [], onChange, placeholder = 'Agregar…', vacio = 'Nadie convocado todavía' }) {
   const cont = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } });
   const chips = h('div.chips');
   const inp = h('input', { type: 'text', placeholder, list: '', autocomplete: 'off' });
@@ -400,7 +400,7 @@ export function personPicker({ opciones, seleccionados = [], onChange, placehold
     seleccionados.forEach(n => chips.appendChild(
       h('span.chip.sel', {}, n, h('button', { title: 'Quitar', onclick: () => { seleccionados = seleccionados.filter(x => x !== n); onChange(seleccionados); render(); } }, '✕'))
     ));
-    if (!seleccionados.length) chips.appendChild(h('span.dim', { style: { fontSize: '12px' } }, 'Nadie convocado todavía'));
+    if (!seleccionados.length) chips.appendChild(h('span.dim', { style: { fontSize: '12px' } }, vacio));
   }
 
   /* El menú va pegado al body y posicionado a mano: dentro de un modal, que

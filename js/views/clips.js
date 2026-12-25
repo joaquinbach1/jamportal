@@ -2,30 +2,21 @@
    views/clips.js — los clips de una jam
    ------------------------------------------------------------
    Todos los videos de la noche agrupados por tema, con filtros
-   para encontrar los que sirven. El video se ve desde Drive.
+   para encontrar los que sirven. Los que la IA no pudo resolver
+   van marcados; se contestan y se corrigen en clip-ficha.js.
    ============================================================ */
 
 import { store, norm } from '../store.js';
-import { h, clear, modal, select, fechaLinda } from '../ui.js';
-import { clipsLeidos, contarClips, cuantosClips, jamsConClips, traerClips, enDrive, paraVerAca } from '../clips.js';
+import { h, clear, select, fechaLinda } from '../ui.js';
+import { clipsLeidos, contarClips, cuantosClips, jamsConClips, porRevisar, traerClips } from '../clips.js';
+import { abrirClip, cuantos, mayus, SIN, titulo } from './clip-ficha.js';
 
-const SIN = 'Sin identificar';
-const VACIO = { texto: '', canta: '', reel: '', mood: '', muestra: '', orden: '' };
+const VACIO = { texto: '', canta: '', reel: '', mood: '', muestra: '', revision: '', orden: '' };
 
 /* Afuera de la vista: si alguien edita una jam la pantalla se redibuja
    sola, y los filtros no tienen por qué perderse. */
 let filtros = { ...VACIO };
 let deQueJam = null;
-
-const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
-const cuantos = n => (n === 1 ? '1 clip' : `${n} clips`);
-const tiempo = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-
-function titulo(c) {
-  if (c.estado === 'no se ve') return mayus(c.muestra);
-  if (c.estado === 'sin identificar') return SIN;
-  return c.canta + (c.estado === 'dudoso' ? ' (a confirmar)' : '');
-}
 
 const cantan = c => [c.estado === 'sin identificar' ? SIN : c.canta, ...c.tambien].filter(Boolean);
 
@@ -47,46 +38,11 @@ function foto(c) {
     : h('span.clip-sinfoto', {}, c.archivo);
 }
 
-/* ---------- el detalle ---------- */
-function abrir(lista, i) {
-  const c = lista[i];
-  const dato = (nombre, valor) => (valor ? [h('dt', {}, nombre), h('dd', {}, valor)] : null);
-
-  /* El reproductor de Drive va directo: ya trae su botón de play, y ponerle
-     otro adelante obligaría a tocar dos veces. La miniatura queda detrás
-     mientras carga. */
-  const pantalla = h('div.clip-pantalla', c.foto ? { style: { backgroundImage: `url("${c.foto}")` } } : {},
-    h('iframe', { src: paraVerAca(c), title: `Clip ${c.archivo}`, allow: 'autoplay; fullscreen', allowFullscreen: true }));
-
-  const m = modal({
-    title: titulo(c),
-    wide: true,
-    body: h('div.clip-detalle', {},
-      pantalla,
-      h('div', {},
-        h('dl', {},
-          dato('Tema aproximado', c.tema),
-          dato('También cantan', c.tambien.join(', ')),
-          dato('Aparecen', c.otros.join(', ')),
-          dato('Muestra', c.muestra),
-          dato('Mood', c.mood.join(', ')),
-          dato('Para el reel', `${c.reel}, ${c.puntaje}/10`),
-          dato('Archivo', c.archivo)),
-        h('p', {}, c.motivo),
-        h('ol', {}, c.momentos.map(x => h('li', {}, h('b', {}, tiempo(x.seg)), h('span', {}, x.texto)))))),
-    footer: [
-      h('button.btn.ghost', { disabled: i === 0, onclick: () => abrir(lista, i - 1) }, '‹ Anterior'),
-      h('button.btn.ghost', { disabled: i === lista.length - 1, onclick: () => abrir(lista, i + 1) }, 'Siguiente ›'),
-      h('a.btn.primary', { href: enDrive(c), target: '_blank', rel: 'noopener' }, 'Abrir en Drive'),
-    ],
-  });
-  m.box.classList.add('clip-modal');
-}
-
-function tarjeta(c, lista) {
-  return h('button.clip', { onclick: () => abrir(lista, lista.indexOf(c)) },
+function tarjeta(c, abrir) {
+  return h('button.clip', { onclick: abrir },
     h('span.clip-foto', {}, foto(c),
-      h('span.clip-puntaje' + (c.reel === 'sí' ? '.si' : ''), { title: `Para el reel: ${c.reel}` }, c.puntaje)),
+      h('span.clip-puntaje' + (c.reel === 'sí' ? '.si' : ''), { title: `Para el reel: ${c.reel}` }, c.puntaje),
+      porRevisar(c) ? h('span.clip-falta', {}, c.estado === 'dudoso' ? '¿Es ' + c.canta + '?' : '¿Quién canta?') : null),
     h('b', {}, titulo(c)),
     c.tambien.length ? h('small', {}, 'con ' + c.tambien.join(', ')) : null,
     h('small', {}, c.mood.join(', ')));
@@ -129,6 +85,13 @@ export function vistaClips(jamId, cabecera = null) {
   const cuerpo = h('div');
 
   function armar(clips) {
+    /* Después de una corrección se rehace todo: cambian los filtros, los
+       grupos y la cuenta de pendientes. La pantalla se queda donde estaba. */
+    const alCambiar = nuevos => {
+      const y = window.scrollY;
+      armar(nuevos || clips);
+      window.scrollTo(0, y);
+    };
     if (!clips.length) {
       cuenta.textContent = jam.fecha ? fechaLinda(jam.fecha) : '';
       clear(cuerpo).appendChild(h('div.empty', {}, h('b', {}, 'Esta jam todavía no tiene clips')));
@@ -143,6 +106,7 @@ export function vistaClips(jamId, cabecera = null) {
       const lista = clips.filter(c =>
         (!f.canta || cantan(c).includes(f.canta)) && (!f.reel || c.reel === f.reel)
         && (!f.mood || c.mood.includes(f.mood)) && (!f.muestra || c.muestra === f.muestra)
+        && (!f.revision || (f.revision === 'falta' ? porRevisar(c) : !!c.revisado_en))
         && palabras.every(p => textos.get(c).includes(p)));
       if (f.orden) lista.sort((a, b) => b.puntaje - a.puntaje || a.orden - b.orden);
 
@@ -155,14 +119,18 @@ export function vistaClips(jamId, cabecera = null) {
         resultado.appendChild(h('div.empty', {}, h('b', {}, 'Ningún clip coincide'), h('div', {}, 'Probá sacando algún filtro.')));
         return;
       }
-      const grupos = [];
+      const porTema = new Map();
       for (const c of lista) {
-        const g = grupos.at(-1);
-        if (g && (f.orden || g[0].tema === c.tema)) g.push(c); else grupos.push([c]);
+        const tema = f.orden ? '' : c.tema;
+        if (!porTema.has(tema)) porTema.set(tema, []);
+        porTema.get(tema).push(c);
       }
+      const grupos = [...porTema.values()];
+      const enPantalla = grupos.flat();      // para «Anterior» y «Siguiente»
       resultado.append(...grupos.map(g => h('section', {},
         f.orden ? null : h('h2.clips-tema', {}, g[0].tema || 'Sin tema', h('span', {}, cuantos(g.length))),
-        h('div.clips-grid', {}, g.map(c => tarjeta(c, lista))))));
+        h('div.clips-grid', {}, g.map(c => tarjeta(c, () => abrirClip({
+          jam, clips, lista: enPantalla, i: enPantalla.indexOf(c), alCambiar })))))));
     }
 
     const elegir = (clave, nombre, ops) => h('label', {}, nombre,
@@ -177,6 +145,9 @@ export function vistaClips(jamId, cabecera = null) {
         { value: 'quizás', label: 'Quizás' }, { value: 'no', label: 'No' }]),
       elegir('mood', 'Mood', opciones(clips, c => c.mood, 'Todos')),
       elegir('muestra', 'Qué muestra', opciones(clips, c => [c.muestra].filter(Boolean), 'Todo')),
+      elegir('revision', 'Revisión', [{ value: '', label: 'Todos' },
+        { value: 'falta', label: `Por revisar (${pendientes.length})` },
+        { value: 'corregido', label: `Corregidos (${clips.filter(c => c.revisado_en).length})` }]),
       elegir('orden', 'Orden', [{ value: '', label: 'Orden del show' }, { value: 'reel', label: 'Mejor puntaje de reel' }]),
       h('button.btn', { onclick: e => {
         filtros = { ...VACIO };
@@ -184,9 +155,15 @@ export function vistaClips(jamId, cabecera = null) {
         pintar();
       } }, 'Limpiar'));
 
-    clear(cuerpo).append(armarFiltros(), resultado,
-      h('p.dim.clips-pie', {}, 'La ficha de cada clip la hizo una IA mirando cuadros del video, sin audio. '
-        + 'El tema es aproximado: sale del orden del show.'));
+    const pendientes = clips.filter(porRevisar);
+    const aviso = pendientes.length ? h('div.clips-aviso', {},
+      h('div', {}, h('b', {}, pendientes.length === 1 ? 'Falta revisar 1 clip' : `Falta revisar ${pendientes.length} clips`),
+        h('span', {}, 'La IA no pudo reconocer quién canta. Lo contestás mirando el video.')),
+      h('button.btn.primary', { onclick: () => abrirClip({ jam, clips, lista: pendientes, i: 0, revisando: true, alCambiar }) }, 'Revisar')) : null;
+
+    clear(cuerpo).append(...[aviso, armarFiltros(), resultado,
+      h('p.dim.clips-pie', {}, 'La ficha de cada clip la hizo una IA mirando cuadros del video, sin audio, y se puede corregir. '
+        + 'El tema es aproximado: sale del orden del show.')].filter(Boolean));
     pintar();
   }
 

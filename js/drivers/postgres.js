@@ -224,6 +224,12 @@ export class PostgresDriver {
     return res.json();
   }
 
+  /** Corrige la ficha de un clip y devuelve cómo quedó. Con `cambios` en
+      null vuelve a la original; `visto` evita pisar a otro. */
+  corregirClip(id, cambios, visto) {
+    return this.rpc('corregir_clip', { p_id: id, p_cambios: cambios, p_visto: visto || null });
+  }
+
   /** El bucket es privado: cada miniatura se pide con una dirección que
       vence. @returns {Promise<Map<string, string>>} camino → dirección */
   async firmarMiniaturas(caminos, segundos) {

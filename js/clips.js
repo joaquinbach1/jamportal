@@ -8,7 +8,7 @@
    Por un link compartido no se ven: son de la banda.
    ============================================================ */
 
-import { store } from './store.js';
+import { store, norm } from './store.js';
 
 const FIRMA_SEG = 6 * 3600;      // lo que dura el permiso de cada miniatura
 const FRESCO_MS = 3600 * 1000;   // pasado esto se vuelve a pedir la lista
@@ -43,6 +43,53 @@ export async function traerClips(jamId) {
   for (const c of clips) c.foto = fotos.get(c.miniatura) || '';
   listas.set(jamId, { cuando: Date.now(), clips });
   return clips;
+}
+
+/* ---------- corregir ---------- */
+/** Le falta una persona: la IA no supo quién canta, o no está segura. */
+export const porRevisar = c => c.estado === 'sin identificar' || c.estado === 'dudoso';
+
+/** Guarda la corrección y deja el clip como quedó en la base. */
+export async function corregirClip(clip, cambios) {
+  Object.assign(clip, await store.driver.corregirClip(clip.id, cambios, clip.revisado_en));
+}
+
+/** «All Night Long (2003 Edit)» → «all night long»; «12. Perra» → «perra». */
+const pelado = t => norm((t || '').replace(/^\d+[a-z]?\. /, '').replace(/\s*\([^)]*\)\s*$/, ''));
+
+/**
+ * Los temas de la jam en el orden del show, con quién los canta según la
+ * lista. Se numeran como en los clips («12. Perra», «25a. Azúcar amargo»)
+ * y, si un clip ya usa ese tema, se respeta su nombre.
+ */
+export function temasDelShow(jam, clips) {
+  const usados = new Map(clips.map(c => [pelado(c.tema), c.tema]));
+  const temas = [];
+  const sumar = (it, numero) => {
+    const titulo = store.song(it.songId)?.titulo;
+    if (!titulo) return;
+    temas.push({
+      nombre: usados.get(pelado(titulo)) || `${numero}. ${titulo.replace(/\s*\([^)]*\)\s*$/, '')}`,
+      cantan: (it.cantantes || []).filter(Boolean),
+    });
+  };
+  let n = 0;
+  for (const it of jam.items || []) {
+    if (it.tipo === 'song') sumar(it, ++n);
+    if (it.tipo === 'medley') {
+      n++;
+      (it.songs || []).forEach((s, i) => sumar(s, n + String.fromCharCode(97 + i)));
+    }
+  }
+  return temas;
+}
+
+/** Quiénes pueden ser: los que cantan ese tema según la lista y, como el
+    tema es aproximado, los del anterior y el siguiente. */
+export function quienesPueden(clip, temas) {
+  const i = temas.findIndex(t => t.nombre === clip.tema);
+  if (i < 0) return [];
+  return [...new Set([temas[i], temas[i - 1], temas[i + 1]].flatMap(t => (t ? t.cantan : [])))];
 }
 
 export const enDrive = c => `https://drive.google.com/file/d/${encodeURIComponent(c.id)}/view`;

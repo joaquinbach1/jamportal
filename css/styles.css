@@ -3271,13 +3271,51 @@ tr:hover .ens-x { opacity: .6; }
 }
 .clip-puntaje.si { background: #ffc94d; color: #241d05; }
 
-.clip-detalle { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px; }
-.clip-pantalla { align-self: start; aspect-ratio: 9 / 16; overflow: hidden; border-radius: var(--r-s); background: #000 center / cover; }
+.clip-falta {
+  position: absolute; left: 6px; right: 6px; bottom: 6px;
+  padding: 5px 6px; border-radius: 6px; background: #ffc94d; color: #241d05;
+  font-size: 12.5px; font-weight: 700; line-height: 1.2; text-align: center;
+}
+.clips-aviso {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap;
+  margin-bottom: 18px; padding: 14px 16px; border-radius: var(--r-s); background: var(--panel-2);
+}
+.clips-aviso b { display: block; }
+.clips-aviso span { font-size: 13.5px; color: var(--txt-2); }
+
+.clip-detalle {
+  display: grid; grid-template: "video pregunta" auto "video panel" 1fr / 300px minmax(0, 1fr);
+  gap: 0 22px;
+}
+.clip-pregunta { grid-area: pregunta; }
+.clip-panel { grid-area: panel; min-width: 0; scroll-margin-top: 76px; }   /* lo que tapa el título, que queda fijo */
+.clip-pregunta:not(:empty) { margin-bottom: 18px; padding: 14px; border-radius: var(--r-s); background: var(--panel-2); }
+.clip-pregunta small { font-size: 12.5px; color: var(--txt-3); }
+.clip-pregunta h4 { margin: 0 0 4px; font-size: 18px; }
+.clip-pregunta p { margin: 0; font-size: 13.5px; color: var(--txt-2); }
+.clip-opciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.clip-opciones select { width: auto; max-width: 100%; }
+.clip-pie { display: contents; }
+.clip-modal.guardando { cursor: progress; }
+.clip-modal.guardando .clip-pregunta, .clip-modal.guardando .clip-panel, .clip-modal.guardando .clip-pie { opacity: .55; pointer-events: none; }
+.clip-link { padding: 0; border: 0; background: none; color: var(--acc); font: inherit; text-decoration: underline; cursor: pointer; }
+.clip-panel .clip-corregido { margin-top: 14px; }
+
+.clip-form { display: grid; gap: 16px; }
+.clip-form + .clip-form { margin-top: 16px; }
+.clip-campo > span { display: block; margin-bottom: 5px; font-size: 11.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--txt-3); }
+.clip-campo > small { display: block; margin-top: 5px; font-size: 12.5px; color: var(--txt-3); }
+.clip-form select, .clip-form textarea, .clip-form input { width: 100%; }
+.clip-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.clip-momentos { display: grid; gap: 8px; justify-items: start; }
+.clip-momentos textarea { min-height: 0; }
+.clip-momentos > div { display: grid; align-items: start; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 6px; width: 100%; }
+.clip-pantalla { grid-area: video; position: sticky; top: 76px; align-self: start; aspect-ratio: 9 / 16; overflow: hidden; border-radius: var(--r-s); background: #000 center / cover; }
 .clip-pantalla iframe { display: block; width: 100%; height: 100%; border: 0; }
 .clip-detalle dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 0 0 14px; font-size: 14px; }
 .clip-detalle dt { color: var(--txt-3); }
 .clip-detalle dd { margin: 0; }
-.clip-detalle p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+.clip-panel p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
 .clip-detalle ol { list-style: none; margin: 0; padding: 0; font-size: 14px; }
 .clip-detalle li { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 7px 0; border-top: 1px solid var(--line-soft); }
 .clip-detalle li b { color: var(--acc); }
@@ -3287,10 +3325,12 @@ tr:hover .ens-x { opacity: .6; }
   .clips-filtros label:first-child { grid-column: 1 / -1; }
   .clips-filtros input, .clips-filtros select { font-size: 16px; }
   .clips-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 14px 8px; }
-  .clip-detalle { grid-template-columns: minmax(0, 1fr); }
+  .clip-detalle { grid-template: "pregunta" "video" "panel" / minmax(0, 1fr); }
+  .clip-pantalla { position: static; margin-bottom: 18px; }
+  .clip-opciones select, .clip-form select, .clip-form textarea, .clip-form input { font-size: 16px; }
   .clip-pantalla { width: min(100%, 300px); justify-self: center; }
 }
 @media (max-width: 480px) {
   .clip-modal .modal-foot { gap: 6px; padding-inline: 12px; }
-  .clip-modal .modal-foot .btn { padding-inline: 10px; }
+  .clip-modal .modal-foot .btn { padding-inline: 8px; }
 }

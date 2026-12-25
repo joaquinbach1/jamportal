@@ -9,7 +9,8 @@ En la carpeta van `clips.json` y `m/<archivo>.jpg`. Es una lista con:
 id (del video en Drive), archivo, muestra, canta, estado, tambien, otros,
 tema, mood, momentos [{seg, tipo, texto}], reel, puntaje y motivo.
 
-Se puede correr de nuevo: pisa lo que había de esos mismos videos. Los
+Se puede correr de nuevo: pisa lo que había de esos mismos videos, menos
+las fichas que alguien ya corrigió en la app (db/31). Los
 clips son datos de la banda, con caras y nombres: no van al repo.
 """
 import json
@@ -38,8 +39,16 @@ def main():
     clave = os.environ['PORTALJAM_SERVICE_KEY']
     clips = json.loads((carpeta / 'clips.json').read_text(encoding='utf-8'))
 
+    req = urllib.request.Request(
+        f'{URL}/rest/v1/clip?jam_id=eq.{urllib.parse.quote(jam)}&revisado_en=not.is.null&select=id',
+        headers={'apikey': clave, 'Authorization': f'Bearer {clave}'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        corregidos = {f['id'] for f in json.load(r)}
+
     filas = []
     for i, c in enumerate(clips):
+        if c['id'] in corregidos:
+            continue
         foto = carpeta / 'm' / f"{c['archivo']}.jpg"
         camino = f"{jam}/{c['archivo']}.jpg" if foto.exists() else ''
         if camino:
@@ -49,6 +58,7 @@ def main():
 
     pedir('/rest/v1/clip?on_conflict=id', json.dumps(filas).encode(), clave,
           **{'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates'})
+    print(f"{len(corregidos)} ya corregidos a mano, sin tocar")
     print(f"{len(filas)} clips en {jam}, {sum(bool(f['miniatura']) for f in filas)} con miniatura")
 
 
