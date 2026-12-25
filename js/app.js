@@ -15,6 +15,7 @@ import { vistaLyrics, vistaLetrasCompartidas } from './views/lyrics.js';
 import { desempaquetar } from './compartir.js';
 import { vistaSongs }   from './views/songs.js';
 import { vistaEnsayosAdmin } from './views/ensayos-admin.js';
+import { vistaClips, vistaMenuClips } from './views/clips.js';
 import { vistaTecnica } from './views/tecnica.js';
 import { vistaIdeas }   from './views/ideas.js';
 import { vistaSingers } from './views/singers.js';
@@ -24,6 +25,7 @@ import { vistaData }    from './views/data.js';
 import { vistaLogin, hayQueEntrar } from './views/login.js';
 import { montarUsuario } from './views/usuario.js';
 import { cargarNotas } from './notas.js';
+import { contarClips } from './clips.js';
 
 const view = $('#view');
 
@@ -39,6 +41,8 @@ const RUTAS = [
      sin abrir el editor entero. */
   [/^\/jams\/(.+)\/editar$/, (m) => vistaEditor(m[1]), 'jams'],
   [/^\/jams\/(.+)\/lista$/,  (m) => vistaMovil(m[1]),  'jams'],
+  [/^\/jams\/(.+)\/clips$/,  (m) => vistaClips(m[1]),  'clips'],
+  [/^\/clips$/,      () => vistaMenuClips(),  'clips'],
   [/^\/tecnica\/(.+)$/,     (m) => vistaTecnica(m[1]), 'jams'],
   [/^\/jams\/(.+)$/, (m) => (enCelular() ? vistaMovil(m[1]) : vistaEditor(m[1])), 'jams'],
   [/^\/jams$/,       () => vistaJams(),        'jams'],
@@ -385,6 +389,10 @@ $('#temaSlot').appendChild(botonTema(h));
   /* Las notas privadas, para tenerlas al dibujar. Si la base todavía
      no tiene la tabla, sigue con las de este navegador. */
   cargarNotas().then(r => { if (r.origen === 'base') render(true); });
+
+  /* Cuántos clips tiene cada jam: aparecen en la grilla y adentro. La
+     pantalla de clips los pide por su cuenta. */
+  contarClips().then(hay => { if (hay && !/^#\/(jams\/.+\/)?clips$/.test(location.hash)) render(true); });
 
   function pintarBadge() {
     // El punto va como título y no como texto: escrito entero no entra en

@@ -24,6 +24,7 @@ import { borrarJam } from './jams.js';
 import { setlistATexto, textoASetlist } from '../setlist-texto.js';
 import { refrescar, accionesDePagina } from '../app.js';
 import { dialogoLink, dialogoRespaldos } from './compartir-jam.js';
+import { cuantosClips } from '../clips.js';
 import { dialogoSpotify } from './spotify-jam.js';
 import { tomarPendiente } from '../spotify-sync.js';
 import { estadoInicial, filtrosMagicList, generarPropuesta, propuestaAItems } from '../magiclist.js';
@@ -1992,6 +1993,10 @@ export function vistaEditor(jamId) {
       onclick: () => { location.hash = '#/lyrics/' + jam.id; },
       title: 'Las letras de todos los temas, en orden',
     }, '📖 LYRICS VIEW'),
+    cuantosClips(jam.id) ? h('button.btn', {
+      onclick: () => { location.hash = `#/jams/${jam.id}/clips`; },
+      title: 'Los videos de esta jam',
+    }, `🎬 Clips (${cuantosClips(jam.id)})`) : null,
     /* El toggle a la otra vista: un toque y estás en la minimalista.
        El botón espejo vive allá, al lado del 🎸. */
     h('button.btn.sm.secundaria', {

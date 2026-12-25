@@ -215,6 +215,28 @@ export class PostgresDriver {
   misNotas()                   { return this.rpc('mis_notas'); }
   guardarNota(jam, song, txt)  { return this.rpc('guardar_nota', { p_jam: jam, p_song: song, p_texto: txt }); }
 
+  /* ---------- los clips ---------- */
+  async clipsDe(jamId) {
+    const res = await fetch(
+      `${this.url}/rest/v1/clip?jam_id=eq.${encodeURIComponent(jamId)}&order=orden`,
+      { headers: await this.cabeceras() });
+    if (!res.ok) throw new Error(`Supabase ${res.status}`);
+    return res.json();
+  }
+
+  /** El bucket es privado: cada miniatura se pide con una dirección que
+      vence. @returns {Promise<Map<string, string>>} camino → dirección */
+  async firmarMiniaturas(caminos, segundos) {
+    if (!caminos.length) return new Map();
+    const res = await fetch(`${this.url}/storage/v1/object/sign/clips`, {
+      method: 'POST', headers: await this.cabeceras(),
+      body: JSON.stringify({ expiresIn: segundos, paths: caminos }),
+    });
+    if (!res.ok) throw new Error(`Supabase ${res.status}`);
+    return new Map((await res.json()).filter(x => x.signedURL)
+      .map(x => [x.path, `${this.url}/storage/v1${x.signedURL}`]));
+  }
+
   listarMiembros()             { return this.rpc('listar_miembros'); }
   agregarMiembro(email, admin) { return this.rpc('agregar_miembro', { p_email: email, p_admin: !!admin }); }
   sacarMiembro(email)          { return this.rpc('sacar_miembro', { p_email: email }); }

@@ -57,6 +57,8 @@ js/views/usuario.js   el chip con tu mail y el menú para salir
 js/views/miembros.js  administrar quién entra (solo para admins)
 js/librito.js         La Portal Jam Band (#/librito): se lee sin cuenta. Textos y fotos en librito/, los reels en Cloudinary
 js/librito/           el libro en 3D: qué va en cada hoja, la estética de cada jam (mundos.js), las fiestas (navidad.js) y cómo se pasa (usa vendor/three.js)
+js/clips.js           los videos de cada jam (tabla `clip`, db/30): solo para la banda
+js/views/clips.js     la galería de clips de una jam, con filtros (#/jams/:id/clips, y #/clips desde el menú)
 js/views/movil.js     la jam en el celular: un renglón por tema y el horario
 js/views/             una vista por pantalla
 js/duracion.js        cuánto dura la jam y a qué hora termina
@@ -69,6 +71,7 @@ scripts/probar-api.py         prueba la base por HTTP, como la usa el navegador
 scripts/probar-imports.py     comprueba que los imports entre módulos resuelvan
 scripts/revisar-sw.py         que sw.js liste todos los módulos (se quedó vieja una vez)
 scripts/probar-duracion.mjs   la cuenta del horario de la jam, sin navegador
+scripts/subir-clips.py        carga los clips de una jam y sus miniaturas
 scripts/traer-anios.py        completa el año de cada tema desde iTunes
 scripts/traer-duraciones.py   completa la duración de cada tema desde iTunes
 ```

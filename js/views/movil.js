@@ -37,6 +37,7 @@ import { accionesDePagina, refrescar } from '../app.js';
 import { setlistDocx } from '../docx.js';
 import { setlistATexto, textoASetlist } from '../setlist-texto.js';
 import { dialogoLink, dialogoRespaldos } from './compartir-jam.js';
+import { cuantosClips } from '../clips.js';
 import { dialogoSpotify } from './spotify-jam.js';
 import { tomarPendiente } from '../spotify-sync.js';
 import { buscarCifra, urlBusqueda } from '../cifra.js';
@@ -1721,7 +1722,10 @@ export function vistaMovil(jamId) {
           h('h1', {}, jam.nombre || 'Jam sin nombre'),
           h('div.mv-cab-sub', {},
             [jam.fecha ? fechaLinda(jam.fecha) : '', jam.lugar].filter(Boolean).join(' · ')
-            || 'sin fecha')),
+            || 'sin fecha',
+            cuantosClips(jam.id)
+              ? h('a.mv-clips', { href: `#/jams/${jam.id}/clips` }, `🎬 Clips (${cuantosClips(jam.id)})`)
+              : null)),
         /* La letra de la lista, más chica o más grande: sutil, arriba a la
            derecha, y queda guardada en este teléfono. Va al lado del
            título y no en la franja de íconos, que en el teléfono ya va
