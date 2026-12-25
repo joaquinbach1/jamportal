@@ -47,6 +47,13 @@
   opacity: 0; transition: opacity .4s;
 }
 .lib-pista.va { opacity: 1; }
+.librito .lib-otra {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 58px);
+  height: 52px; padding: 0 24px; white-space: nowrap; background: #d0101c; color: #fff; border-radius: 4px;
+  font: 28px/1 "League Gothic", Impact, sans-serif;
+}
+.librito .lib-otra[hidden] { display: none; }
+.librito .lib-otra:hover { background: #ff3a45; }
 .lib-espera { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; margin: 0; }
 .lib-espera button { text-decoration: underline; height: 48px; }
 

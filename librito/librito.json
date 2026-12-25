@@ -302,7 +302,15 @@
       }
      ]
     }
-   ]
+   ],
+   "antes": {
+    "titulo": "Jam del Diez",
+    "fecha": "2026-10-10",
+    "flyer": {
+     "archivo": "flyers/2026-10-10.jpg"
+    },
+    "foto": "octPachu"
+   }
   }
  ],
  "flyers": [
@@ -872,6 +880,13 @@
    "ancho": 1000,
    "alto": 1360,
    "pie": "",
+   "credito": "Alfon"
+  },
+  "octPachu": {
+   "archivo": "libro/oct-pachu.jpg",
+   "ancho": 1000,
+   "alto": 1360,
+   "pie": "Pachu.",
    "credito": "Alfon"
   }
  },

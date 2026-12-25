@@ -349,6 +349,8 @@ export function armarPaginas(lib, temasDe) {
 
   for (const cap of lib.capitulos) {
     const m = MUNDOS[cap.id];
+    /* Una jam sin prosa: su flyer y una foto, entre dos capítulos. */
+    if (cap.antes) poner(hojaDeFlyer(cap.antes), hojaDeFoto(cap.antes, { papel: NEGRO, letra: 'Outfit', cuerpo: 86 }, f[cap.antes.foto]));
     entradas.push({ titulo: cap.titulo, fecha: cap.fecha, pagina: P.length, mundo: m });
     poner(cap.flyer ? hojaDeFlyer(cap) : hojaDeAfiche(cap, m, f[cap.afiche]), portadilla(cap, m));
     if (cap.reel) poner(plancha(cap, m), hojaDeReel(cap, m));

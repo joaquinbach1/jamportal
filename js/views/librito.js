@@ -74,14 +74,16 @@ async function montar(nodo, lib) {
   const atras = h('button', { 'aria-label': 'Página anterior', onclick: () => libro.volver() }, '‹');
   const sigue = h('button', { 'aria-label': 'Página siguiente', onclick: () => libro.avanzar() }, '›');
   const pista = h('p.lib-pista', {}, 'Tocá la tapa para abrirlo');
+  const reabrir = () => { panel.close(); libro.abrir(); };
+  const otraVez = h('button.lib-otra', { onclick: reabrir, hidden: true }, 'Volver a empezar');
   const ir = n => () => { panel.close(); libro.irAPagina(n); };
   const panel = h('dialog.lib-panel', { 'aria-label': 'Índice', onclick: e => { if (e.target === panel) panel.close(); } },
-    h('ol', {}, entradas.map(e => h('li', {}, h('button', { onclick: ir(e.pagina) }, h('b', {}, e.titulo), h('span', {}, String(e.pagina + 1)))))),
+    h('ol', {}, h('li', {}, h('button', { onclick: reabrir }, h('b', {}, 'Tapa'))), entradas.map(e => h('li', {}, h('button', { onclick: ir(e.pagina) }, h('b', {}, e.titulo), h('span', {}, String(e.pagina + 1)))))),
     h('button.lib-otro', { onclick: () => { panel.close(); nodo.classList.add('en-texto'); nodo.scrollTo(0, 0); libro.callar(); } }, 'Leer solo el texto'),
     h('button.lib-otro', { onclick: () => panel.close() }, 'Cerrar'));
 
   clear(nodo).append(
-    h('div.lib-mesa', {}, lienzo, pista,
+    h('div.lib-mesa', {}, lienzo, pista, otraVez,
       h('nav.lib-barra', { 'aria-label': 'El libro' }, atras, donde, sigue,
         h('button.lib-ver', { onclick: () => panel.showModal() }, 'Índice'))),
     panel,
@@ -94,6 +96,7 @@ async function montar(nodo, lib) {
       donde.textContent = alPrincipio ? 'Tapa' : alFinal ? 'Contratapa' : vistas.map(n => n + 1).join(' y ');
       atras.disabled = alPrincipio; sigue.disabled = alFinal;
       pista.classList.toggle('va', alPrincipio);
+      otraVez.hidden = !alFinal;
     },
   });
 
