@@ -54,6 +54,12 @@ export async function traerClips(jamId) {
   return clips;
 }
 
+/** Los de todas las jams, la más nueva primero. @returns {Promise<{jam, clips}[]>} */
+export async function traerTodosLosClips() {
+  if (!jamsConClips().length) await contarClips();
+  return Promise.all(jamsConClips().map(async jam => ({ jam, clips: clipsLeidos(jam.id) || await traerClips(jam.id) })));
+}
+
 /* ---------- corregir ---------- */
 /** Suena un video por vez en toda la pantalla: el que arranca frena al anterior. */
 let frenar = null;
@@ -148,10 +154,14 @@ export function temasDelShow(jam, clips) {
 /** Quién canta ese tema según la lista de la jam. */
 export const cantanElTema = (tema, temas) => temas.find(t => t.nombre === tema)?.cantan || [];
 
+/** Los que se ven cantando en el video, el principal primero. */
+export const seVenCantando = clip => (clip.estado === 'sin identificar' ? []
+  : [...new Set([clip.canta, ...clip.tambien])].filter(Boolean));
+
 /** Quién canta en el video: el que se ve o, si no se ve a nadie, quien
     lleva ese tema en la lista. */
 export function quienCanta(clip, temas) {
-  const seVe = clip.estado === 'sin identificar' ? [] : [clip.canta, ...clip.tambien].filter(Boolean);
+  const seVe = seVenCantando(clip);
   return seVe.length ? seVe : cantanElTema(clip.tema, temas);
 }
 
@@ -162,6 +172,9 @@ export function quienesPueden(clip, temas) {
   if (i < 0) return [];
   return [...new Set([temas[i], temas[i - 1], temas[i + 1]].flatMap(t => (t ? t.cantan : [])))];
 }
+
+/** La página de cada cantante, con sus clips de todas las jams. */
+export const rutaCantante = nombre => '#/clips/cantante/' + encodeURIComponent(nombre);
 
 /* ---------- el link para compartir ---------- */
 /** La dirección con los filtros puestos. Van en el hash, que no llega a

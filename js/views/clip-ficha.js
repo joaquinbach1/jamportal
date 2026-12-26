@@ -96,6 +96,7 @@ const nombres = clips => [...new Set([
 /**
  * @param {object}   o
  * @param {object[]} o.clips      todos los de la jam
+ * @param {Function} o.noche      si la lista mezcla jams, de cada clip: { jam, clips }
  * @param {object[]} o.lista      los que se recorren con Anterior y Siguiente
  * @param {boolean}  o.revisando  al contestar pasa solo al que sigue
  * @param {boolean}  o.porLink    entró por el link: corrige solo quién canta y la canción
@@ -103,8 +104,9 @@ const nombres = clips => [...new Set([
  * @param {Function} o.alCambiar  después de guardar; recibe la lista si se volvió a traer
  */
 export function abrirClip(o) {
-  const { jam, clips, lista, i, revisando = false, porLink = false, verMas = () => null, alCambiar } = o;
+  const { lista, i, revisando = false, porLink = false, verMas = () => null, alCambiar } = o;
   const c = lista[i];
+  const { jam, clips } = o.noche ? o.noche(c) : o;
   soloUno(null);
   const ir = j => abrirClip({ ...o, i: j });
 

@@ -3246,6 +3246,28 @@ tr:hover .ens-x { opacity: .6; }
 .clips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 22px 12px; margin-top: 10px; }
 .clips-pie { margin-top: 32px; font-size: 12.5px; }
 
+/* por jam o por cantante */
+.clips-pestanias { display: flex; gap: 22px; margin-top: 14px; }
+.clips-pestanias a { padding: 8px 0; border-bottom: 2px solid transparent; font-size: 15px; font-weight: 600; color: var(--txt-2); text-decoration: none; }
+.clips-pestanias a:hover { color: var(--txt); }
+.clips-pestanias [aria-current] { border-color: var(--acc); color: var(--txt); }
+.clips-pestanias a:focus-visible, .cantante-tarjeta:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+.cantantes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 14px; }
+.cantante-tarjeta { display: grid; gap: 2px; align-content: start; color: inherit; text-decoration: none; }
+.cantante-tarjeta b { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.cantante-tarjeta:hover b { text-decoration: underline; }
+.cantante-tarjeta small { font-size: 13px; color: var(--txt-2); }
+.cantante-foto { display: grid; place-items: center; aspect-ratio: 4 / 5; margin-bottom: 6px; border-radius: var(--r-s); overflow: hidden; background-color: var(--panel-2); font-size: 40px; color: var(--txt-3); }
+.cantante-foto img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.cantante-cab { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+.cantante-cab .cantante-foto { flex: none; width: 84px; margin: 0; }
+.cantante-cab h1 { margin: 0; }
+.cantante-cab p { margin: 4px 0 0; }
+.cantante-seccion { margin-bottom: 40px; }
+.cantante-seccion h2 { margin: 0; font-size: 20px; font-weight: 650; }
+.cantante-seccion h2 a { color: inherit; }
+.cantante-seccion > p { margin: 3px 0 0; font-size: 13.5px; color: var(--txt-2); }
+
 /* la selección para redes, para votar */
 .redes h2, .clips-todos h2 { margin: 0 0 4px; font-size: 22px; font-weight: 650; }
 /* Un bloque de otro color, igual en claro y en oscuro, para que no se
@@ -3459,7 +3481,7 @@ tr:hover .ens-x { opacity: .6; }
   .clips-filtros { grid-template-columns: 1fr 1fr; }
   .clips-filtros label:first-child { grid-column: 1 / -1; }
   .clips-filtros input, .clips-filtros select { font-size: 16px; }
-  .clips-grid, .redes-grid { grid-template-columns: 1fr 1fr; gap: 20px 10px; }
+  .clips-grid, .redes-grid, .cantantes { grid-template-columns: 1fr 1fr; gap: 20px 10px; }
   .redes:not(:empty) { margin-inline: -8px; padding: 20px 14px 28px; }
   .redes-grid { gap: 28px 12px; }
   .redes-quedan { top: calc(var(--tb) + 10px); }

@@ -23,16 +23,21 @@ const jams = () => [titulo(), h('div.jam-grid', {}, repetir(6, () => h('div.jam-
 const grillaClips = () => h('div.clips-grid', {}, repetir(10, () => h('div.clip-caja', {},
   h('div.clip-foto.esq'), barra('70%'), barra('50%', 10))));
 
+const grillaCantantes = () => h('div.cantantes', {}, repetir(12, () => h('div.cantante-tarjeta', {},
+  h('div.cantante-foto.esq'), barra('60%', 15), barra('40%', 10))));
+
 const filas = n => repetir(n, i => h('div.esq-fila', {}, h('i.esq.esq-foto'), barra(`${[52, 38, 60, 44][i % 4]}%`, 14)));
 
 /** Lo que va en la pantalla entera hasta que contesta la base. */
 export function esqueletoDePantalla(ruta) {
   if (ruta === '/jams') return espera('las jams', jams());
-  if (/^\/(jams\/.+\/)?clips$/.test(ruta) || ruta.startsWith('/c/')) return espera('los clips', titulo(), grillaClips());
+  if (ruta === '/clips/cantantes') return espera('los cantantes', titulo(), grillaCantantes());
+  if (/^\/((jams\/.+\/)?clips$|clips\/)/.test(ruta) || ruta.startsWith('/c/')) return espera('los clips', titulo(), grillaClips());
   return espera('la pantalla', titulo(), filas(9));
 }
 
 export const esqueletoClips = () => espera('los clips', grillaClips());
+export const esqueletoCantantes = () => espera('los cantantes', grillaCantantes());
 export const esqueletoRedes = () => espera('los clips para votar', titulo(),
   h('div.redes-grid', {}, repetir(4, () => h('div.redes-telefono', {}, h('div.redes-hueco.esq')))));
 export const esqueletoFilas = (que, n = 4) => espera(que, filas(n));

@@ -16,6 +16,7 @@ import { desempaquetar } from './compartir.js';
 import { vistaSongs }   from './views/songs.js';
 import { vistaEnsayosAdmin } from './views/ensayos-admin.js';
 import { vistaClips, vistaClipsDelLink, vistaMenuClips } from './views/clips.js';
+import { vistaCantante, vistaCantantes } from './views/clips-cantantes.js';
 import { vistaTecnica } from './views/tecnica.js';
 import { vistaIdeas }   from './views/ideas.js';
 import { vistaSingers } from './views/singers.js';
@@ -49,6 +50,8 @@ const RUTAS = [
   [/^\/jams\/(.+)\/lista$/,  (m) => vistaMovil(m[1]),  'jams'],
   [/^\/jams\/(.+)\/clips$/,  (m) => vistaClips(m[1]),  'clips'],
   [/^\/clips$/,      () => vistaMenuClips(),  'clips'],
+  [/^\/clips\/cantantes$/,     () => vistaCantantes(),    'clips'],
+  [/^\/clips\/cantante\/(.+)$/, (m) => vistaCantante(m[1]), 'clips'],
   [/^\/tecnica\/(.+)$/,     (m) => vistaTecnica(m[1]), 'jams'],
   [/^\/jams\/(.+)$/, (m) => (enCelular() ? vistaMovil(m[1]) : vistaEditor(m[1])), 'jams'],
   [/^\/jams$/,       () => vistaJams(),        'jams'],
@@ -431,7 +434,7 @@ $('#temaSlot').appendChild(botonTema(h));
 
   /* Cuántos clips tiene cada jam: aparecen en la grilla y adentro. La
      pantalla de clips los pide por su cuenta. */
-  contarClips().then(hay => { if (hay && !/^#\/(jams\/.+\/)?clips$/.test(location.hash)) render(true); });
+  contarClips().then(hay => { if (hay && !/^#\/((jams\/.+\/)?clips$|clips\/)/.test(location.hash)) render(true); });
 
   function pintarBadge() {
     // El punto va como título y no como texto: escrito entero no entra en

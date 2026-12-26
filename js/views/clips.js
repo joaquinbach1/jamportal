@@ -8,6 +8,9 @@
    Arriba va la selección que hizo la IA para redes, para votar
    (clips-redes.js).
 
+   Los de cada cantante, de todas las jams juntas, van en
+   clips-cantantes.js, con las mismas tarjetas.
+
    La misma pantalla se comparte con un link, que pide entrar con
    Google: ahí se corrige solo quién canta y qué canción es.
    ============================================================ */
@@ -16,7 +19,7 @@ import { store, norm } from '../store.js';
 import { h, clear, select, fechaLinda } from '../ui.js';
 import { icono } from '../iconos.js';
 import { esqueletoClips, mientrasCarga } from '../esqueletos.js';
-import { bajarDeDrive, cantanElTema, clipsDelLink, clipsLeidos, contarClips, cuantosClips, jamsConClips, paraVerAca, porRevisar, quienCanta, soloUno, temasDelShow, traerClips } from '../clips.js';
+import { bajarDeDrive, cantanElTema, clipsDelLink, clipsLeidos, contarClips, cuantosClips, jamsConClips, paraVerAca, porRevisar, quienCanta, rutaCantante, soloUno, temasDelShow, traerClips } from '../clips.js';
 import { abrirClip, botonProponer, cuantos, estrella, lineaCantante, mayus, SIN, titulo } from './clip-ficha.js';
 import { dialogoLinkClips } from './compartir-jam.js';
 import { seccionRedes } from './clips-redes.js';
@@ -74,11 +77,18 @@ function fotoConPlay(c, abrir) {
   return caja;
 }
 
-function tarjeta(c, abrir, alMarcar, temas, verMas) {
-  const nadie = c.estado === 'sin identificar' || !cantan(c).length;
+/**
+ * @param {object}   o
+ * @param {Function} o.abrir      abre la ficha
+ * @param {Function} o.alMarcar   después de guardar un favorito o una propuesta
+ * @param {string[]} o.cantantes  a quiénes nombrar
+ * @param {Function} o.verMas     cómo ir a los videos de cada uno
+ * @param {string}   o.nombre     el título, si hace falta
+ */
+export function tarjeta(c, { abrir, alMarcar, cantantes, verMas, nombre }) {
   return h('div.clip-caja', {}, fotoConPlay(c, abrir),
-    nadie ? h('b', {}, titulo(c)) : null,
-    c.estado === 'sin identificar' ? null : lineaCantante(quienCanta(c, temas), verMas),
+    nombre ? h('b', {}, nombre) : null,
+    lineaCantante(cantantes, verMas),
     h('small', {}, c.mood.join(', ')),
     estrella(c, alMarcar),
     h('div.clip-acciones', {},
@@ -88,6 +98,11 @@ function tarjeta(c, abrir, alMarcar, temas, verMas) {
 }
 
 /* ---------- la pantalla ---------- */
+/** Las dos maneras de mirar los clips. */
+export const pestanias = cual => h('nav.clips-pestanias', { 'aria-label': 'Cómo ver los clips' },
+  [['jam', '#/clips', 'Por jam'], ['cantante', '#/clips/cantantes', 'Por cantante']].map(([clave, href, texto]) =>
+    h('a', { href, ...(clave === cual ? { 'aria-current': 'page' } : {}) }, texto)));
+
 /** Desde el menú: la última jam con clips, y arriba para cambiar a otra. */
 let elegida = null;
 export function vistaMenuClips() {
@@ -100,12 +115,12 @@ export function vistaMenuClips() {
       return;
     }
     if (!jams.some(j => j.id === elegida)) elegida = jams[0].id;
-    clear(nodo).appendChild(vistaClips(elegida, h('div.titulo-jam', {},
+    clear(nodo).appendChild(vistaClips(elegida, h('div', {}, h('div.titulo-jam', {},
       h('h1', {}, 'Clips'),
       select(jams.map(j => ({ value: j.id, label: `${j.nombre || 'Jam sin nombre'} (${cuantosClips(j.id)})` })), {
         value: elegida, 'aria-label': 'De qué jam', class: 'clips-jam',
         onchange: e => { elegida = e.target.value; pintar(); },
-      }))));
+      })), pestanias('jam'))));
   };
   if (jamsConClips().length) pintar();
   else { nodo.append(h('div.page-head', {}, h('h1', {}, 'Clips')), esqueletoClips()); contarClips().then(pintar); }
@@ -193,13 +208,15 @@ function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false,
     const textos = new Map(clips.map(c => [c, buscable(c)]));
     const temas = temasDelShow(jam, clips);
     const resultado = h('div', { 'aria-live': 'polite' });
-    const verMas = nombre => (clips.some(c => cantan(c).includes(nombre)) ? () => {
+    /* La banda va a la página del cantante. Por el link se ve solo esta jam:
+       ahí se filtra la lista de abajo. */
+    const verMas = nombre => (!clips.some(c => cantan(c).includes(nombre)) ? null : !porLink ? () => { location.hash = rutaCantante(nombre); } : () => {
       filtros = { ...VACIO, canta: nombre };
       cuerpo.querySelector('.clips-filtros').replaceWith(armarFiltros());
       pintar();
       nombreDeLista.parentNode.scrollIntoView({ behavior: 'smooth' });
       nombreDeLista.focus({ preventScroll: true });
-    } : null);
+    });
     avisar({
       cantantes: r => [...new Set(clips.filter(c => r.clips.includes(c.id))
         .sort((a, b) => cantan(b).length - cantan(a).length).slice(0, 1).flatMap(c => quienCanta(c, temas)))],
@@ -240,9 +257,13 @@ function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false,
       resultado.append(...grupos.map(g => h('section', {},
         f.orden ? null : h('h2.clips-tema', {}, g[0].tema || 'Sin tema',
           h('span', {}, [cantanElTema(g[0].tema, temas).join(', '), cuantos(g.length)].filter(Boolean).join(' · '))),
-        h('div.clips-grid', {}, g.map(c => tarjeta(c, () => abrirClip({
-          jam, clips, lista: enPantalla, i: enPantalla.indexOf(c), porLink, verMas, alCambiar }),
-        () => { if (filtros.favorito || filtros.propuesto) pintar(); }, temas, verMas))))));
+        h('div.clips-grid', {}, g.map(c => tarjeta(c, {
+          abrir: () => abrirClip({ jam, clips, lista: enPantalla, i: enPantalla.indexOf(c), porLink, verMas, alCambiar }),
+          alMarcar: () => { if (filtros.favorito || filtros.propuesto) pintar(); },
+          cantantes: c.estado === 'sin identificar' ? [] : quienCanta(c, temas),
+          nombre: cantan(c).length && c.estado !== 'sin identificar' ? '' : titulo(c),
+          verMas,
+        }))))));
     }
 
     const elegir = (clave, nombre, ops) => {
