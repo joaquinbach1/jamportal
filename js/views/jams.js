@@ -6,6 +6,7 @@ import { store } from '../store.js';
 import { h, frag, clear, fechaLinda, confirmar, toast, modal, field, input } from '../ui.js';
 import { refrescar } from '../app.js';
 import { cuantosClips } from '../clips.js';
+import { portadaTarjeta } from '../portadas.js';
 
 /* ============================================================
    Edición rápida de nombre / fecha / lugar
@@ -121,6 +122,7 @@ function tarjeta(jam, onCambio) {
   return h('div.jam-card' + (jam.historica ? '.hist' : ''), {
     onclick: () => location.hash = '#/jams/' + jam.id,
   },
+    portadaTarjeta(jam),
     h('div.jc-tools', {},
       // las cerradas se abren desde adentro, a propósito
       jam.historica
@@ -135,18 +137,19 @@ function tarjeta(jam, onCambio) {
                 title: 'Editar nombre y fecha',
                 onclick: e => { e.stopPropagation(); dialogoDatosJam(jam, onCambio); },
               }, '✎')),
-    h('h3', {}, jam.nombre || 'Jam sin nombre'),
-    h('div.jc-date', {}, jam.fecha ? fechaLinda(jam.fecha) + (jam.hora ? ' · ' + jam.hora : '') : (jam.historica ? 'Sin fecha registrada' : 'Sin fecha')),
-    h('div.jc-meta', {},
-      h('span', {}, h('b', {}, temas), ' temas'),
-      medleys ? h('span', {}, h('b', {}, medleys), ' medley' + (medleys > 1 ? 's' : '')) : null,
-      breaks ? h('span', {}, h('b', {}, breaks), ' break' + (breaks > 1 ? 's' : '')) : null,
-      (jam.musicos || []).length ? h('span', {}, h('b', {}, jam.musicos.length), ' músicos') : null,
-      clips ? h('a.jc-clips', {
-        href: `#/jams/${jam.id}/clips`, title: 'Ver los clips de esta jam',
-        onclick: e => e.stopPropagation(),
-      }, '🎬 ', h('b', {}, clips), clips > 1 ? ' clips' : ' clip') : null),
-    barraFranjas(jam),
+    h('div.jc-cuerpo', {},
+      h('h3', {}, jam.nombre || 'Jam sin nombre'),
+      h('div.jc-date', {}, jam.fecha ? fechaLinda(jam.fecha) + (jam.hora ? ' · ' + jam.hora : '') : (jam.historica ? 'Sin fecha registrada' : 'Sin fecha')),
+      h('div.jc-meta', {},
+        h('span', {}, h('b', {}, temas), ' temas'),
+        medleys ? h('span', {}, h('b', {}, medleys), ' medley' + (medleys > 1 ? 's' : '')) : null,
+        breaks ? h('span', {}, h('b', {}, breaks), ' break' + (breaks > 1 ? 's' : '')) : null,
+        (jam.musicos || []).length ? h('span', {}, h('b', {}, jam.musicos.length), ' músicos') : null,
+        clips ? h('a.jc-clips', {
+          href: `#/jams/${jam.id}/clips`, title: 'Ver los clips de esta jam',
+          onclick: e => e.stopPropagation(),
+        }, '🎬 ', h('b', {}, clips), clips > 1 ? ' clips' : ' clip') : null),
+      barraFranjas(jam)),
   );
 }
 

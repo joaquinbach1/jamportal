@@ -25,6 +25,7 @@ import { setlistATexto, textoASetlist } from '../setlist-texto.js';
 import { refrescar, accionesDePagina } from '../app.js';
 import { dialogoLink, dialogoRespaldos } from './compartir-jam.js';
 import { cuantosClips } from '../clips.js';
+import { portadaMini } from '../portadas.js';
 import { dialogoSpotify } from './spotify-jam.js';
 import { tomarPendiente } from '../spotify-sync.js';
 import { estadoInicial, filtrosMagicList, generarPropuesta, propuestaAItems } from '../magiclist.js';
@@ -2095,7 +2096,8 @@ export function vistaEditor(jamId) {
 
   return frag(
     h('div.page-head', {},
-      h('div', {},
+      portadaMini(jam),
+      h('div.cab-jam', {},
         h('div.titulo-jam', {},
           h('a.btn.sm.ghost', { href: '#/jams', title: 'Volver a la lista de jams' }, '← Volver'),
           tituloEnc),

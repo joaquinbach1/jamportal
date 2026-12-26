@@ -49,6 +49,7 @@ const BASE = [
   './js/musicos.js',
   './js/notas.js',
   './js/patch.js',
+  './js/portadas.js',
   './js/realtime.js',
   './js/setlist-texto.js',
   './js/spotify-sync.js',

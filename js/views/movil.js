@@ -38,6 +38,7 @@ import { setlistDocx } from '../docx.js';
 import { setlistATexto, textoASetlist } from '../setlist-texto.js';
 import { dialogoLink, dialogoRespaldos } from './compartir-jam.js';
 import { cuantosClips } from '../clips.js';
+import { portadaMini } from '../portadas.js';
 import { dialogoSpotify } from './spotify-jam.js';
 import { tomarPendiente } from '../spotify-sync.js';
 import { buscarCifra, urlBusqueda } from '../cifra.js';
@@ -1718,6 +1719,7 @@ export function vistaMovil(jamId) {
         h('a.mv-btn-cab.icono.mv-volver', {
           href: '#/jams', title: 'Volver a las jams',
         }, '←'),
+        portadaMini(jam),
         h('div.mv-cab-txt', {},
           h('h1', {}, jam.nombre || 'Jam sin nombre'),
           h('div.mv-cab-sub', {},
