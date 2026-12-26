@@ -14,8 +14,9 @@
 
 import { store, norm } from '../store.js';
 import { h, clear, select, fechaLinda } from '../ui.js';
-import { bajarDeDrive, cantanElTema, clipsDelLink, clipsLeidos, contarClips, cuantosClips, jamsConClips, porRevisar, temasDelShow, traerClips } from '../clips.js';
-import { abrirClip, botonProponer, cuantos, estrella, mayus, SIN, titulo } from './clip-ficha.js';
+import { icono } from '../iconos.js';
+import { bajarDeDrive, cantanElTema, clipsDelLink, clipsLeidos, contarClips, cuantosClips, jamsConClips, paraVerAca, porRevisar, quienCanta, soloUno, temasDelShow, traerClips } from '../clips.js';
+import { abrirClip, botonProponer, cuantos, estrella, lineaCantante, mayus, SIN, titulo } from './clip-ficha.js';
 import { dialogoLinkClips } from './compartir-jam.js';
 import { seccionRedes } from './clips-redes.js';
 import { botonGoogle } from './login.js';
@@ -47,19 +48,41 @@ function foto(c) {
     : h('span.clip-sinfoto', {}, c.archivo);
 }
 
-function tarjeta(c, abrir, alMarcar) {
-  /* La estrella va al lado y no adentro: un botón no puede tener otro. */
-  return h('div.clip-caja', {}, h('button.clip', { onclick: abrir },
-    h('span.clip-foto', {}, foto(c),
-      h('span.clip-puntaje' + (c.reel === 'sí' ? '.si' : ''), { title: `Para el reel: ${c.reel}` }, c.puntaje),
-      porRevisar(c) ? h('span.clip-falta', {}, c.estado === 'dudoso' ? '¿Es ' + c.canta + '?' : '¿Quién canta?') : null),
-    h('b', {}, titulo(c)),
-    c.tambien.length ? h('small', {}, 'con ' + c.tambien.join(', ')) : null,
-    h('small', {}, c.mood.join(', '))),
-  estrella(c, alMarcar),
-  h('div.clip-acciones', {},
-    h('a', { href: bajarDeDrive(c), target: '_blank', rel: 'noopener', 'aria-label': `Bajar el clip ${c.archivo}` }, 'Bajar'),
-    botonProponer(c, 'clip-proponer', alMarcar)));
+/* El reproductor de Drive necesita este ancho para que le entren los
+   controles: en la tarjeta va achicado. */
+const ANCHO_DRIVE = 330;
+
+/** La miniatura: se toca y el video arranca ahí mismo. */
+function fotoConPlay(c, abrir) {
+  const caja = h('div.clip-foto');
+  const quieta = () => clear(caja).append(...[
+    h('button.clip-play', { 'aria-label': `Reproducir el clip ${c.archivo}, ${titulo(c)}`, onclick: andar }, foto(c), icono('play')),
+    h('span.clip-puntaje' + (c.reel === 'sí' ? '.si' : ''), { title: `Para el reel: ${c.reel}` }, c.puntaje),
+    porRevisar(c) ? h('button.clip-falta', { onclick: abrir }, c.estado === 'dudoso' ? '¿Es ' + c.canta + '?' : '¿Quién canta?') : null,
+  ].filter(Boolean));
+  function andar() {
+    soloUno(quieta);
+    const marco = h('iframe', { src: paraVerAca(c) + '?autoplay=1', title: `Clip ${c.archivo}`,
+      allow: 'autoplay; fullscreen', allowFullscreen: true, style: { width: ANCHO_DRIVE + 'px' } });
+    clear(caja).append(marco);
+    marco.style.transform = `scale(${caja.clientWidth / ANCHO_DRIVE})`;
+    marco.focus();
+  }
+  quieta();
+  return caja;
+}
+
+function tarjeta(c, abrir, alMarcar, temas, verMas) {
+  const nadie = c.estado === 'sin identificar' || !cantan(c).length;
+  return h('div.clip-caja', {}, fotoConPlay(c, abrir),
+    nadie ? h('b', {}, titulo(c)) : null,
+    c.estado === 'sin identificar' ? null : lineaCantante(quienCanta(c, temas), verMas),
+    h('small', {}, c.mood.join(', ')),
+    estrella(c, alMarcar),
+    h('div.clip-acciones', {},
+      h('a', { href: bajarDeDrive(c), target: '_blank', rel: 'noopener', 'aria-label': `Bajar el clip ${c.archivo}` }, icono('bajar'), 'Bajar'),
+      botonProponer(c, 'clip-proponer', alMarcar)),
+    h('button.clip-abrir', { onclick: abrir, 'aria-label': `Ver la ficha del clip ${c.archivo}` }, icono('ficha'), 'Ver ficha'));
 }
 
 /* ---------- la pantalla ---------- */
@@ -145,6 +168,12 @@ export async function vistaClipsDelLink(token, puestos, auth) {
 function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false, salir = null }) {
   const cuenta = h('p.sub', {}, [jam.fecha && fechaLinda(jam.fecha), 'Trayendo los clips…'].filter(Boolean).join(' · '));
   const cuerpo = h('div');
+  const nombreDeLista = h('h2', {}, 'Todos los clips');
+
+  /* Lo que la selección de arriba necesita saber de los clips: de quién es
+     cada video y cómo ir a los otros de esa persona. */
+  let avisar;
+  const guia = new Promise(r => { avisar = r; });
 
   function armar(clips) {
     /* Después de una corrección se rehace todo: cambian los filtros, los
@@ -162,6 +191,18 @@ function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false,
     const textos = new Map(clips.map(c => [c, buscable(c)]));
     const temas = temasDelShow(jam, clips);
     const resultado = h('div', { 'aria-live': 'polite' });
+    const verMas = nombre => (clips.some(c => cantan(c).includes(nombre)) ? () => {
+      filtros = { ...VACIO, canta: nombre };
+      cuerpo.querySelector('.clips-filtros').replaceWith(armarFiltros());
+      pintar();
+      nombreDeLista.parentNode.scrollIntoView({ behavior: 'smooth' });
+      nombreDeLista.focus({ preventScroll: true });
+    } : null);
+    avisar({
+      cantantes: r => [...new Set(clips.filter(c => r.clips.includes(c.id))
+        .sort((a, b) => cantan(b).length - cantan(a).length).slice(0, 1).flatMap(c => quienCanta(c, temas)))],
+      verMas,
+    });
 
     function pintar() {
       const f = filtros;
@@ -180,6 +221,7 @@ function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false,
         lista.length === clips.length ? cuantos(clips.length) : `${lista.length} de ${cuantos(clips.length)}`,
       ].filter(Boolean).join(' · ');
 
+      nombreDeLista.textContent = f.canta && f.canta !== SIN ? 'Clips de ' + f.canta : 'Todos los clips';
       clear(resultado);
       if (!lista.length) {
         resultado.appendChild(h('div.empty', {}, h('b', {}, 'Ningún clip coincide'), h('div', {}, 'Probá sacando algún filtro.')));
@@ -197,8 +239,8 @@ function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false,
         f.orden ? null : h('h2.clips-tema', {}, g[0].tema || 'Sin tema',
           h('span', {}, [cantanElTema(g[0].tema, temas).join(', '), cuantos(g.length)].filter(Boolean).join(' · '))),
         h('div.clips-grid', {}, g.map(c => tarjeta(c, () => abrirClip({
-          jam, clips, lista: enPantalla, i: enPantalla.indexOf(c), porLink, alCambiar }),
-        () => { if (filtros.favorito || filtros.propuesto) pintar(); }))))));
+          jam, clips, lista: enPantalla, i: enPantalla.indexOf(c), porLink, verMas, alCambiar }),
+        () => { if (filtros.favorito || filtros.propuesto) pintar(); }, temas, verMas))))));
     }
 
     const elegir = (clave, nombre, ops) => {
@@ -236,7 +278,7 @@ function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false,
     const aviso = pendientes.length && !porLink ? h('div.clips-aviso', {},
       h('div', {}, h('b', {}, pendientes.length === 1 ? 'Falta revisar 1 clip' : `Falta revisar ${pendientes.length} clips`),
         h('span', {}, 'La IA no pudo reconocer quién canta. Lo contestás mirando el video.')),
-      h('button.btn.primary', { onclick: () => abrirClip({ jam, clips, lista: pendientes, i: 0, revisando: true, alCambiar }) }, 'Revisar')) : null;
+      h('button.btn.primary', { onclick: () => abrirClip({ jam, clips, lista: pendientes, i: 0, revisando: true, verMas, alCambiar }) }, 'Revisar')) : null;
 
     clear(cuerpo).append(...[aviso, armarFiltros(), resultado,
       h('p.dim.clips-pie', {}, 'La ficha de cada clip la hizo una IA mirando cuadros del video, sin audio' + (porLink ? ', y se puede corregir quién canta y la canción. ' : ', y se puede corregir. ')
@@ -252,15 +294,16 @@ function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false,
       h('button.btn.sm', { style: { marginTop: '12px' }, onclick: traer }, '↻ Reintentar')));
   });
 
+  nombreDeLista.tabIndex = -1;
   if (leidos) armar(leidos); else traer();
 
   return h('div.clips', {},
     h('div.page-head', {},
       h('div', {}, cabecera),
       porLink ? salir : h('button.btn', { onclick: () => dialogoLinkClips(jam, filtros) }, '🔗 Compartir')),
-    seccionRedes(jamId),
+    seccionRedes(jamId, guia),
     h('div.clips-todos', {},
-      h('h2', {}, 'Todos los clips'),
+      nombreDeLista,
       cuenta,
       h('p.dim', {}, 'Los videos enteros, como salieron de la cámara. Marcá favoritos sin límite, bajalos o proponé otros para redes.')),
     cuerpo);

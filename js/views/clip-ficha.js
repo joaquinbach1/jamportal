@@ -11,7 +11,8 @@
    ============================================================ */
 
 import { h, clear, confirmar, modal, field, input, nombreDeMail, personPicker, select, toast } from '../ui.js';
-import { bajarDeDrive, cantanElTema, corregirClip, enDrive, gente, marcarFavorito, paraVerAca, porRevisar, proponerClip, quienesPueden, temasDelShow, traerClips } from '../clips.js';
+import { icono } from '../iconos.js';
+import { bajarDeDrive, cantanElTema, corregirClip, enDrive, gente, marcarFavorito, paraVerAca, porRevisar, proponerClip, quienesPueden, soloUno, temasDelShow, traerClips } from '../clips.js';
 
 export const SIN = 'Sin identificar';
 export const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -31,6 +32,18 @@ export function titulo(c) {
   if (c.estado === 'no se ve') return c.muestra === 'cantante' ? 'Cantante sin ver' : mayus(c.muestra);
   if (c.estado === 'sin identificar') return SIN;
   return c.canta + (c.estado === 'dudoso' ? ' (a confirmar)' : '');
+}
+
+/**
+ * «Cantante: Ale, Mati», y cada nombre lleva a sus otros videos.
+ * @param {(nombre: string) => Function|null} verMas  null si no tiene videos para mostrar
+ */
+export function lineaCantante(nombres, verMas) {
+  if (!nombres.length) return null;
+  return h('p.cantante', {}, nombres.length > 1 ? 'Cantan: ' : 'Cantante: ', nombres.flatMap((n, i) => {
+    const ver = verMas(n);
+    return [i ? ', ' : null, ver ? h('button.clip-link', { title: `Ver los videos de ${n}`, onclick: ver }, n) : n];
+  }));
 }
 
 /** El botón de la estrella. `alCambiar` corre después de guardar. */
@@ -56,7 +69,7 @@ export function estrella(c, alCambiar) {
 /** «Proponer para redes». `alCambiar` corre después de guardar. */
 export function botonProponer(c, clase, alCambiar) {
   const pintar = () => {
-    b.textContent = c.propuse ? '✓ Propuesto' : 'Proponer';
+    clear(b).append(icono(c.propuse ? 'puesto' : 'proponer'), c.propuse ? 'Propuesto' : 'Proponer');
     b.title = c.propuse ? 'Retirar la propuesta' : 'Proponerlo para redes';
     b.setAttribute('aria-pressed', String(!!c.propuse));
     b.setAttribute('aria-label', `${b.title}, clip ${c.archivo}`);
@@ -85,11 +98,13 @@ const nombres = clips => [...new Set([
  * @param {object[]} o.lista      los que se recorren con Anterior y Siguiente
  * @param {boolean}  o.revisando  al contestar pasa solo al que sigue
  * @param {boolean}  o.porLink    entró por el link: corrige solo quién canta y la canción
+ * @param {Function} o.verMas     por cada cantante, cómo ir a sus videos
  * @param {Function} o.alCambiar  después de guardar; recibe la lista si se volvió a traer
  */
 export function abrirClip(o) {
-  const { jam, clips, lista, i, revisando = false, porLink = false, alCambiar } = o;
+  const { jam, clips, lista, i, revisando = false, porLink = false, verMas = () => null, alCambiar } = o;
   const c = lista[i];
+  soloUno(null);
   const ir = j => abrirClip({ ...o, i: j });
 
   const pregunta = h('div.clip-pregunta');
@@ -193,6 +208,10 @@ export function abrirClip(o) {
   }
 
   /* ---------- la ficha ---------- */
+  const enlaces = nombres => (nombres.length ? nombres.flatMap((n, j) => {
+    const ir = verMas(n);
+    return [j ? ', ' : null, ir ? h('button.clip-link', { title: `Ver los videos de ${n}`, onclick: () => { m.close(); ir(); } }, n) : n];
+  }) : null);
   function ver() {
     const dato = (nombre, valor) => (valor ? [h('dt', {}, nombre), h('dd', {}, valor)] : null);
     m.box.querySelector('.modal-head h3').textContent = titulo(c);
@@ -202,7 +221,7 @@ export function abrirClip(o) {
       h('dl', {},
         porRevisar(c) ? null : dato('Canción que suena', temaAlToque()),
         dato('La canta', cantanElTema(c.tema, temasDelShow(jam, clips)).join(', ')),
-        dato('Se ve cantando', c.estado === 'sin identificar' ? '' : [c.canta, ...c.tambien].filter(Boolean).join(', ')),
+        dato('Se ve cantando', c.estado === 'sin identificar' ? null : enlaces([c.canta, ...c.tambien].filter(Boolean))),
         dato('Aparecen', c.otros.join(', ')),
         dato('Muestra', c.muestra),
         dato('Mood', c.mood.join(', ')),
@@ -222,7 +241,7 @@ export function abrirClip(o) {
     clear(pie).append(
       h('button.btn.ghost', { disabled: i === 0, onclick: () => ir(i - 1) }, '‹ Anterior'),
       h('button.btn.ghost', { disabled: i === lista.length - 1, onclick: () => ir(i + 1) }, 'Siguiente ›'),
-      h('a.btn', { href: bajarDeDrive(c), target: '_blank', rel: 'noopener' }, 'Bajar'),
+      h('a.btn', { href: bajarDeDrive(c), target: '_blank', rel: 'noopener' }, icono('bajar'), 'Bajar'),
       botonProponer(c, 'btn', () => { alCambiar(); ver(); }),
       ...(porLink ? [] : [h('a.btn', { href: enDrive(c), target: '_blank', rel: 'noopener' }, 'Drive')]),
       h('button.btn' + (porRevisar(c) ? '' : '.primary'), { onclick: editar }, porLink ? 'Quién canta' : 'Corregir'));

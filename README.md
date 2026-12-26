@@ -58,6 +58,7 @@ js/views/usuario.js   el avatar de arriba a la derecha y el menú para salir
 js/views/miembros.js  administrar quién entra (solo para admins)
 js/librito.js         La Portal Jam Band (#/librito): se lee sin cuenta. Textos y fotos en librito/, los reels en Cloudinary
 js/librito/           el libro en 3D: qué va en cada hoja, la estética de cada jam (mundos.js), las fiestas (navidad.js) y cómo se pasa (usa vendor/three.js)
+js/iconos.js          los íconos, copiados de Lucide
 js/clips.js           los videos de cada jam (tabla `clip`, db/30): solo para la banda
 js/views/clip-ficha.js un clip: el video, quién canta si falta, y corregir la ficha (db/31)
 js/views/clips-redes.js la selección de la IA para redes: play y 10 votos por persona (db/36)

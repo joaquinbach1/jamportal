@@ -55,6 +55,13 @@ export async function traerClips(jamId) {
 }
 
 /* ---------- corregir ---------- */
+/** Suena un video por vez en toda la pantalla: el que arranca frena al anterior. */
+let frenar = null;
+export function soloUno(comoFrenarlo) {
+  if (frenar && frenar !== comoFrenarlo) frenar();
+  frenar = comoFrenarlo;
+}
+
 /** Le falta una persona: la IA no supo quién canta, o no está segura. */
 export const porRevisar = c => c.estado === 'sin identificar' || c.estado === 'dudoso';
 
@@ -140,6 +147,13 @@ export function temasDelShow(jam, clips) {
 
 /** Quién canta ese tema según la lista de la jam. */
 export const cantanElTema = (tema, temas) => temas.find(t => t.nombre === tema)?.cantan || [];
+
+/** Quién canta en el video: el que se ve o, si no se ve a nadie, quien
+    lleva ese tema en la lista. */
+export function quienCanta(clip, temas) {
+  const seVe = clip.estado === 'sin identificar' ? [] : [clip.canta, ...clip.tambien].filter(Boolean);
+  return seVe.length ? seVe : cantanElTema(clip.tema, temas);
+}
 
 /** Quiénes pueden ser: los que cantan ese tema según la lista y, como el
     tema es aproximado, los del anterior y el siguiente. */
