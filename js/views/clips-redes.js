@@ -10,6 +10,7 @@
 
 import { h, clear, toast } from '../ui.js';
 import { icono } from '../iconos.js';
+import { perfilSvg } from '../librito/logo.js';
 import { esqueletoRedes, mientrasCargaPoster } from '../esqueletos.js';
 import { soloUno, traerParaRedes, votarClip, VOTOS } from '../clips.js';
 import { deQuien, lineaCantante } from './clip-ficha.js';
@@ -66,7 +67,11 @@ function reproductor(c, alAvanzar = () => {}) {
   return { video, caja };
 }
 
-/** Lo que tiene una story: la barrita de avance y quién canta. */
+/** La cuenta de Instagram de la banda, para que el celular se vea como va a quedar. */
+const USUARIO = 'portaljamband';
+const perfil = () => h('span.redes-avatar', { html: perfilSvg() });
+
+/** Lo que tiene una story: la barrita de avance, la cuenta y quién canta. */
 function story(c) {
   const avance = h('i');
   const { video, caja } = reproductor(c, x => { avance.style.transform = `scaleX(${x})`; });
@@ -76,7 +81,8 @@ function story(c) {
     video.play().catch(e => console.error(e));
   } }, icono('grande'));
   caja.classList.add('redes-story');
-  caja.append(h('div.redes-arriba', {}, h('div.redes-avance', { 'aria-hidden': 'true' }, avance), h('span', {}, c.quien)), grande);
+  caja.append(h('div.redes-arriba', {}, h('div.redes-avance', { 'aria-hidden': 'true' }, avance),
+    h('div.redes-quien', {}, perfil(), h('div', {}, USUARIO, h('span', {}, c.quien)))), grande);
   return caja;
 }
 
@@ -129,7 +135,7 @@ function post(lista, votar) {
   }
 
   const nodo = h('div.redes-post', {}, h('div.redes-telefono', {}, h('div.redes-pantalla', {},
-    h('div.redes-cuentaig', {}, h('span.redes-avatar', { 'aria-hidden': 'true' }, '🎸'), h('b', {}, 'JAM Portal')),
+    h('div.redes-cuentaig', {}, perfil(), h('b', {}, USUARIO)),
     h('div.redes-marco', {}, tira, cuenta, antes, sigue),
     puntos,
     h('div.redes-iconos', {}, corazon, icono('comentar'), icono('enviar'), h('i'), icono('guardar')),

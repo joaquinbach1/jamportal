@@ -3312,7 +3312,12 @@ tr:hover .ens-x { opacity: .6; }
 .redes-post .redes-telefono { margin: 0; }
 .redes-post .redes-pantalla { padding-bottom: 4cqw; }
 .redes-cuentaig { display: flex; align-items: center; gap: 9px; padding: 10px 12px; font-size: 14px; }
-.redes-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #701c0f; font-size: 17px; }
+.redes-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; }
+.redes-avatar svg { display: block; width: 100%; }
+/* A la medida del teléfono: en el celular entran dos por fila. */
+.redes-quien { display: flex; align-items: center; gap: 3cqw; font-size: min(6.6cqw, 14px); }
+.redes-quien .redes-avatar { width: min(15cqw, 32px); height: min(15cqw, 32px); }
+.redes-quien span:not(.redes-avatar) { display: block; font-weight: 400; font-size: .92em; opacity: .9; }
 .redes-marco { position: relative; }
 .redes-tira { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .redes-tira::-webkit-scrollbar { display: none; }

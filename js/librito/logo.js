@@ -11,6 +11,15 @@ const TRAZO = 'M186.1 184.7C158.5 182.5 137.5 164.5 130.1 136.6C126.7 123.9 126.
 export const logoSvg = () =>
   `<svg viewBox="0 0 1000 185" fill="currentColor" aria-hidden="true"><path d="${TRAZO}"/></svg>`;
 
+/** La foto de perfil de @portaljamband en Instagram: el logo en dos renglones
+    sobre el rojo. Las letras de "Jam" son las que arrancan después de x = 600. */
+export function perfilSvg() {
+  const letras = TRAZO.match(/M[^M]+/g);
+  const esJam = l => Math.min(...l.match(/-?[\d.]+/g).filter((_, i) => i % 2 === 0)) > 600;
+  return `<svg viewBox="-118 -232 827 827" fill="#fff" aria-hidden="true"><path fill="#dd451b" d="M-118-232h827v827h-827z"/>`
+    + `<path d="${letras.filter(l => !esJam(l)).join('')}"/><path transform="translate(-508 203)" d="${letras.filter(esJam).join('')}"/></svg>`;
+}
+
 let trazo = null;
 
 export function logo(ctx, x, y, w, color) {
