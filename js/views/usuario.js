@@ -1,9 +1,9 @@
 /* ============================================================
    views/usuario.js — quién sos, y cómo salir
    ------------------------------------------------------------
-   Un chip en el pie del sidebar con las iniciales y el mail, y
-   un menú con lo poco que hay para hacer: cambiar la contraseña
-   y salir.
+   Un avatar arriba a la derecha y un menú con lo poco que hay
+   para hacer: cambiar la contraseña y salir. La foto es la de la
+   cuenta de Google; sin ella van las iniciales.
 
    Solo aparece si hay sesión. Sin ella no hay
    con quién identificarse.
@@ -46,15 +46,25 @@ export function dialogoClave() {
   f1.focus();
 }
 
-/* ---------- el chip del sidebar ---------- */
+/* ---------- el avatar de arriba ---------- */
 export function montarUsuario(slot) {
   clear(slot);
   if (!store.email) return;
 
   const mail = store.email;
-  const nombre = nombreDeMail(mail);
+  const { nombre, foto } = store.auth.perfil;
 
-  const menu = h('div.umenu', { hidden: true },
+  /* La foto tapa las iniciales: si no carga, se saca y quedan ellas. */
+  const cara = avatar(nombre || nombreDeMail(mail));
+  if (foto) {
+    cara.appendChild(h('img', {
+      src: foto, alt: '', referrerpolicy: 'no-referrer',
+      onerror: e => e.currentTarget.remove(),
+    }));
+  }
+
+  const menu = h('div.umenu', { id: 'usuarioMenu', hidden: true },
+    nombre && nombre !== mail ? h('div.umenu-nombre', {}, nombre) : null,
     h('div.umenu-mail', {}, mail),
     store.auth.conGoogle ? null : h('button.umenu-item', {
       onclick: () => { cerrar(); dialogoClave(); },
@@ -65,10 +75,11 @@ export function montarUsuario(slot) {
 
   const chip = h('button.uchip', {
     title: mail,
-    'aria-haspopup': 'menu',
+    'aria-label': 'Tu cuenta',
+    'aria-controls': 'usuarioMenu',
     'aria-expanded': 'false',
     onclick: e => { e.stopPropagation(); menu.hidden ? abrir() : cerrar(); },
-  }, avatar(nombre), h('span.uchip-mail', {}, mail));
+  }, cara);
 
   function abrir() {
     menu.hidden = false;
@@ -85,7 +96,7 @@ export function montarUsuario(slot) {
     document.removeEventListener('keydown', escape);
   }
   const afuera = e => { if (!menu.contains(e.target)) cerrar(); };
-  const escape = e => { if (e.key === 'Escape') cerrar(); };
+  const escape = e => { if (e.key === 'Escape') { cerrar(); chip.focus(); } };
 
   slot.appendChild(h('div.uwrap', {}, chip, menu));
 }

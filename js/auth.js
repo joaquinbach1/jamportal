@@ -36,6 +36,11 @@ export class Auth {
   }
 
   get email() { return this.sesion ? this.sesion.email : null; }
+  /** Nombre y foto de la cuenta de Google. Con mail y contraseña no hay. */
+  get perfil() {
+    const { name, picture } = this.conGoogle ? cargaDelJwt(this.sesion.access_token) : {};
+    return { nombre: name || '', foto: /^https:/.test(picture || '') ? picture : '' };
+  }
   get haySesion() { return !!(this.sesion && this.sesion.refresh_token); }
 
   /**

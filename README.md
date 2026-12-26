@@ -54,7 +54,7 @@ js/docx.js            escritor de .docx (ZIP + OOXML) sin librerías
 js/tempo.js           el BPM de un tema: chip editable, sugerencia, franja
 js/app.js             router por hash
 js/views/login.js     la puerta: solo aparece contra la base compartida
-js/views/usuario.js   el chip con tu mail y el menú para salir
+js/views/usuario.js   el avatar de arriba a la derecha y el menú para salir
 js/views/miembros.js  administrar quién entra (solo para admins)
 js/librito.js         La Portal Jam Band (#/librito): se lee sin cuenta. Textos y fotos en librito/, los reels en Cloudinary
 js/librito/           el libro en 3D: qué va en cada hoja, la estética de cada jam (mundos.js), las fiestas (navidad.js) y cómo se pasa (usa vendor/three.js)
