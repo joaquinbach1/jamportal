@@ -57,7 +57,7 @@ function fotoConPlay(c, abrir) {
   const caja = h('div.clip-foto');
   const quieta = () => clear(caja).append(...[
     h('button.clip-play', { 'aria-label': `Reproducir el clip ${c.archivo}, ${titulo(c)}`, onclick: andar }, foto(c), icono('play')),
-    h('span.clip-puntaje' + (c.reel === 'sí' ? '.si' : ''), { title: `Para el reel: ${c.reel}` }, c.puntaje),
+    h('span.clip-puntaje' + (c.reel === 'sí' ? '.si' : ''), { title: `Puntaje de la IA para un reel: ${c.puntaje} de 10` }, `IA ${c.puntaje}/10`),
     porRevisar(c) ? h('button.clip-falta', { onclick: abrir }, c.estado === 'dudoso' ? '¿Es ' + c.canta + '?' : '¿Quién canta?') : null,
   ].filter(Boolean));
   function andar() {
@@ -266,7 +266,7 @@ function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false,
         { value: 'míos', label: '★ Mis favoritos' }, { value: 'sí', label: 'De todos' }]),
       elegir('propuesto', 'Para redes', [{ value: '', label: 'Todos' },
         { value: 'sí', label: 'Propuestos' }, { value: 'míos', label: 'Los que propuse' }]),
-      elegir('orden', 'Orden', [{ value: '', label: 'Orden del show' }, { value: 'reel', label: 'Mejor puntaje de reel' },
+      elegir('orden', 'Orden', [{ value: '', label: 'Orden del show' }, { value: 'reel', label: 'Mejor puntaje de la IA' },
         { value: 'favoritos', label: 'Más favoritos' }]),
       h('button.btn', { onclick: e => {
         filtros = { ...VACIO };
@@ -305,6 +305,6 @@ function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false,
     h('div.clips-todos', {},
       nombreDeLista,
       cuenta,
-      h('p.dim', {}, 'Los videos enteros, como salieron de la cámara. Marcá favoritos sin límite, bajalos o proponé otros para redes.')),
+      h('p.dim', {}, 'Los videos enteros, como salieron de la cámara. Marcá favoritos sin límite, bajalos o proponé otros para redes. «IA 8/10» es el puntaje que le puso la IA para un reel.')),
     cuerpo);
 }

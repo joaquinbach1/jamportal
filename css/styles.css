@@ -3385,7 +3385,7 @@ tr:hover .ens-x { opacity: .6; }
 .clip-puntaje {
   position: absolute; top: 6px; right: 6px;
   min-width: 26px; padding: 0 7px; border-radius: 13px;
-  font-size: 13px; font-weight: 700; line-height: 26px; text-align: center;
+  font-size: 12px; font-weight: 700; line-height: 26px; text-align: center;
   background: rgba(10, 10, 14, .82); color: #e9e9f2;
 }
 .clip-puntaje.si { background: #ffc94d; color: #241d05; }

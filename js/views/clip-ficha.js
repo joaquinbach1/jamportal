@@ -225,7 +225,8 @@ export function abrirClip(o) {
         dato('Aparecen', c.otros.join(', ')),
         dato('Muestra', c.muestra),
         dato('Mood', c.mood.join(', ')),
-        dato('Para el reel', `${c.reel}, ${c.puntaje}/10`),
+        dato('Para el reel', c.reel),
+        dato('Puntaje de la IA', `${c.puntaje}/10`),
         h('dt', {}, 'Favorito de'), favoritos,
         dato('Propuesto por', c.proponen ? c.proponen.map(p => deQuien(p.nombre, p.quien)).join(', ')
           : c.propuestas ? `${c.propuestas} persona${c.propuestas > 1 ? 's' : ''}` : ''),
