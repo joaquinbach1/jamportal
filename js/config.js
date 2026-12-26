@@ -29,4 +29,4 @@ export const SPOTIFY_CLIENT_ID = '152653760f7c464ab996b4dc7a3c9707';
    públicos: es una aplicación de navegador, con PKCE y sin secreto. El
    mismo dominio tiene que estar en Supabase → Authentication →
    Third-Party Auth. */
-export const AUTH0 = { dominio: '', clientId: '' };
+export const AUTH0 = { dominio: 'portalbosque.us.auth0.com', clientId: 'GymPULPZwqzLqFtlktea1aA1q9QxjXeY' };
