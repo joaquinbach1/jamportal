@@ -49,9 +49,9 @@ const pagina = (url, imagen) => `<!DOCTYPE html>
      /librito mientras se mira el libro. -->
 <script>location.replace('/' + (location.hash || '#/librito'));</script>
 </head>
-<body style="font-family:system-ui;background:#0a0a0e;color:#e9e9f2;padding:40px;text-align:center">
+<body style="font-family:system-ui;background:#090909;color:#f0eeee;padding:40px;text-align:center">
   <p>${TITULO}</p>
-  <p><a href="/#/librito" style="color:#ffc94d">Abrir el libro</a></p>
+  <p><a href="/#/librito" style="color:#df441b">Abrir el libro</a></p>
 </body>
 </html>`;
 

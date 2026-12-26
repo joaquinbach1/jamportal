@@ -34,8 +34,8 @@ const ANCHO = 1200, ALTO = 630;
 /* 10 y no 11: con 11 el último renglón queda cortado contra el borde de
    abajo. Alto útil ≈ 361px y cada renglón ≈ 33px. */
 const POR_COLUMNA = 10;
-const FONDO = '#0a0a0e', PANEL = '#15151d', LINEA = '#282833';
-const TXT = '#e9e9f2', TXT2 = '#a0a0b4', TXT3 = '#6b6b80', ACC = '#ffc94d';
+const FONDO = '#090909', PANEL = '#161616', LINEA = '#2c2c2c';
+const TXT = '#f0eeee', TXT2 = '#aba6a6', TXT3 = '#777171', ACC = '#df441b';
 
 /** Elemento al estilo de los que produce JSX, pero a mano. */
 const el = (type, style, children) => ({ type, props: { style, children } });

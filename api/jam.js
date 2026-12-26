@@ -78,9 +78,9 @@ function pagina({ titulo, descripcion, destino, canonical, imagen }) {
 <link rel="canonical" href="${escapar(canonical)}">
 <script>location.replace(${JSON.stringify(destino)});</script>
 </head>
-<body style="font-family:system-ui;background:#0a0a0e;color:#e9e9f2;padding:40px;text-align:center">
+<body style="font-family:system-ui;background:#090909;color:#f0eeee;padding:40px;text-align:center">
   <p>${escapar(titulo)}</p>
-  <p><a href="${escapar(destino)}" style="color:#ffc94d">Abrir la lista</a></p>
+  <p><a href="${escapar(destino)}" style="color:#df441b">Abrir la lista</a></p>
 </body>
 </html>`;
 }

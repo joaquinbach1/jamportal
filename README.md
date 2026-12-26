@@ -214,7 +214,7 @@ mirando. Es siempre el mismo lugar, en todas las pantallas.
 Y una jam se abre como **lista para leer**, no como editor: un renglón por tema
 con número, título y quién lo canta entre paréntesis, y nada más. Los medleys
 van agrupados y numerados `15a`, `15b`; el break parte la lista con una banda
-ámbar y la hora a la que cae. El **＋** de abajo a la derecha suma un tema a
+roja y la hora a la que cae. El **＋** de abajo a la derecha suma un tema a
 esa jam: busca en el repertorio y en iTunes, y si no está en ninguno de los dos
 entra con el texto que escribiste — frenar la carga para pedir artista y
 categoría, con el dedo, es perder el tema. Para el cuaderno de ideas hay una
@@ -512,7 +512,7 @@ Tres estados en el botón:
 |---|---|
 | 🎸 apagado | Todavía no se buscó |
 | 🎸 encendido | Cifra confirmada del mismo artista |
-| 🎸 con subrayado ámbar | Solo hay cifra de **otro** artista (cover) — conviene verificar |
+| 🎸 con subrayado amarillo | Solo hay cifra de **otro** artista (cover) — conviene verificar |
 | 🎸 muy tenue | No está en Cifra Club; el clic abre el buscador del sitio |
 
 ## Mandar temas desde DBSongs a una jam

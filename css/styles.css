@@ -2,28 +2,30 @@
    JAM PORTAL — hoja de estilos única
    ============================================================ */
 
+/* Rojo y negro. Como el rojo es el acento, los errores y lo que borra van en
+   ámbar, y el segundo acento es un rojo pálido. */
 :root {
-  --bg:        #0a0a0e;
-  --bg-2:      #101016;
-  --panel:     #15151d;
-  --panel-2:   #1c1c26;
-  --line:      #282833;
-  --line-soft: #1f1f29;
-  --txt:       #e9e9f2;
-  --txt-2:     #a0a0b4;
-  --txt-3:     #6b6b80;
+  --bg:        #090909;
+  --bg-2:      #101010;
+  --panel:     #161616;
+  --panel-2:   #1f1f1f;
+  --line:      #2c2c2c;
+  --line-soft: #212121;
+  --txt:       #f0eeee;
+  --txt-2:     #aba6a6;
+  --txt-3:     #777171;
 
-  --acc:       #ffc94d;
-  --acc-ink:   #241d05;
-  --acc-2:     #ff5c8a;
+  --acc:       #df441b;
+  --acc-ink:   #120400;
+  --acc-2:     #ffb8a3;
 
   --low:       #5aa9ff;
   --mid:       #47d18a;
   --high:      #ff6b6b;
 
   --ok:        #47d18a;
-  --warn:      #ffb020;
-  --err:       #ff5c5c;
+  --warn:      #ffd23f;
+  --err:       #ffb52e;
 
   --r:   10px;
   --r-s: 7px;
@@ -34,28 +36,28 @@
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
 
   /* derivados: superficies, estados y acentos de cada bloque */
-  --scroll: #2c2c38;          --scroll-hover: #3a3a48;
-  --hover: #24242f;           --linea-fuerte: #35354a;
-  --acc-hover: #ffd76e;       --acc-tinte: #17140b;
-  --acc-2-ink: #2a0713;       --acc-2-hover: #ff7da3;
-  --acc-2-sombra: rgba(255, 92, 138, .24);
-  --acc-tinte-2: #1e1a0f;     --acc-linea: #3d3520;
-  --foco: #4a4a63;            --foco-fondo: #12121a;
-  --err-linea: #40252b;       --err-fondo: #2a1618;
+  --scroll: #303030;          --scroll-hover: #404040;
+  --hover: #272727;           --linea-fuerte: #454040;
+  --acc-hover: #f05a32;       --acc-tinte: #1d0e09;
+  --acc-2-ink: #2a0e05;       --acc-2-hover: #ffccbc;
+  --acc-2-sombra: rgba(255, 184, 163, .16);
+  --acc-tinte-2: #29130c;     --acc-linea: #55281a;
+  --foco: #6a5555;            --foco-fondo: #131313;
+  --err-linea: #4d3a14;       --err-fondo: #271d09;
   --ok-linea: #21432f;        --ok-fondo: #16251d;
-  --medley-fondo: #17131a;    --medley-linea: #4a2436;
-  --medley-badge: #251722;    --medley-song: #1c1620;
-  --medley-song-linea: #2a1f2e;
-  --rayado: #33333f;          --rayado-a: #16161e;
-  --avatar-ink: #0c0c11;
+  --medley-fondo: #191312;    --medley-linea: #4d2f2b;
+  --medley-badge: #271a18;    --medley-song: #1e1716;
+  --medley-song-linea: #30221f;
+  --rayado: #383535;          --rayado-a: #191818;
+  --avatar-ink: #0c0c0c;
   --av-1: #ffc94d; --av-2: #ff5c8a; --av-3: #5aa9ff; --av-4: #47d18a;
   --av-5: #c79bff; --av-6: #ffab6b; --av-7: #6fd99a; --av-8: #ff8f8f;
-  --live-fondo: #000;         --live-hover: #101018;
-  --live-proximo: #0f1016;    --live-pista: #16161d;
+  --live-fondo: #000;         --live-hover: #131111;
+  --live-proximo: #121010;    --live-pista: #1a1818;
   --spotify: #1db954;         --sombra-fab: rgba(0, 0, 0, .45);
-  --nueva-fondo: #35181c;     --nueva-linea: #4a2226;
+  --nueva-fondo: #2e220b;     --nueva-linea: #4d3a14;
   --ensayada-fondo: #16281c;  --ensayada-linea: #23422d;
-  --break-fondo: #2a2109;     --break-linea: #4d3d10;
+  --break-fondo: #24110b;     --break-linea: #55281a;
 
   --cat-intl-bg: #1e2b3d;     --cat-intl-fg: #7fb4ff;
   --cat-nac-bg:  #2d2438;     --cat-nac-fg:  #c79bff;
@@ -69,44 +71,44 @@
    MODO CLARO
    ------------------------------------------------------------
    Solo cambian los tokens: ninguna regla de más abajo se entera.
-   El ámbar se oscurece para que se lea sobre blanco, y los
+   El rojo se oscurece para que se lea sobre blanco, y los
    colores de franja se saturan por la misma razón.
    ============================================================ */
 :root[data-tema="claro"] {
-  --bg:        #f5f5f2;
-  --bg-2:      #ecece8;
+  --bg:        #f6f4f3;
+  --bg-2:      #eeebea;
   --panel:     #ffffff;
-  --panel-2:   #f2f2ef;
-  --line:      #dcdcd4;
-  --line-soft: #e8e8e2;
-  --txt:       #1a1a20;
-  --txt-2:     #55555f;
-  --txt-3:     #86868f;
+  --panel-2:   #f3f1f0;
+  --line:      #dfdad8;
+  --line-soft: #eae6e4;
+  --txt:       #171414;
+  --txt-2:     #575050;
+  --txt-3:     #857d7d;
 
-  --acc:       #a8760a;
-  --acc-ink:   #fffdf6;
-  --acc-2:     #c2185b;
+  --acc:       #bf3710;
+  --acc-ink:   #ffffff;
+  --acc-2:     #7a2e1a;
 
   --low:       #1f6fd0;
   --mid:       #16924f;
   --high:      #cf3b3b;
 
   --ok:        #16924f;
-  --warn:      #a8760a;
-  --err:       #cf3b3b;
+  --warn:      #8a6500;
+  --err:       #8f5a00;
 
-  --scroll: #cfcfc7;          --scroll-hover: #b8b8ae;
-  --hover: #e8e8e3;           --linea-fuerte: #c2c2b8;
-  --acc-hover: #8d6408;       --acc-tinte: #fdf5e0;
-  --acc-2-ink: #fff5f8;       --acc-2-hover: #a4144c;
-  --acc-2-sombra: rgba(194, 24, 91, .20);
-  --acc-tinte-2: #f8ecd0;     --acc-linea: #e4d3a0;
-  --foco: #a8760a;            --foco-fondo: #ffffff;
-  --err-linea: #f0c8c8;       --err-fondo: #fdeeee;
+  --scroll: #d2cbc9;          --scroll-hover: #bab2b0;
+  --hover: #ebe7e5;           --linea-fuerte: #c6bebc;
+  --acc-hover: #9d2c0b;       --acc-tinte: #fdf0eb;
+  --acc-2-ink: #fff5f4;       --acc-2-hover: #5f2212;
+  --acc-2-sombra: rgba(122, 46, 26, .20);
+  --acc-tinte-2: #fae3da;     --acc-linea: #efc3b3;
+  --foco: #bf3710;            --foco-fondo: #ffffff;
+  --err-linea: #ecd7a6;       --err-fondo: #fcf3e0;
   --ok-linea: #bfe6cf;        --ok-fondo: #eefaf3;
-  --medley-fondo: #fdf1f6;    --medley-linea: #f0c3d7;
-  --medley-badge: #fbe4ee;    --medley-song: #fdf6f9;
-  --medley-song-linea: #f3dde8;
+  --medley-fondo: #faf2f1;    --medley-linea: #e2c5c3;
+  --medley-badge: #f5e6e4;    --medley-song: #fcf7f6;
+  --medley-song-linea: #ecdcda;
   --rayado: #cfcfc7;          --rayado-a: #f0f0ec;
   --avatar-ink: #ffffff;
   --av-1: #b5820a; --av-2: #c2185b; --av-3: #1f6fd0; --av-4: #16924f;
@@ -114,9 +116,9 @@
   --live-fondo: #ffffff;      --live-hover: #f4f4f0;
   --live-proximo: #f7f7f3;    --live-pista: #e6e6e0;
   --spotify: #128a3e;         --sombra-fab: rgba(0, 0, 0, .22);
-  --nueva-fondo: #fdeaea;     --nueva-linea: #f3cccc;
+  --nueva-fondo: #fcf0d6;     --nueva-linea: #ecd7a6;
   --ensayada-fondo: #e9f6ec;  --ensayada-linea: #cfe9d6;
-  --break-fondo: #f8ecd0;     --break-linea: #ddc48a;
+  --break-fondo: #fae6de;     --break-linea: #e8bba9;
 
   --cat-intl-bg: #e3edfb;     --cat-intl-fg: #1f5fa8;
   --cat-nac-bg:  #eee4fb;     --cat-nac-fg:  #6b3fb0;
@@ -188,7 +190,7 @@ button { font: inherit; color: inherit; }
   body.sidebar-cerrada .sidebar .sidebar-foot { display: none; }
 }
 
-.brand { padding: 2px 12px 26px; color: var(--acc); }
+.brand { padding: 2px 12px 26px; color: #df441b; }
 .brand svg { display: block; width: 100%; max-width: 170px; aspect-ratio: 1000 / 185; }
 
 #nav { display: flex; flex-direction: column; gap: 2px; }
@@ -296,7 +298,7 @@ h2.sec {
   background: var(--acc); color: var(--acc-ink); border-color: var(--acc);
   font-weight: 750; font-size: 14.5px; letter-spacing: .3px;
   padding: 10px 20px;
-  box-shadow: 0 2px 14px rgba(255,201,77,.22);
+  box-shadow: 0 2px 14px rgba(223, 68, 27, .22);
 }
 .btn.vivo:hover { background: var(--acc-hover); border-color: var(--acc-hover); }
 
@@ -633,7 +635,7 @@ body.con-asistente .editor-grid { grid-template-columns: minmax(0, 1fr) 384px; }
   border-radius: 4px;
   background: var(--acc-tinte);
   border: 2px dashed var(--acc);
-  box-shadow: 0 0 14px rgba(255, 201, 77, .35);
+  box-shadow: 0 0 14px rgba(223, 68, 27, .35);
 }
 /* mientras se arrastra, la lista entera es zona de drop */
 .setlist { min-height: 40px; }
@@ -1329,7 +1331,7 @@ body.en-vivo { background: var(--live-fondo); }
 .live-row.actual {
   background: var(--acc-tinte);
   border-color: var(--acc);
-  box-shadow: 0 0 0 1px var(--acc), 0 8px 30px rgba(255,201,77,.12);
+  box-shadow: 0 0 0 1px var(--acc), 0 8px 30px rgba(223, 68, 27, .12);
 }
 .live-row.proximo { background: var(--live-proximo); border-color: var(--linea-fuerte); }
 
@@ -1876,7 +1878,7 @@ body.en-login #nav, body.en-login .sidebar, body.en-login #storageBadge { displa
   filter: none; opacity: 1;
   background: var(--acc-tinte);
   border-color: var(--acc);
-  box-shadow: 0 0 0 1px var(--acc-tinte), 0 0 8px rgba(255, 201, 77, .3);
+  box-shadow: 0 0 0 1px var(--acc-tinte), 0 0 8px rgba(223, 68, 27, .3);
 }
 .icon-btn.vientos.tiene:hover { background: var(--acc-tinte-2); }
 
@@ -2612,7 +2614,7 @@ body.mv-arrastrando-algo { user-select: none; -webkit-user-select: none; }
 .mv-bloque .mv-sumar { margin-left: auto; }
 .mv-break .mv-break-txt + .mv-sumar { margin-left: auto; }
 
-/* El bloque es un rótulo de sección, no un aviso: va en gris. El ámbar
+/* El bloque es un rótulo de sección, no un aviso: va en gris. El rojo
    queda reservado para las dos cosas que sí hay que ver sin buscarlas —
    quién canta y dónde está el break. */
 .mv-bloque {
@@ -3107,7 +3109,7 @@ tr:hover .ens-x { opacity: .6; }
 
 /* El que ya pasó: se apaga entero, marcas de cambio incluidas. Durante
    la jam lo que importa es lo que falta, y un renglón tachado que
-   sigue gritando en ámbar compite con el que viene. */
+   sigue gritando en rojo compite con el que viene. */
 .tec-tabla tbody tr { cursor: pointer; }
 .tec-tabla tbody tr.pasado td { color: var(--txt-3); }
 .tec-tabla tbody tr.pasado .tec-tema { text-decoration: line-through; text-decoration-thickness: 1px; }
@@ -3247,23 +3249,23 @@ tr:hover .ens-x { opacity: .6; }
 .redes h2, .clips-todos h2 { margin: 0 0 4px; font-size: 22px; font-weight: 650; }
 /* Un bloque de otro color, igual en claro y en oscuro, para que no se
    confunda con la lista de todos los clips que viene abajo. */
-.redes:not(:empty) { margin-bottom: 48px; padding: 26px 26px 34px; border-radius: 18px; background: #46143a; color: #fff; }
+.redes:not(:empty) { margin-bottom: 48px; padding: 26px 26px 34px; border-radius: 18px; background: #4d0f07; color: #fff; }
 .redes-titulo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
 .redes-titulo > div:first-child { flex: 1 1 320px; }
-.redes-titulo p { margin: 0; max-width: 62ch; color: #edd5e5; }
+.redes-titulo p { margin: 0; max-width: 62ch; color: #f5d3c8; }
 .redes-botones { display: flex; flex-wrap: wrap; gap: 8px; }
-.redes-titulo .btn { background: none; border-color: #a9709a; color: #fff; }
-.redes-titulo .btn:hover, .redes-titulo .btn[aria-pressed="true"] { background: #64274f; }
-.redes :focus-visible { outline: 2px solid #ffc94d; outline-offset: 2px; }
+.redes-titulo .btn { background: none; border-color: #b8705a; color: #fff; }
+.redes-titulo .btn:hover, .redes-titulo .btn[aria-pressed="true"] { background: #701c0f; }
+.redes :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .redes-quedan {
   position: sticky; top: 10px; z-index: 5; width: fit-content; margin: 16px 0 20px;
-  padding: 7px 14px; border-radius: 18px; background: #ffc94d; color: #241d05; font-size: 14.5px; font-weight: 700;
+  padding: 7px 14px; border-radius: 18px; background: #fff; color: #120400; font-size: 14.5px; font-weight: 700;
 }
 .redes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 32px 20px; margin: 0; padding: 0; list-style: none; }
 .redes-grid li { min-width: 0; container-type: inline-size; font-size: 14px; line-height: 1.4; }
 .redes-grid b { display: block; font-size: 15px; font-weight: 600; }
-.redes-grid p { margin: 3px 0 0; color: #edd5e5; }
-.redes-grid .redes-votos { margin: 0 0 8px; color: #ffc94d; font-weight: 600; overflow-wrap: anywhere; }
+.redes-grid p { margin: 3px 0 0; color: #f5d3c8; }
+.redes-grid .redes-votos { margin: 0 0 8px; color: #ffb8a3; font-weight: 600; overflow-wrap: anywhere; }
 
 /* El teléfono. Las medidas van con su ancho (cqw), para que las esquinas
    queden en proporción en cualquier columna. */
@@ -3299,7 +3301,7 @@ tr:hover .ens-x { opacity: .6; }
   border: 1px solid #77727c; border-radius: 21px; background: none; color: #fff; font-size: 15px;
 }
 .redes .redes-votar:hover { background: #26262b; }
-.redes .redes-votar[aria-pressed="true"] { background: #ffc94d; border-color: #ffc94d; color: #241d05; font-weight: 700; }
+.redes .redes-votar[aria-pressed="true"] { background: #df441b; border-color: #df441b; color: #120400; font-weight: 700; }
 .redes-iconos svg { width: 24px; height: 24px; }
 .redes-cambiar svg { width: 19px; height: 19px; }
 
@@ -3309,7 +3311,7 @@ tr:hover .ens-x { opacity: .6; }
 .redes-post .redes-telefono { margin: 0; }
 .redes-post .redes-pantalla { padding-bottom: 4cqw; }
 .redes-cuentaig { display: flex; align-items: center; gap: 9px; padding: 10px 12px; font-size: 14px; }
-.redes-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #64274f; font-size: 17px; }
+.redes-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #701c0f; font-size: 17px; }
 .redes-marco { position: relative; }
 .redes-tira { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .redes-tira::-webkit-scrollbar { display: none; }
@@ -3334,7 +3336,7 @@ tr:hover .ens-x { opacity: .6; }
 .redes-corazon.puesto svg { fill: currentColor; }
 .redes-pie { min-height: 90px; padding: 0 13px; font-size: 14px; line-height: 1.4; }
 .redes-pie p { margin: 2px 0 0; color: #cfccd4; }
-.redes-post .redes-votos { margin: 8px 13px 0; color: #ffc94d; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.redes-post .redes-votos { margin: 8px 13px 0; color: #ffb8a3; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .clips-todos { margin-bottom: 18px; }
 .clips-todos p { margin: 0 0 4px; }
 .clips-yo { margin: 0; font-size: 13.5px; color: var(--txt-2); overflow-wrap: anywhere; }
@@ -3371,7 +3373,7 @@ tr:hover .ens-x { opacity: .6; }
 .clip-caja b { font-size: 14.5px; font-weight: 600; line-height: 1.25; }
 .clip-caja .cantante { margin: 0; font-size: 14px; line-height: 1.4; }
 .redes .cantante { margin: 0 0 4px; color: #fff; font-size: 14px; }
-.redes .clip-link { color: #ffc94d; }
+.redes .clip-link { color: #ffb8a3; }
 .clips-todos h2:focus { outline: none; }
 .clip-caja small { font-size: 12.5px; line-height: 1.4; color: var(--txt-2); }
 .clip-puntaje {
@@ -3380,7 +3382,7 @@ tr:hover .ens-x { opacity: .6; }
   font-size: 12px; font-weight: 700; line-height: 26px; text-align: center;
   background: rgba(10, 10, 14, .82); color: #e9e9f2;
 }
-.clip-puntaje.si { background: #ffc94d; color: #241d05; }
+.clip-puntaje.si { background: #df441b; color: #120400; }
 
 .clip-caja { position: relative; display: grid; align-content: start; }
 .clip-estrella {
@@ -3388,15 +3390,15 @@ tr:hover .ens-x { opacity: .6; }
   border: 0; border-radius: 50%; background: none; cursor: pointer;
   font-size: 22px; line-height: 1; color: var(--txt-3);
 }
-.clip-estrella[aria-pressed="true"] { color: #e0a100; }
+.clip-estrella[aria-pressed="true"] { color: var(--acc); }
 .clip-estrella:focus-visible { outline: 2px solid var(--acc); }
 .clip-caja .clip-estrella { position: absolute; top: 2px; left: 2px; color: #fff; text-shadow: 0 0 4px #000, 0 1px 2px #000; }
-.clip-caja .clip-estrella[aria-pressed="true"] { color: #ffc94d; }
+.clip-caja .clip-estrella[aria-pressed="true"] { color: #df441b; }
 .clip-modal .modal-head h3 { margin-right: 4px; }
 .clip-modal .modal-head .icon-btn { margin-left: auto; }
 .clip-falta {
   position: absolute; left: 6px; right: 6px; bottom: 6px; border: 0; font-family: inherit; cursor: pointer;
-  padding: 5px 6px; border-radius: 6px; background: #ffc94d; color: #241d05;
+  padding: 5px 6px; border-radius: 6px; background: #df441b; color: #120400;
   font-size: 12.5px; font-weight: 700; line-height: 1.2; text-align: center;
 }
 .clips-aviso {
