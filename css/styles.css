@@ -3252,24 +3252,63 @@ tr:hover .ens-x { opacity: .6; }
 .clips-pie { margin-top: 32px; font-size: 12.5px; }
 
 /* la selección para redes, para votar */
-.redes:not(:empty) { margin-bottom: 44px; }
 .redes h2, .clips-todos h2 { margin: 0 0 4px; font-size: 22px; font-weight: 650; }
+/* Un bloque de otro color, igual en claro y en oscuro, para que no se
+   confunda con la lista de todos los clips que viene abajo. */
+.redes:not(:empty) { margin-bottom: 48px; padding: 26px 26px 34px; border-radius: 18px; background: #46143a; color: #fff; }
 .redes-titulo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
 .redes-titulo > div { flex: 1 1 320px; }
-.redes-titulo p { margin: 0; max-width: 62ch; color: var(--txt-2); }
+.redes-titulo p { margin: 0; max-width: 62ch; color: #edd5e5; }
+.redes-titulo .btn { background: none; border-color: #a9709a; color: #fff; }
+.redes-titulo .btn:hover, .redes-titulo .btn[aria-pressed="true"] { background: #64274f; }
+.redes :focus-visible { outline: 2px solid #ffc94d; outline-offset: 2px; }
 .redes-quedan {
-  position: sticky; top: 10px; z-index: 5; width: fit-content; margin: 14px 0;
+  position: sticky; top: 10px; z-index: 5; width: fit-content; margin: 16px 0 20px;
   padding: 7px 14px; border-radius: 18px; background: #ffc94d; color: #241d05; font-size: 14.5px; font-weight: 700;
 }
-.redes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 26px 14px; margin: 0; padding: 0; list-style: none; }
-.redes-grid li { min-width: 0; font-size: 14px; line-height: 1.4; }
-.redes-grid video { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: var(--r-s); background: #000; }
-.redes-votar { width: 100%; min-height: 42px; justify-content: center; margin: 8px 0; font-size: 15px; }
-.redes-votar[aria-pressed="true"] { background: #ffc94d; border-color: #ffc94d; color: #241d05; font-weight: 700; }
-.redes-grid b { display: block; font-size: 16px; font-weight: 600; }
-.redes-grid span { color: var(--txt-2); }
-.redes-grid p { margin: 4px 0 0; color: var(--txt-2); }
-.redes-grid .redes-votos { margin: 0 0 8px; color: var(--txt); font-weight: 600; overflow-wrap: anywhere; }
+.redes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 32px 20px; margin: 0; padding: 0; list-style: none; }
+.redes-grid li { min-width: 0; container-type: inline-size; font-size: 14px; line-height: 1.4; }
+.redes-grid b { display: block; font-size: 15px; font-weight: 600; }
+.redes-grid p { margin: 3px 0 0; color: #edd5e5; }
+.redes-grid .redes-votos { margin: 0 0 8px; color: #ffc94d; font-weight: 600; overflow-wrap: anywhere; }
+
+/* El teléfono. Las medidas van con su ancho (cqw), para que las esquinas
+   queden en proporción en cualquier columna. */
+.redes-telefono {
+  margin-bottom: 12px; padding: 2.8cqw; border-radius: 15cqw; background: #0a0a0c;
+  box-shadow: 0 0 0 1.5px #8d8791, 0 12px 26px rgba(0, 0, 0, .38);
+}
+.redes-pantalla { position: relative; padding-top: 11cqw; border-radius: 12.2cqw; overflow: hidden; background: #000; }
+.redes-pantalla::before {
+  content: ""; position: absolute; top: 2.6cqw; left: 50%; width: 27cqw; height: 6.6cqw;
+  transform: translateX(-50%); border-radius: 4cqw; background: #1d1d21;
+}
+.redes-story { position: relative; border-radius: 4cqw; overflow: hidden; }
+.redes-story video { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #000; }
+.redes-story video:fullscreen { height: 100%; aspect-ratio: auto; object-fit: contain; }
+.redes-arriba {
+  position: absolute; inset: 0 0 auto; padding: 8px 40px 22px 10px; pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, .62), transparent); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.25;
+}
+.redes-avance { height: 2.5px; margin: 0 -30px 8px 0; border-radius: 2px; background: rgba(255, 255, 255, .38); overflow: hidden; }
+.redes-avance i { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+.redes-play, .redes-grande { position: absolute; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+.redes-play { inset: 0; display: grid; place-items: center; width: 100%; }
+.redes .redes-play:focus-visible { outline-offset: -4px; border-radius: 4cqw; }
+.redes-play span {
+  display: grid; place-items: center; width: 52px; height: 52px; padding-left: 4px; border-radius: 50%;
+  background: rgba(0, 0, 0, .5); font-size: 20px; font-variant-emoji: text;
+}
+.redes-story.andando .redes-play span { opacity: 0; }
+.redes-story.cargando .redes-play span { opacity: 1; animation: redes-late 1s ease-in-out infinite alternate; }
+@keyframes redes-late { to { opacity: .35; } }
+.redes-grande { top: 12px; right: 0; width: 42px; height: 42px; font-size: 20px; text-shadow: 0 1px 4px #000; }
+.redes .redes-votar {
+  display: flex; width: calc(100% - 8cqw); min-height: 42px; justify-content: center; margin: 3.5cqw auto 5cqw;
+  border: 1px solid #77727c; border-radius: 21px; background: none; color: #fff; font-size: 15px;
+}
+.redes .redes-votar:hover { background: #26262b; }
+.redes .redes-votar[aria-pressed="true"] { background: #ffc94d; border-color: #ffc94d; color: #241d05; font-weight: 700; }
 .clips-todos { margin-bottom: 18px; }
 .clips-todos p { margin: 0 0 4px; }
 .clips-yo { margin: 0; font-size: 13.5px; color: var(--txt-2); overflow-wrap: anywhere; }
@@ -3376,6 +3415,9 @@ tr:hover .ens-x { opacity: .6; }
   .clips-filtros label:first-child { grid-column: 1 / -1; }
   .clips-filtros input, .clips-filtros select { font-size: 16px; }
   .clips-grid, .redes-grid { grid-template-columns: 1fr 1fr; gap: 20px 10px; }
+  .redes:not(:empty) { margin-inline: -8px; padding: 20px 14px 28px; }
+  .redes-grid { gap: 28px 12px; }
+  .redes-quedan { top: calc(var(--tb) + 10px); }
   .clip-detalle { grid-template: "pregunta" "video" "panel" / minmax(0, 1fr); }
   .clip-pantalla { position: static; margin-bottom: 18px; }
   .clip-opciones select, .clip-detalle dd select, .clip-tema select, .clip-form select, .clip-form textarea, .clip-form input { font-size: 16px; }
