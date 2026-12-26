@@ -106,8 +106,8 @@ export function dialogoLinkClips(jam, filtros) {
 
     poner(clear(caja),
       h('div.method-hint', {},
-        h('b', {}, `Cualquiera con este link ve los clips de ${jam.nombre || 'esta jam'} y les da play, sin cuenta.`),
-        ' También puede marcar favoritos y corregir quién canta y qué canción es. Las correcciones las podés deshacer en cada clip. ',
+        h('b', {}, `Cualquiera con este link entra con su cuenta de Google y ve los clips de ${jam.nombre || 'esta jam'}.`),
+        ' Puede votar los que van a redes, marcar favoritos, proponer otros y corregir quién canta y qué canción es. Las correcciones las podés deshacer en cada clip. ',
         van.length
           ? `Se abre con estos filtros: ${van.join(', ')}. Quien lo abre puede sacarlos y ver todos los clips de esta jam.`
           : 'Se abre con todos los clips. Para mandarlo filtrado, elegí los filtros antes de compartir.'),

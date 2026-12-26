@@ -56,7 +56,7 @@ export function montarUsuario(slot) {
 
   const menu = h('div.umenu', { hidden: true },
     h('div.umenu-mail', {}, mail),
-    h('button.umenu-item', {
+    store.auth.conGoogle ? null : h('button.umenu-item', {
       onclick: () => { cerrar(); dialogoClave(); },
     }, 'Cambiar contraseña'),
     h('button.umenu-item.danger', {

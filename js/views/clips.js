@@ -5,17 +5,22 @@
    para encontrar los que sirven. Los que la IA no pudo resolver
    van marcados; se contestan y se corrigen en clip-ficha.js.
 
-   La misma pantalla se comparte con un link: ahí solo se corrige
-   quién canta y qué canción es, y se marcan favoritos.
+   Arriba va la selección que hizo la IA para redes, para votar
+   (clips-redes.js).
+
+   La misma pantalla se comparte con un link, que pide entrar con
+   Google: ahí se corrige solo quién canta y qué canción es.
    ============================================================ */
 
 import { store, norm } from '../store.js';
 import { h, clear, select, fechaLinda } from '../ui.js';
-import { cantanElTema, clipsDelLink, clipsLeidos, contarClips, cuantosClips, jamsConClips, porRevisar, temasDelShow, traerClips } from '../clips.js';
-import { abrirClip, cuantos, estrella, mayus, SIN, titulo } from './clip-ficha.js';
+import { bajarDeDrive, cantanElTema, clipsDelLink, clipsLeidos, contarClips, cuantosClips, jamsConClips, porRevisar, temasDelShow, traerClips } from '../clips.js';
+import { abrirClip, botonProponer, cuantos, estrella, mayus, SIN, titulo } from './clip-ficha.js';
 import { dialogoLinkClips } from './compartir-jam.js';
+import { seccionRedes } from './clips-redes.js';
+import { botonGoogle } from './login.js';
 
-const VACIO = { texto: '', canta: '', reel: '', mood: '', muestra: '', revision: '', favorito: '', orden: '' };
+const VACIO = { texto: '', canta: '', reel: '', mood: '', muestra: '', revision: '', favorito: '', propuesto: '', orden: '' };
 
 /* Afuera de la vista: si alguien edita una jam la pantalla se redibuja
    sola, y los filtros no tienen por qué perderse. */
@@ -51,7 +56,10 @@ function tarjeta(c, abrir, alMarcar) {
     h('b', {}, titulo(c)),
     c.tambien.length ? h('small', {}, 'con ' + c.tambien.join(', ')) : null,
     h('small', {}, c.mood.join(', '))),
-  estrella(c, alMarcar));
+  estrella(c, alMarcar),
+  h('div.clip-acciones', {},
+    h('a', { href: bajarDeDrive(c), target: '_blank', rel: 'noopener', 'aria-label': `Bajar el clip ${c.archivo}` }, 'Bajar'),
+    botonProponer(c, 'clip-proponer', alMarcar)));
 }
 
 /* ---------- la pantalla ---------- */
@@ -87,17 +95,32 @@ export function vistaClips(jamId, cabecera = null) {
   }
   if (deQueJam !== jamId) { filtros = { ...VACIO }; deQueJam = jamId; }
   return pantalla({
-    jam, leidos: clipsLeidos(jamId), traer: () => traerClips(jamId),
+    jam, jamId, leidos: clipsLeidos(jamId), traer: () => traerClips(jamId),
     cabecera: cabecera || h('div.titulo-jam', {},
       h('a.btn.sm.ghost', { href: '#/jams/' + jam.id }, '← La jam'),
       h('h1', {}, 'Clips de ' + (jam.nombre || 'la jam'))),
   });
 }
 
-/** Lo que abre el link compartido: sin cuenta, con los filtros que traía
-    puestos. */
-export async function vistaClipsDelLink(token, puestos) {
-  const datos = await clipsDelLink(token);
+/** La puerta del link: hace falta una cuenta, para saber quién votó qué. */
+function puertaDelLink(auth) {
+  document.title = 'Clips de la JAM';
+  const aviso = h('p.login-aviso', { role: 'alert' });
+  return h('div.login', {}, h('div.login-caja', {},
+    h('div.login-logo', {}, '🎬'),
+    h('h1', {}, 'Clips de la JAM'),
+    h('p.login-sub', {}, 'Entrá para ver los videos y votar los que van a redes.'),
+    botonGoogle(auth, e => { aviso.textContent = e.message; }),
+    aviso,
+    h('p.dim', {}, 'La banda ve tu nombre, tu mail y qué votaste.')));
+}
+
+/** Lo que abre el link compartido, con los filtros que traía puestos. */
+export async function vistaClipsDelLink(token, puestos, auth) {
+  if (!auth.haySesion) return puertaDelLink(auth);
+  let datos;
+  try { datos = await clipsDelLink(token, auth); }
+  catch (e) { if (e.sesion) return puertaDelLink(auth); throw e; }
   if (!datos) {
     return h('div.empty', { style: { maxWidth: '460px', margin: '14vh auto 0' } }, h('b', {}, 'Este link ya no sirve'),
       h('div', {}, 'O lo cortaron, o está mal copiado. Pedile uno nuevo a alguien de la banda.'));
@@ -106,7 +129,8 @@ export async function vistaClipsDelLink(token, puestos) {
   document.title = titulo;
   filtros = { ...VACIO };
   for (const [k, v] of new URLSearchParams(puestos)) if (k in VACIO && k !== 'revision') filtros[k] = v;
-  return pantalla({ jam: datos.jam, leidos: datos.clips, porLink: true, cabecera: h('h1', {}, titulo) });
+  return pantalla({ jam: datos.jam, jamId: datos.jamId, leidos: datos.clips, porLink: true, cabecera: h('h1', {}, titulo),
+    salir: h('p.clips-yo', {}, auth.email, h('button.clip-link', { onclick: () => { auth.cerrarSesion(); location.reload(); } }, 'Salir')) });
 }
 
 /**
@@ -116,8 +140,9 @@ export async function vistaClipsDelLink(token, puestos) {
  * @param {object[]} o.leidos    los clips, si ya están
  * @param {Function} o.traer     cómo pedirlos si no
  * @param {boolean}  o.porLink   entró por el link
+ * @param {Node}     o.salir     con qué cuenta entró y cómo salir, si es por el link
  */
-function pantalla({ jam, cabecera, leidos, traer: pedir, porLink = false }) {
+function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false, salir = null }) {
   const cuenta = h('p.sub', {}, [jam.fecha && fechaLinda(jam.fecha), 'Trayendo los clips…'].filter(Boolean).join(' · '));
   const cuerpo = h('div');
 
@@ -146,6 +171,7 @@ function pantalla({ jam, cabecera, leidos, traer: pedir, porLink = false }) {
         && (!f.mood || c.mood.includes(f.mood)) && (!f.muestra || c.muestra === f.muestra)
         && (!f.revision || (f.revision === 'falta' ? porRevisar(c) : !!c.revisado_en))
         && (!f.favorito || (f.favorito === 'míos' ? c.mio : c.favoritos))
+        && (!f.propuesto || (f.propuesto === 'míos' ? c.propuse : c.propuestas))
         && palabras.every(p => textos.get(c).includes(p)));
       const campo = { reel: 'puntaje', favoritos: 'favoritos' }[f.orden];
       if (campo) lista.sort((a, b) => b[campo] - a[campo] || a.orden - b.orden);
@@ -172,7 +198,7 @@ function pantalla({ jam, cabecera, leidos, traer: pedir, porLink = false }) {
           h('span', {}, [cantanElTema(g[0].tema, temas).join(', '), cuantos(g.length)].filter(Boolean).join(' · '))),
         h('div.clips-grid', {}, g.map(c => tarjeta(c, () => abrirClip({
           jam, clips, lista: enPantalla, i: enPantalla.indexOf(c), porLink, alCambiar }),
-        () => { if (filtros.favorito) pintar(); }))))));
+        () => { if (filtros.favorito || filtros.propuesto) pintar(); }))))));
     }
 
     const elegir = (clave, nombre, ops) => {
@@ -196,6 +222,8 @@ function pantalla({ jam, cabecera, leidos, traer: pedir, porLink = false }) {
         { value: 'corregido', label: `Corregidos (${clips.filter(c => c.revisado_en).length})` }]),
       elegir('favorito', 'Favoritos', [{ value: '', label: 'Todos' },
         { value: 'míos', label: '★ Mis favoritos' }, { value: 'sí', label: 'De todos' }]),
+      elegir('propuesto', 'Para redes', [{ value: '', label: 'Todos' },
+        { value: 'sí', label: 'Propuestos' }, { value: 'míos', label: 'Los que propuse' }]),
       elegir('orden', 'Orden', [{ value: '', label: 'Orden del show' }, { value: 'reel', label: 'Mejor puntaje de reel' },
         { value: 'favoritos', label: 'Más favoritos' }]),
       h('button.btn', { onclick: e => {
@@ -228,7 +256,12 @@ function pantalla({ jam, cabecera, leidos, traer: pedir, porLink = false }) {
 
   return h('div.clips', {},
     h('div.page-head', {},
-      h('div', {}, cabecera, cuenta),
-      porLink ? null : h('button.btn', { onclick: () => dialogoLinkClips(jam, filtros) }, '🔗 Compartir')),
+      h('div', {}, cabecera),
+      porLink ? salir : h('button.btn', { onclick: () => dialogoLinkClips(jam, filtros) }, '🔗 Compartir')),
+    seccionRedes(jamId),
+    h('div.clips-todos', {},
+      h('h2', {}, 'Todos los clips'),
+      cuenta,
+      h('p.dim', {}, 'Los videos enteros, como salieron de la cámara. Marcá favoritos sin límite, bajalos o proponé otros para redes.')),
     cuerpo);
 }

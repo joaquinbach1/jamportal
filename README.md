@@ -16,8 +16,9 @@ push a `main`, así que no hay que correr nada a mano.
 cuenta de Vercel. Sirve para probar sin tocar el que usa la banda; hay que
 desplegarlo a mano con `vercel deploy --prod`.
 
-Entrar es con el mail: llega un link y listo, no hay contraseña. Solo entran los
-que están en la tabla `miembro` — ver *Quién puede entrar*, más abajo.
+Se entra con Google, o con mail y contraseña. Solo ven la app los que están en la
+tabla `miembro` — ver *Quién puede entrar*, más abajo. Quien abre un link de Clips
+también entra con su cuenta, y ve solo los clips de esa jam.
 
 Si aparece una URL nueva, hay que agregarla a **Authentication → URL
 Configuration → Redirect URLs** en Supabase, o el link del mail no vuelve a la
@@ -41,7 +42,7 @@ data/seed.json        el repertorio convertido (temas, cantantes, jams históric
 data/descartados.json el banco de repertorio que nunca se tocó, archivado
 js/store.js           capa de datos — lo único que toca el almacenamiento
 js/config.js          a qué proyecto de Supabase apunta la app
-js/auth.js            entrar con magic link (sin SDK)
+js/auth.js            entrar con Google (Auth0), contraseña o magic link (sin SDK)
 js/realtime.js        websocket con Supabase Realtime (protocolo Phoenix a mano)
 js/drivers/postgres.js  driver de la base compartida (REST de Supabase, sin SDK)
 db/                   el esquema SQL: tablas, vistas y funciones
@@ -59,6 +60,7 @@ js/librito.js         La Portal Jam Band (#/librito): se lee sin cuenta. Textos 
 js/librito/           el libro en 3D: qué va en cada hoja, la estética de cada jam (mundos.js), las fiestas (navidad.js) y cómo se pasa (usa vendor/three.js)
 js/clips.js           los videos de cada jam (tabla `clip`, db/30): solo para la banda
 js/views/clip-ficha.js un clip: el video, quién canta si falta, y corregir la ficha (db/31)
+js/views/clips-redes.js la selección de la IA para redes: play y 10 votos por persona (db/36)
 js/views/clips.js     la galería de clips de una jam, con filtros (#/jams/:id/clips, #/clips desde el menú, y #/c/:token para compartir, db/33 y db/35)
 js/views/movil.js     la jam en el celular: un renglón por tema y el horario
 js/views/             una vista por pantalla
@@ -73,6 +75,7 @@ scripts/probar-imports.py     comprueba que los imports entre módulos resuelvan
 scripts/revisar-sw.py         que sw.js liste todos los módulos (se quedó vieja una vez)
 scripts/probar-duracion.mjs   la cuenta del horario de la jam, sin navegador
 scripts/subir-clips.py        carga los clips de una jam y sus miniaturas
+scripts/subir-redes.py        carga la selección para redes de una jam (db/36)
 scripts/traer-anios.py        completa el año de cada tema desde iTunes
 scripts/traer-duraciones.py   completa la duración de cada tema desde iTunes
 ```
@@ -704,6 +707,14 @@ Tres cosas que no se pueden hacer por SQL:
    contra `smtp.resend.com:587`, con remitente `jam@emails.portalbosque.org`, y
    el límite subido a 50/hora. Con contraseña igual no se manda ningún mail: eso
    solo importa para el link de emergencia.
+
+4. **Entrar con Google va por Auth0**, no por el provider de Google de Supabase.
+   Hacen falta tres cosas: la aplicación de Auth0 (tipo SPA) con la dirección de la
+   app permitida, una Action de post-login que le ponga `role: authenticated` al ID
+   token **solo a esa aplicación** y con el mail verificado, y ese Auth0 agregado en
+   *Authentication → Third-Party Auth*. El dominio y el Client ID van en
+   `js/config.js`. La base vuelve a pedir el `role` y el mail verificado en
+   `mi_email()` (db/36), porque Supabase acepta cualquier token de ese Auth0.
 
 Los passkeys no sirven como única puerta: Supabase exige estar logueado para
 registrar uno, así que hace falta otra forma de entrar primero.

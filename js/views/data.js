@@ -99,7 +99,7 @@ function tarjetaNube() {
     store.email
       ? h('div.nube-sesion', {},
           h('span', {}, 'Entraste como ', h('b', {}, store.email)),
-          h('button.btn.xs.ghost', { onclick: dialogoClave }, 'Cambiar contraseña'),
+          store.auth.conGoogle ? null : h('button.btn.xs.ghost', { onclick: dialogoClave }, 'Cambiar contraseña'),
           h('button.btn.xs.ghost', {
             onclick: async () => {
               if (await confirmar('Cerrás la sesión en este navegador. Para volver a entrar vas a necesitar tu contraseña.',

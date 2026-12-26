@@ -218,11 +218,15 @@ export class PostgresDriver {
   /* ---------- los clips ---------- */
   async clipsDe(jamId) {
     const res = await fetch(
-      `${this.url}/rest/v1/clip?select=*,clip_favorito(quien)&jam_id=eq.${encodeURIComponent(jamId)}&order=orden`,
+      `${this.url}/rest/v1/clip?select=*,clip_favorito(quien),clip_propuesto(quien,nombre)`
+      + `&jam_id=eq.${encodeURIComponent(jamId)}&order=orden`,
       { headers: await this.cabeceras() });
     if (!res.ok) throw new Error(`Supabase ${res.status}`);
-    /* De los favoritos la base manda solo los propios (db/34). */
-    return (await res.json()).map(({ clip_favorito: mios, ...c }) => ({ ...c, mio: !!mios?.length }));
+    const yo = (this.auth?.email || '').toLowerCase();
+    /* De los favoritos la base manda solo los propios (db/34); de las
+       propuestas, todas, con quién fue (db/36). */
+    return (await res.json()).map(({ clip_favorito: mios, clip_propuesto: p, ...c }) => ({
+      ...c, mio: !!mios?.length, proponen: p, propuestas: p.length, propuse: p.some(x => x.quien === yo) }));
   }
 
   /** Corrige la ficha de un clip y devuelve cómo quedó. Con `cambios` en
@@ -232,6 +236,9 @@ export class PostgresDriver {
   }
 
   marcarFavorito(id, si)       { return this.rpc('marcar_favorito', { p_id: id, p_si: si }); }
+  proponerClip(id, si)         { return this.rpc('proponer_clip', { p_id: id, p_si: si }); }
+  votarClip(id, si)            { return this.rpc('votar_clip', { p_id: id, p_si: si }); }
+  clipsParaRedes(jamId)        { return this.rpc('clips_para_redes', { p_jam: jamId }); }
 
   /** El bucket es privado: cada miniatura se pide con una dirección que
       vence. @returns {Promise<Map<string, string>>} camino → dirección */

@@ -222,7 +222,8 @@ alHaberCambiosAjenos(() => {
   const escribiendo = document.activeElement &&
     /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
   const enModal = !!document.querySelector('.modal-back');
-  if (escribiendo || enModal) { toast('Hay cambios de otro dispositivo — se aplican al terminar'); return; }
+  const mirando = $$('video').some(v => !v.paused);
+  if (escribiendo || enModal || mirando) { toast('Hay cambios de otro dispositivo — se aplican al terminar'); return; }
   toast('Actualizado desde otro dispositivo');
   render(true);
 });
@@ -289,6 +290,12 @@ iniciarTema();
 $('#temaSlot').appendChild(botonTema(h));
 
 (async function main() {
+  /* De vuelta de Google el token viene en el hash, en el lugar de la
+     pantalla de donde salió: se guarda y se la repone. */
+  const auth = await store.prepararAuth();
+  const vuelta = auth && await auth.volverDeGoogle();
+  if (vuelta && vuelta.error) toast('No se pudo entrar con Google: ' + vuelta.error, 'err');
+
   /* ============================================================
      El link de letras compartido va antes que todo: se lleva la
      lista y las letras adentro del hash, así que no necesita
@@ -335,14 +342,15 @@ $('#temaSlot').appendChild(botonTema(h));
     return;
   }
 
-  /* El link de los clips de una jam: solo ver, también sin cuenta. */
+  /* El link de los clips de una jam: pide entrar, pero no hace falta ser
+     de la banda. */
   const clips = location.hash.match(/^#\/c\/([^/?]+)(?:\?(.*))?$/);
   if (clips) {
     rutaActual = location.hash.slice(1);
     document.body.classList.add('modo-compartido');
     window.addEventListener('hashchange', () => location.reload());
     try {
-      const vista = await vistaClipsDelLink(clips[1], clips[2] || '');
+      const vista = await vistaClipsDelLink(clips[1], clips[2] || '', auth);
       clear(view).appendChild(vista);
     } catch (e) {
       console.error(e);

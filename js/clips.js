@@ -5,19 +5,22 @@
    pantalla. Al arrancar se pide nada más que cuántos tiene cada
    jam, para la grilla, y la lista entera recién al abrirla.
 
-   Son de la banda. Afuera se ven solo con el link de Clips
-   (db/33), que es de una jam y solo deja corregir
-   quién canta y qué canción es, y marcar favoritos (db/35).
+   Son de la banda. Afuera se ven solo con el link de Clips (db/33),
+   que es de una jam y pide entrar con Google: deja votar, marcar
+   favoritos, proponer, y corregir quién canta y qué canción es.
+
+   La selección para redes es otra lista (db/36): pedacitos cortados,
+   con un tope de votos por persona.
    ============================================================ */
 
 import { store, norm } from './store.js';
-import { PublicoDriver } from './drivers/publico.js';
+import { PostgresDriver } from './drivers/postgres.js';
 
 const FIRMA_SEG = 6 * 3600;      // lo que dura el permiso de cada miniatura
-const CLAVE_LINK = 'jamportal.clips-link';
 const FRESCO_MS = 3600 * 1000;   // pasado esto se vuelve a pedir la lista
 
-let delLink = null;              // { driver, nombres } si se entró por el link
+let delLink = null;              // { driver, token, nombres } si se entró por el link
+const driver = () => (delLink ? delLink.driver : store.driver);
 let cuentas = {};
 const listas = new Map();        // jamId → { cuando, clips }
 
@@ -42,7 +45,7 @@ export function clipsLeidos(jamId) {
 }
 
 export async function traerClips(jamId) {
-  if (delLink) return (await clipsDelLink(delLink.driver.token)).clips;
+  if (delLink) return (await clipsDelLink(delLink.token)).clips;
   const clips = await store.driver.clipsDe(jamId);
   const fotos = await store.driver.firmarMiniaturas(clips.map(c => c.miniatura).filter(Boolean), FIRMA_SEG)
     .catch(e => { console.warn('Clips sin miniatura:', e.message); return new Map(); });
@@ -59,7 +62,7 @@ export const porRevisar = c => c.estado === 'sin identificar' || c.estado === 'd
 export async function corregirClip(clip, cambios) {
   Object.assign(clip, delLink
     ? await delLink.driver.rpc('corregir_clip_publico', {
-      t: delLink.driver.token, p_id: clip.id, p_cambios: cambios, p_visto: clip.revisado_en || null })
+      t: delLink.token, p_id: clip.id, p_cambios: cambios, p_visto: clip.revisado_en || null })
     : await store.driver.corregirClip(clip.id, cambios, clip.revisado_en));
 }
 
@@ -67,31 +70,38 @@ export async function corregirClip(clip, cambios) {
     y, si no se pudo guardar, vuelve a como estaba. */
 export async function marcarFavorito(clip, si) {
   clip.mio = si;
-  try { clip.favoritos = await (delLink ? marcarPorLink(clip.id, si) : store.driver.marcarFavorito(clip.id, si)); }
+  try { clip.favoritos = await driver().marcarFavorito(clip.id, si); }
   catch (e) { clip.mio = !si; throw e; }
 }
 
-/* Sin cuenta, el navegador se acuerda de quién es (un uuid al azar) y de
-   lo que marcó. Si no deja guardar, dura hasta cerrar la página. */
-let enElLink = null;             // { yo, mios: [clipId] }
-function misMarcas() {
-  if (!enElLink) {
-    try { enElLink = JSON.parse(localStorage.getItem(CLAVE_LINK)); } catch { /* sin permiso */ }
-    enElLink ||= { yo: crypto.randomUUID(), mios: [] };
+/** Lo propone para redes, o retira la propuesta. */
+export async function proponerClip(clip, si) {
+  clip.propuestas = await driver().proponerClip(clip.id, si);
+  clip.propuse = si;
+  if (clip.proponen) {
+    const yo = driver().auth.email.toLowerCase();
+    clip.proponen = clip.proponen.filter(p => p.quien !== yo).concat(si ? { quien: yo, nombre: '' } : []);
   }
-  return enElLink;
 }
 
-async function marcarPorLink(id, si) {
-  const m = misMarcas();
-  const guardar = () => {
-    try { localStorage.setItem(CLAVE_LINK, JSON.stringify(m)); } catch { /* sin permiso o sin espacio */ }
-  };
-  guardar();                     // el uuid primero: si se perdiera, contaría dos veces
-  const n = await delLink.driver.rpc('marcar_favorito_publico', { t: delLink.driver.token, p_id: id, p_yo: m.yo, p_si: si });
-  m.mios = m.mios.filter(x => x !== id).concat(si ? id : []);
-  guardar();
-  return n;
+/* ---------- la selección para redes ---------- */
+export const VOTOS = 10;         // el tope de verdad está en la base (db/36)
+
+/** Los pedacitos que eligió la IA, con el video listo para dar play. */
+export async function traerParaRedes(jamId) {
+  const lista = await driver().clipsParaRedes(jamId);
+  const firmas = await driver().firmarMiniaturas(lista.flatMap(c => [c.video, c.foto]).filter(Boolean), FIRMA_SEG);
+  for (const c of lista) { c.verVideo = firmas.get(c.video) || ''; c.verFoto = firmas.get(c.foto) || ''; }
+  return lista;
+}
+
+export async function votarClip(c, si) {
+  await driver().votarClip(c.id, si);
+  c.mio = si;
+  if (c.votaron) {
+    const yo = driver().auth.email.toLowerCase();
+    c.votaron = c.votaron.filter(v => v.mail !== yo).concat(si ? { mail: yo, nombre: '' } : []);
+  }
 }
 
 /** Los nombres para elegir quién canta. */
@@ -147,18 +157,18 @@ export function linkDeClips(token, filtros) {
   return `${location.origin}/#/c/${token}${puestos ? '?' + puestos : ''}`;
 }
 
-/** Lo que ve quien abre el link. @returns {Promise<{jam, clips}|null>} null si lo cortaron */
-export async function clipsDelLink(token) {
-  const driver = new PublicoDriver({ ...store.configNube(), token });
-  const datos = await driver.rpc('clips_publicos', { t: token });
-  if (datos) delLink = { driver, nombres: datos.nombres };
-  /* La miniatura nuestra es privada; la de Drive se ve igual que el video. */
-  for (const c of datos ? datos.clips : []) {
-    c.foto = `https://drive.google.com/thumbnail?id=${encodeURIComponent(c.id)}&sz=w400`;
-    c.mio = misMarcas().mios.includes(c.id);
-  }
-  return datos;
+/** Lo que ve quien abre el link. La base lo anota, y desde ahí puede pedir
+    los videos de esa jam. @returns {Promise<{jam, jamId, clips}|null>} null si lo cortaron */
+export async function clipsDelLink(token, auth = delLink.driver.auth) {
+  const d = new PostgresDriver({ ...store.configNube(), auth });
+  const datos = await d.rpc('clips_del_link', { t: token });
+  if (!datos) return null;
+  delLink = { driver: d, token, nombres: datos.nombres };
+  /* La miniatura de Drive se ve igual que el video. */
+  for (const c of datos.clips) c.foto = `https://drive.google.com/thumbnail?id=${encodeURIComponent(c.id)}&sz=w400`;
+  return { ...datos, jamId: datos.jam_id };
 }
 
 export const enDrive = c => `https://drive.google.com/file/d/${encodeURIComponent(c.id)}/view`;
 export const paraVerAca = c => `https://drive.google.com/file/d/${encodeURIComponent(c.id)}/preview`;
+export const bajarDeDrive = c => `https://drive.google.com/uc?export=download&id=${encodeURIComponent(c.id)}`;

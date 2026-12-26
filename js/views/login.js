@@ -4,7 +4,7 @@
    Aparece cuando no hay sesión, que es lo mismo que decir siempre
    que haga falta: la app no tiene otro lado de dónde sacar datos.
 
-   Se entra con mail y contraseña. El magic link queda abajo,
+   Se entra con Google, o con mail y contraseña. El magic link queda abajo,
    como salida para quien se la olvidó: depende de que lleguen
    mails, que con el SMTP incluido de Supabase son dos por hora.
 
@@ -36,9 +36,9 @@ export async function vistaLogin(donde, alEntrar) {
   const clave = h('input.login-mail', {
     type: 'password', placeholder: 'contraseña', autocomplete: 'current-password',
   });
-  const boton = h('button.btn.primary', {}, 'Entrar');
+  const boton = h('button.btn', {}, 'Entrar');
   const aviso = h('div.login-aviso');
-  const sub = h('p.login-sub', {}, 'Entrá con tu mail y tu contraseña.');
+  const sub = h('p.login-sub');
   let modo = 'entrar';   // 'entrar' | 'registro'
   const cambiarModo = h('button.btn.xs.ghost');
 
@@ -125,7 +125,7 @@ export async function vistaLogin(donde, alEntrar) {
     clear(sub);
     sub.append(registro
       ? 'Elegí tu contraseña. Te vamos a mandar un mail para confirmar.'
-      : 'Entrá con tu mail y tu contraseña.');
+      : 'O con tu mail y tu contraseña.');
     clear(cambiarModo);
     cambiarModo.append(registro ? '← Ya tengo cuenta' : '¿Primera vez? Creá tu cuenta');
     decir('');
@@ -144,6 +144,7 @@ export async function vistaLogin(donde, alEntrar) {
     h('div.login-caja', {},
       h('div.login-logo', {}, '🎸'),
       h('h1', {}, 'JAM PORTAL'),
+      botonGoogle(auth, e => decir(e.message, 'err')),
       sub,
       h('div.login-campos', {}, email, clave, boton),
       aviso,
@@ -163,6 +164,16 @@ export async function vistaLogin(donde, alEntrar) {
   }
 
   email.focus();
+}
+
+/** @param {function} alFallar recibe el error si no se pudo ni empezar */
+export function botonGoogle(auth, alFallar) {
+  const b = h('button.btn.primary.login-google', { onclick: async () => {
+    b.disabled = true;
+    try { await auth.entrarConGoogle(); }
+    catch (e) { console.error(e); b.disabled = false; alFallar(e); }
+  } }, 'Entrar con Google');
+  return b;
 }
 
 /** ¿Hay que mostrar la puerta? */

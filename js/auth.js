@@ -1,13 +1,16 @@
 /* ============================================================
    auth.js — entrar
    ------------------------------------------------------------
-   Dos caminos. El principal es con contraseña: no depende de que
-   lleguen mails, que con el SMTP incluido de Supabase son dos por
-   hora y se agotan enseguida.
+   Tres caminos. Con Google, a través de Auth0: Supabase acepta el
+   token de Auth0 como propio (Authentication → Third-Party Auth) y
+   la base mira el mail igual que en los otros dos.
 
-   El otro es el magic link, que queda como salida de emergencia
-   para quien se olvidó la clave. Sirve solo si el Email provider
-   está prendido y hay cupo.
+   Con contraseña: no depende de que lleguen mails, que con el SMTP
+   incluido de Supabase son dos por hora y se agotan enseguida.
+
+   El magic link queda como salida de emergencia para quien se
+   olvidó la clave. Sirve solo si el Email provider está prendido y
+   hay cupo.
 
    Habla con la API de auth por fetch, sin SDK, igual que el
    driver. Guarda la sesión en localStorage y renueva el token
@@ -18,7 +21,10 @@
    de que arranque el router, y hay que dejar la URL limpia.
    ============================================================ */
 
+import { AUTH0 } from './config.js';
+
 const KEY_SESION = 'jamportal.sesion';
+const KEY_VOLVER = 'jamportal.volver';   // lo que hay que recordar mientras se va a Google
 const MARGEN_MS = 60_000;   // renovamos un minuto antes de que venza
 
 export class Auth {
@@ -65,6 +71,64 @@ export class Auth {
       email: (d.user && d.user.email) || emailDelJwt(d.access_token),
     });
     return this.sesion;
+  }
+
+  /** ¿Entró con Google? Esas cuentas no tienen contraseña acá. */
+  get conGoogle() { return !!(this.sesion && this.sesion.via === 'auth0'); }
+
+  /**
+   * Entra con Google. Se va de la página y vuelve con un código en la
+   * dirección, que `volverDeGoogle` cambia por la sesión (PKCE, sin
+   * secreto). `prompt=login` es para que después de "Salir" se pueda
+   * entrar con otra cuenta.
+   */
+  async entrarConGoogle() {
+    if (!AUTH0.dominio || !AUTH0.clientId) {
+      throw new Error('Entrar con Google todavía no está habilitado.');
+    }
+    const verificador = azar(), estado = azar();
+    const huella = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verificador));
+    sessionStorage.setItem(KEY_VOLVER, JSON.stringify({ hash: location.hash, verificador, estado }));
+    location.assign(`https://${AUTH0.dominio}/authorize?` + new URLSearchParams({
+      response_type: 'code',
+      client_id: AUTH0.clientId,
+      redirect_uri: location.origin + '/',
+      scope: 'openid profile email offline_access',
+      connection: 'google-oauth2',
+      prompt: 'login',
+      state: estado,
+      code_challenge: base64url(new Uint8Array(huella)),
+      code_challenge_method: 'S256',
+    }));
+  }
+
+  /**
+   * De vuelta de Google: guarda la sesión y repone la pantalla donde
+   * estaba. Va antes de mirar la dirección para cualquier otra cosa.
+   * @returns {Promise<null | {ok: true} | {error: string}>}
+   */
+  async volverDeGoogle() {
+    const p = new URLSearchParams(location.search);
+    if (!p.has('state') || !(p.has('code') || p.has('error'))) return null;
+    let ida = null;
+    try { ida = JSON.parse(sessionStorage.getItem(KEY_VOLVER)); } catch { /* no salió de acá */ }
+    if (!ida || ida.estado !== p.get('state')) return null;
+
+    sessionStorage.removeItem(KEY_VOLVER);
+    history.replaceState(null, '', location.pathname + ida.hash);
+    if (p.get('error')) return { error: p.get('error_description') || p.get('error') };
+    try {
+      const res = await pedirAuth0('token', {
+        grant_type: 'authorization_code',
+        code: p.get('code'),
+        code_verifier: ida.verificador,
+        redirect_uri: location.origin + '/',
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) return { error: d.error_description || `Auth0 ${res.status}` };
+      guardar(this.sesion = sesionDeAuth0(d));
+      return { ok: true };
+    } catch (e) { return { error: e.message }; }
   }
 
   /**
@@ -205,19 +269,22 @@ export class Auth {
       if (Date.now() < this.sesion.expira - MARGEN_MS) return this.sesion.access_token;
     }
 
-    const res = await fetch(`${this.url}/auth/v1/token?grant_type=refresh_token`, {
-      method: 'POST',
-      headers: { apikey: this.key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: this.sesion.refresh_token }),
-    });
+    const { via, refresh_token } = this.sesion;
+    const res = via === 'auth0'
+      ? await pedirAuth0('token', { grant_type: 'refresh_token', refresh_token })
+      : await fetch(`${this.url}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { apikey: this.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token }),
+      });
 
     if (!res.ok) {
-      /* Un 429 o un 5xx no es "la sesión venció": es Supabase con un mal
+      /* Un 429 o un 5xx no es "la sesión venció": es el servidor con un mal
          momento. Borrar la sesión acá obligaba a entrar de nuevo por un
          problema pasajero; se cuenta como problema de red y el sondeo
          reintenta solo. */
       if (res.status === 429 || res.status >= 500) {
-        throw new Error(`Supabase no pudo renovar la sesión (${res.status})`);
+        throw new Error(`No se pudo renovar la sesión (${res.status})`);
       }
       /* Rechazo definitivo. Antes de rendirse, una última mirada: si otra
          pestaña ganó la carrera de la rotación, su sesión es la buena. */
@@ -232,7 +299,7 @@ export class Auth {
       throw e;
     }
     const d = await res.json();
-    guardar(this.sesion = {
+    guardar(this.sesion = via === 'auth0' ? sesionDeAuth0(d, refresh_token) : {
       access_token: d.access_token,
       refresh_token: d.refresh_token,
       expira: Date.now() + (d.expires_in || 3600) * 1000,
@@ -244,10 +311,10 @@ export class Auth {
   cerrarSesion() {
     if (this.sesion) {
       // best effort: si falla, igual borramos la sesión de este navegador
-      fetch(`${this.url}/auth/v1/logout`, {
+      (this.conGoogle ? pedirAuth0('revoke', { token: this.sesion.refresh_token }) : fetch(`${this.url}/auth/v1/logout`, {
         method: 'POST',
         headers: { apikey: this.key, Authorization: `Bearer ${this.sesion.access_token}` },
-      }).catch(() => {});
+      })).catch(() => {});
     }
     this.sesion = null;
     localStorage.removeItem(KEY_SESION);
@@ -262,13 +329,43 @@ function leer() {
 
 function guardar(s) { localStorage.setItem(KEY_SESION, JSON.stringify(s)); }
 
-/** Saca el mail del payload del JWT. No valida nada: eso lo hace la base. */
-function emailDelJwt(jwt) {
+/** Lo que dice el JWT. No valida nada: eso lo hace la base. */
+function cargaDelJwt(jwt) {
   try {
     const carga = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(decodeURIComponent(escape(atob(carga)))).email || '';
-  } catch { return ''; }
+    return JSON.parse(decodeURIComponent(escape(atob(carga))));
+  } catch { return {}; }
 }
+
+function emailDelJwt(jwt) { return cargaDelJwt(jwt).email || ''; }
+
+/**
+ * A la base le va el ID token, no el access token: es el que trae el
+ * mail y el `role` que Supabase necesita.
+ */
+function sesionDeAuth0(d, refreshDeAntes) {
+  const carga = cargaDelJwt(d.id_token);
+  return {
+    via: 'auth0',
+    access_token: d.id_token,
+    refresh_token: d.refresh_token || refreshDeAntes,
+    expira: carga.exp * 1000,
+    email: carga.email || '',
+  };
+}
+
+function pedirAuth0(que, datos) {
+  return fetch(`https://${AUTH0.dominio}/oauth/${que}`, {
+    method: 'POST',
+    body: new URLSearchParams({ client_id: AUTH0.clientId, ...datos }),
+  });
+}
+
+function base64url(bytes) {
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function azar() { return base64url(crypto.getRandomValues(new Uint8Array(32))); }
 
 /** Saca el token de la URL sin dejar una entrada en el historial. */
 function limpiarHash() {

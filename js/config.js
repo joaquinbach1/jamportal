@@ -24,3 +24,9 @@ export const NUBE = {
    developer.spotify.com/dashboard, con Redirect URI
    https://jamportal.vercel.app/spotify-callback */
 export const SPOTIFY_CLIENT_ID = '152653760f7c464ab996b4dc7a3c9707';
+
+/* Entrar con Google, a través de Auth0 (js/auth.js). Los dos datos son
+   públicos: es una aplicación de navegador, con PKCE y sin secreto. El
+   mismo dominio tiene que estar en Supabase → Authentication →
+   Third-Party Auth. */
+export const AUTH0 = { dominio: '', clientId: '' };

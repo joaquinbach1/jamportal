@@ -11,7 +11,7 @@
    ============================================================ */
 
 import { h, clear, confirmar, modal, field, input, nombreDeMail, personPicker, select, toast } from '../ui.js';
-import { cantanElTema, corregirClip, enDrive, gente, marcarFavorito, paraVerAca, porRevisar, quienesPueden, temasDelShow, traerClips } from '../clips.js';
+import { bajarDeDrive, cantanElTema, corregirClip, enDrive, gente, marcarFavorito, paraVerAca, porRevisar, proponerClip, quienesPueden, temasDelShow, traerClips } from '../clips.js';
 
 export const SIN = 'Sin identificar';
 export const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -52,6 +52,27 @@ export function estrella(c, alCambiar) {
   pintar();
   return b;
 }
+
+/** «Proponer para redes». `alCambiar` corre después de guardar. */
+export function botonProponer(c, clase, alCambiar) {
+  const pintar = () => {
+    b.textContent = c.propuse ? '✓ Propuesto' : 'Proponer';
+    b.title = c.propuse ? 'Retirar la propuesta' : 'Proponerlo para redes';
+    b.setAttribute('aria-pressed', String(!!c.propuse));
+    b.setAttribute('aria-label', `${b.title}, clip ${c.archivo}`);
+  };
+  const b = h('button.' + clase, { onclick: async () => {
+    b.disabled = true;
+    try { await proponerClip(c, !c.propuse); pintar(); alCambiar(); }
+    catch (e) { console.error(e); toast('No se guardó la propuesta: ' + e.message, 'err'); }
+    finally { b.disabled = false; }
+  } });
+  pintar();
+  return b;
+}
+
+/** El que entró con Google trae su nombre; si no, sale del mail. */
+export const deQuien = (nombre, mail) => nombre || nombreDeMail(mail);
 
 /** Todos los nombres que se pueden elegir, sin repetir. */
 const nombres = clips => [...new Set([
@@ -187,18 +208,22 @@ export function abrirClip(o) {
         dato('Mood', c.mood.join(', ')),
         dato('Para el reel', `${c.reel}, ${c.puntaje}/10`),
         h('dt', {}, 'Favorito de'), favoritos,
+        dato('Propuesto por', c.proponen ? c.proponen.map(p => deQuien(p.nombre, p.quien)).join(', ')
+          : c.propuestas ? `${c.propuestas} persona${c.propuestas > 1 ? 's' : ''}` : ''),
         dato('Archivo', c.archivo)),
       c.motivo ? h('p', {}, c.motivo) : null,
       h('ol', {}, c.momentos.map(x => h('li', {}, h('b', {}, tiempo(x.seg)), h('span', {}, x.texto)))),
       c.revisado_en && !porLink ? h('p.dim.clip-corregido', {},
         c.revisado_por === 'link' ? 'Corregida desde el link compartido. '
-          : 'Corregida por ' + (nombreDeMail(c.revisado_por) || 'alguien de la banda') + '. ',
+          : 'Corregida por ' + (nombreDeMail(c.revisado_por) || 'alguien de la banda') + (c.antes_link ? ', desde el link. ' : '. '),
         c.antes_link ? [h('button.clip-link', { onclick: deshacerLoDelLink }, 'Deshacer lo del link'), ' · '] : null,
         c.original ? h('button.clip-link', { onclick: volverALaOriginal }, 'Volver a la ficha de la IA') : null) : null,
     ].filter(Boolean));
     clear(pie).append(
       h('button.btn.ghost', { disabled: i === 0, onclick: () => ir(i - 1) }, '‹ Anterior'),
       h('button.btn.ghost', { disabled: i === lista.length - 1, onclick: () => ir(i + 1) }, 'Siguiente ›'),
+      h('a.btn', { href: bajarDeDrive(c), target: '_blank', rel: 'noopener' }, 'Bajar'),
+      botonProponer(c, 'btn', () => { alCambiar(); ver(); }),
       ...(porLink ? [] : [h('a.btn', { href: enDrive(c), target: '_blank', rel: 'noopener' }, 'Drive')]),
       h('button.btn' + (porRevisar(c) ? '' : '.primary'), { onclick: editar }, porLink ? 'Quién canta' : 'Corregir'));
   }
