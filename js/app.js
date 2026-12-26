@@ -26,8 +26,13 @@ import { vistaLogin, hayQueEntrar } from './views/login.js';
 import { montarUsuario } from './views/usuario.js';
 import { cargarNotas } from './notas.js';
 import { contarClips } from './clips.js';
+import { icono } from './iconos.js';
+import { logoSvg } from './librito/logo.js';
 
 const view = $('#view');
+
+$('#brand').innerHTML = logoSvg();
+$$('#nav a').forEach(a => a.prepend(icono(a.dataset.route)));
 
 /** En el celular la jam se abre como lista para leer, no como editor. */
 export const enCelular = () => window.matchMedia('(max-width: 820px)').matches;
