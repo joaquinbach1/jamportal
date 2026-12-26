@@ -82,12 +82,13 @@ export function toast(msg, kind = '') {
 }
 
 /* ---------- modal ---------- */
-export function modal({ title, body, footer, wide = false, onClose }) {
+/** Al abrir se para en el primer campo, salvo con `foco: false`. */
+export function modal({ title, body, footer, wide = false, foco = true, onClose }) {
   const root = document.getElementById('modalRoot');
   const close = () => { back.remove(); document.removeEventListener('keydown', esc); onClose && onClose(); };
   const esc = e => { if (e.key === 'Escape') close(); };
 
-  const box = h('div.modal' + (wide ? '.wide' : ''), {},
+  const box = h('div.modal' + (wide ? '.wide' : ''), { tabIndex: -1 },
     h('div.modal-head', {},
       h('h3', {}, title),
       h('button.icon-btn', { onclick: close, title: 'Cerrar (Esc)' }, '✕')),
@@ -98,7 +99,7 @@ export function modal({ title, body, footer, wide = false, onClose }) {
   const back = h('div.modal-back', { onclick: e => { if (e.target === back) close(); } }, box);
   clear(root).appendChild(back);
   document.addEventListener('keydown', esc);
-  setTimeout(() => { const f = box.querySelector('input,textarea,select'); f && f.focus(); }, 40);
+  setTimeout(() => { const f = foco ? box.querySelector('input,textarea,select') : box; f && f.focus(); }, 40);
   return { close, box };
 }
 

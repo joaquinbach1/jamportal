@@ -158,6 +158,10 @@ export const cantanElTema = (tema, temas) => temas.find(t => t.nombre === tema)?
 export const seVenCantando = clip => (clip.estado === 'sin identificar' ? []
   : [...new Set([clip.canta, ...clip.tambien])].filter(Boolean));
 
+/** Todos los que cantan en los clips que ya se trajeron. */
+export const cantantesDeClips = clips => [...new Set([...clips, ...[...listas.values()].flatMap(l => l.clips)].flatMap(seVenCantando))]
+  .sort((a, b) => a.localeCompare(b, 'es'));
+
 /** Quién canta en el video: el que se ve o, si no se ve a nadie, quien
     lleva ese tema en la lista. */
 export function quienCanta(clip, temas) {

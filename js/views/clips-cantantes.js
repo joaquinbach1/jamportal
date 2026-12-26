@@ -125,7 +125,6 @@ export function vistaCantante(enLaRuta) {
     const puestas = new Map(clips.map(c => [c, new Set()]));
     function poner(c, enLista) {
       const deEste = puestas.get(c);
-      const otros = seVenCantando(c);
       const ficha = { nodo: tarjeta(c, {
         abrir: () => abrirClip({ lista: enLista, i: enLista.indexOf(c), verMas, alCambiar,
           noche: x => noches.find(n => n.clips.includes(x)) }),
@@ -136,7 +135,7 @@ export function vistaCantante(enLaRuta) {
             f.nodo.replaceWith(poner(c, f.enLista));
           }
         },
-        cantantes: otros.length > 1 ? otros : [],
+        cantantes: seVenCantando(c),
         verMas,
         nombre: c.tema || 'Sin tema',
       }), enLista };

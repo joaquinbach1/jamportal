@@ -3,17 +3,19 @@
    ------------------------------------------------------------
    Si la IA no supo quién canta, arriba va la pregunta con los que
    pueden ser según la lista de la jam: se contesta de un toque.
-   «Corregir» abre la ficha entera. El video no se corta mientras
-   tanto, porque solo cambia lo que está al lado.
+   Quién canta y la canción se cambian en la ficha misma y se
+   guardan solos; «Corregir» abre todo lo demás. El video no se
+   corta mientras tanto, porque solo cambia lo que está al lado.
 
    Por el link compartido se corrigen dos cosas: quién canta y qué
    canción es. El límite lo pone la base (db/35).
    ============================================================ */
 
+import { norm } from '../store.js';
 import { h, clear, confirmar, modal, field, input, nombreDeMail, personPicker, select, toast } from '../ui.js';
 import { icono } from '../iconos.js';
 import { mientrasCarga } from '../esqueletos.js';
-import { bajarDeDrive, cantanElTema, corregirClip, enDrive, gente, marcarFavorito, paraVerAca, porRevisar, proponerClip, quienesPueden, soloUno, temasDelShow, traerClips } from '../clips.js';
+import { bajarDeDrive, cantanElTema, cantantesDeClips, corregirClip, enDrive, gente, marcarFavorito, paraVerAca, porRevisar, proponerClip, quienesPueden, seVenCantando, soloUno, temasDelShow, traerClips } from '../clips.js';
 
 export const SIN = 'Sin identificar';
 export const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -93,6 +95,89 @@ const nombres = clips => [...new Set([
   ...gente(), ...clips.flatMap(c => [c.canta, ...c.tambien, ...c.otros]),
 ].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
 
+let cuantosCampos = 0;           // cada lista necesita un id propio
+
+/** Para buscar: «dont stop» encuentra «Don't Stop». */
+const pegado = s => norm(s).replaceAll(' ', '');
+
+/**
+ * Un campo que sugiere mientras se escribe. Elegir ya es contestar; si se
+ * sale sin elegir, vuelve a lo que decía.
+ * @param {object}   o
+ * @param {string}   o.valor     lo que dice al empezar
+ * @param {string}   o.que       qué se elige, para el lector de pantalla
+ * @param {string[]} o.primero   los más probables, que van arriba
+ * @param {string[]} o.todos
+ * @param {boolean}  o.nuevos     se puede poner uno que no está
+ * @param {string}   o.vacio      cómo se llama no elegir ninguno, si se puede
+ * @param {Function} o.alElegir  recibe lo elegido, o '' si fue `vacio`
+ */
+function campoSugerido({ valor = '', que, placeholder, primero = [], todos, nuevos = false, vacio = '', alElegir }) {
+  const id = 'sugeridos-' + ++cuantosCampos;
+  const menu = h('div.ac-menu', { id, role: 'listbox', 'aria-label': que, hidden: true });
+  const campo = h('input', { type: 'text', value: valor, placeholder, autocomplete: 'off', spellcheck: false,
+    role: 'combobox', 'aria-label': que, 'aria-autocomplete': 'list', 'aria-controls': id, 'aria-expanded': 'false' });
+  let marcado = 0;
+
+  function cerrar() {
+    menu.hidden = true;
+    campo.setAttribute('aria-expanded', 'false');
+    campo.removeAttribute('aria-activedescendant');
+  }
+  function marcar(n) {
+    marcado = n;
+    [...menu.children].forEach((x, i) => { x.classList.toggle('hl', i === n); x.setAttribute('aria-selected', String(i === n)); });
+    const este = menu.children[n];
+    if (!este) return;
+    campo.setAttribute('aria-activedescendant', este.id);
+    este.scrollIntoView({ block: 'nearest' });
+  }
+  function elegir(nombre) {
+    cerrar();
+    campo.value = nombre;
+    if (nombre === valor) return;
+    valor = nombre;
+    alElegir(nombre);
+  }
+  function sugerir(escrito) {
+    const q = pegado(escrito);
+    const hay = q ? todos.filter(n => pegado(n).includes(q)).sort((a, b) => primero.includes(b) - primero.includes(a) || pegado(b).startsWith(q) - pegado(a).startsWith(q))
+      : [...new Set(primero.length ? [valor, ...primero, ...todos].filter(Boolean) : todos)];
+    const nuevo = nuevos && q && !todos.some(n => pegado(n) === q) ? escrito.trim() : '';
+    const fila = (nombre, texto, clase = '') => h('div.ac-item' + clase, { role: 'option',
+      onmousedown: e => e.preventDefault(),            // que el campo no pierda el foco antes del click
+      // adentro de un <label>, el toque volvería a abrir la lista
+      onclick: e => { e.preventDefault(); elegir(nombre); } }, h('div.ac-t', {}, texto));
+    clear(menu).append(...(vacio && !q ? [fila('', vacio)] : []), ...hay.map(n => fila(n, n)), ...(nuevo ? [fila(nuevo, `＋ Agregar «${nuevo}»`, '.new')] : []));
+    [...menu.children].forEach((x, i) => { x.id = `${id}-${i}`; });
+    menu.hidden = false;
+    campo.setAttribute('aria-expanded', 'true');
+    if (menu.children.length) marcar(Math.max(0, q ? 0 : hay.indexOf(valor) + (vacio ? 1 : 0)));
+    else menu.append(h('div.ac-loading', {}, 'No hay ninguno que coincida'));
+  }
+
+  campo.addEventListener('focus', () => campo.select());
+  campo.addEventListener('click', () => { if (menu.hidden) sugerir(''); });
+  campo.addEventListener('input', () => sugerir(campo.value));
+  campo.addEventListener('blur', () => { cerrar(); campo.value = valor; });
+  campo.addEventListener('keydown', e => {
+    const n = menu.querySelectorAll('[role=option]').length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (menu.hidden) sugerir('');
+      else if (n) marcar((marcado + (e.key === 'ArrowDown' ? 1 : n - 1)) % n);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!menu.hidden && n) menu.children[marcado].click();
+    } else if (e.key === 'Escape' && !menu.hidden) {
+      e.stopPropagation();                             // cierra la lista, no la ficha
+      cerrar();
+      campo.value = valor;
+    }
+  });
+  return h('div.ac-wrap.clip-sugerido', {}, campo, menu);
+}
+
 /**
  * @param {object}   o
  * @param {object[]} o.clips      todos los de la jam
@@ -122,7 +207,7 @@ export function abrirClip(o) {
 
   if (!c.foto) mientrasCarga(pantalla.firstChild, pantalla);
 
-  const m = modal({ title: titulo(c), wide: true, body: h('div.clip-detalle', {}, pregunta, pantalla, panel), footer: pie });
+  const m = modal({ title: titulo(c), wide: true, foco: false, body: h('div.clip-detalle', {}, pregunta, pantalla, panel), footer: pie });
   m.box.classList.add('clip-modal');
   m.box.querySelector('.modal-head h3').after(estrella(c, () => { alCambiar(); contar(); }));
 
@@ -170,22 +255,25 @@ export function abrirClip(o) {
     ver();
   }
 
+  /** Los de ese tema y después los que ya tienen clips: en la base hay gente
+      repetida («Vivaldi» y «Cris Vivaldi»), y así se elige el nombre que se usa. */
+  const probables = () => [...quienesPueden(c, temasDelShow(jam, clips)), ...cantantesDeClips(clips)];
+
   const esDe = nombre => contestar({
     canta: nombre, estado: 'ok',
     tambien: c.tambien.filter(n => n !== nombre), otros: c.otros.filter(n => n !== nombre),
   });
 
   /* ---------- la canción ---------- */
-  const elegirTema = (props = {}) => select(
-    [{ value: '', label: 'Sin tema' }, ...new Set([c.tema, ...temasDelShow(jam, clips).map(t => t.nombre)].filter(Boolean))],
-    { value: c.tema, 'aria-label': 'Canción', ...props });
+  const elegirTema = alElegir => campoSugerido({ valor: c.tema, que: 'Canción', vacio: 'Sin tema', placeholder: 'Sin tema',
+    todos: [...new Set([...temasDelShow(jam, clips).map(t => t.nombre), c.tema])].filter(Boolean), alElegir });
 
   /** Se guarda al elegirla y no pasa al que sigue: con la canción bien
       puesta cambian los que pueden ser. */
-  const temaAlToque = () => elegirTema({ onchange: async e => {
-    if (await guardar({ tema: e.target.value })) toast('Canción guardada', 'ok');
+  const temaAlToque = () => elegirTema(async nuevo => {
+    if (await guardar({ tema: nuevo })) toast('Canción guardada', 'ok');
     ver();
-  } });
+  });
 
   function verPregunta() {
     clear(pregunta);
@@ -203,9 +291,7 @@ export function abrirClip(o) {
       h('div.clip-opciones', {},
         dudoso ? h('button.btn.primary', { onclick: () => esDe(c.canta) }, `Sí, es ${c.canta}`) : null,
         pueden.map(n => h('button.btn', { onclick: () => esDe(n) }, n)),
-        select([{ value: '', label: 'Otra persona…' }, ...nombres(clips)], {
-          'aria-label': 'Otra persona', onchange: e => { if (e.target.value) esDe(e.target.value); },
-        }),
+        campoSugerido({ que: 'Otra persona', placeholder: 'Otra persona…', nuevos: true, primero: probables(), todos: nombres(clips), alElegir: esDe }),
         h('button.btn.ghost', {
           onclick: () => contestar({ canta: '', tambien: [], estado: 'no se ve' }),
         }, 'No se ve a nadie cantando')),
@@ -213,10 +299,39 @@ export function abrirClip(o) {
   }
 
   /* ---------- la ficha ---------- */
-  const enlaces = nombres => (nombres.length ? nombres.flatMap((n, j) => {
-    const ir = verMas(n);
-    return [j ? ', ' : null, ir ? h('button.clip-link', { title: `Ver los videos de ${n}`, onclick: () => { m.close(); ir(); } }, n) : n];
-  }) : null);
+  /** Guarda quiénes cantan, el principal primero. */
+  async function ponerCantantes(cantan) {
+    const [canta = '', ...tambien] = [...new Set(cantan)];
+    const estado = !canta ? 'no se ve' : canta === c.canta ? c.estado : 'ok';
+    if (await guardar({ canta, tambien, estado, otros: c.otros.filter(n => !cantan.includes(n)) })) {
+      toast(canta ? `Guardado: ${tambien.length ? 'cantan' : 'canta'} ${[canta, ...tambien].join(', ')}` : 'Guardado: no se ve a nadie cantando', 'ok');
+    }
+    ver();
+  }
+
+  /** Un campo por cantante, para cambiarlo por otro ahí mismo. */
+  function quienesCantan() {
+    const cantan = seVenCantando(c);
+    const datos = { primero: probables().filter(n => !cantan.includes(n)), todos: nombres(clips), nuevos: true };
+    const fila = (n, j) => {
+      const irA = verMas(n);
+      return h('div.clip-canta', {},
+        campoSugerido({ ...datos, valor: n, que: j ? 'También canta' : 'Quién canta',
+          alElegir: otro => ponerCantantes(cantan.map(x => (x === n ? otro : x))) }),
+        h('button.icon-btn', { title: `Sacar a ${n}`, 'aria-label': `Sacar a ${n}`, onclick: () => ponerCantantes(cantan.filter(x => x !== n)) }, '✕'),
+        irA ? h('button.clip-link', { onclick: () => { m.close(); irA(); } }, `Ver los clips de ${n}`) : null);
+    };
+    const sumar = placeholder => campoSugerido({ ...datos, todos: datos.todos.filter(n => !cantan.includes(n)),
+      que: cantan.length ? 'Agregar a alguien que canta' : 'Quién canta', placeholder, alElegir: n => ponerCantantes([...cantan, n]) });
+    if (!cantan.length) return sumar('No se ve a nadie. Escribí un nombre…');
+    const otro = h('button.clip-link', { onclick: () => {
+      const campo = sumar('Escribí un nombre…');
+      otro.replaceWith(campo);
+      campo.querySelector('input').focus();
+    } }, '＋ Agregar a alguien más');
+    return h('div.clip-cantan', {}, cantan.map(fila), otro);
+  }
+
   function ver() {
     const dato = (nombre, valor) => (valor ? [h('dt', {}, nombre), h('dd', {}, valor)] : null);
     m.box.querySelector('.modal-head h3').textContent = titulo(c);
@@ -226,7 +341,7 @@ export function abrirClip(o) {
       h('dl', {},
         porRevisar(c) ? null : dato('Canción que suena', temaAlToque()),
         dato('La canta', cantanElTema(c.tema, temasDelShow(jam, clips)).join(', ')),
-        dato('Se ve cantando', c.estado === 'sin identificar' ? null : enlaces([c.canta, ...c.tambien].filter(Boolean))),
+        dato('Se ve cantando', c.estado === 'sin identificar' ? null : quienesCantan()),
         dato('Aparecen', c.otros.join(', ')),
         dato('Muestra', c.muestra),
         dato('Mood', c.mood.join(', ')),
@@ -292,7 +407,8 @@ export function abrirClip(o) {
     }
     verEstado();
 
-    const tema = elegirTema();
+    let cancion = c.tema;
+    const tema = elegirTema(nueva => { cancion = nueva; });
     const muestra = select([...new Set([...MUESTRA, c.muestra].filter(Boolean))].map(v => ({ value: v, label: mayus(v) })), { value: c.muestra });
     const reel = select(['sí', 'quizás', 'no'].map(v => ({ value: v, label: mayus(v) })), { value: c.reel });
     const puntaje = select(Array.from({ length: 11 }, (_, n) => String(n)), { value: String(c.puntaje) });
@@ -332,12 +448,12 @@ export function abrirClip(o) {
       const [canta = '', ...tambien] = f.cantan;
       if (porLink) {
         const igual = canta === c.canta && estado === c.estado && tambien.join('|') === c.tambien.join('|');
-        if (igual && tema.value === c.tema) return ver();
-        return contestar({ ...(igual ? {} : { canta, tambien, estado }), ...(tema.value === c.tema ? {} : { tema: tema.value }) });
+        if (igual && cancion === c.tema) return ver();
+        return contestar({ ...(igual ? {} : { canta, tambien, estado }), ...(cancion === c.tema ? {} : { tema: cancion }) });
       }
       const nuevo = {
         canta, tambien, estado, otros: f.otros.filter(n => !f.cantan.includes(n)), mood: f.mood,
-        tema: tema.value, muestra: muestra.value, reel: reel.value, puntaje: Number(puntaje.value), motivo: motivo.value.trim(),
+        tema: cancion, muestra: muestra.value, reel: reel.value, puntaje: Number(puntaje.value), motivo: motivo.value.trim(),
         momentos: escritos.map(x => ({ seg: segundos(x.cuando), tipo: x.tipo, texto: x.texto.trim() })).sort((a, b) => a.seg - b.seg),
       };
       const plano = v => JSON.stringify(Array.isArray(v) ? v.map(x => (x.texto ? [x.seg, x.tipo, x.texto] : x)) : v);
