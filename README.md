@@ -61,6 +61,7 @@ js/librito/           el libro en 3D: qué va en cada hoja, la estética de cada
 js/iconos.js          los íconos, copiados de Lucide
 js/esqueletos.js      las siluetas que se ven mientras algo carga
 js/clips.js           los videos de cada jam (tabla `clip`, db/30): solo para la banda
+js/instagram.js        las cuentas de cada persona: leerlas y mostrarlas (db/39)
 js/views/clip-ficha.js un clip: el video, quién canta si falta, y corregir la ficha (db/31)
 js/views/clips-redes.js la selección de la IA para redes: play y 10 votos por persona (db/36); quién votó lo ven solo los de `ve_votos` (db/38)
 js/views/clips.js     la galería de clips de una jam, con filtros (#/jams/:id/clips, #/clips desde el menú, y #/c/:token para compartir, db/33 y db/35)
@@ -591,7 +592,7 @@ Ensayo { fecha, hora, horaFin, lugar, notas,
          convocados: [{ nombre, hora, instrumento, aviso: ''|'wsp'|'mail' }] }
 
 Persona{ id, nombre, rol: 'voz'|'instrumento', instrumentos[], activo,
-         telefono, email, notas }
+         telefono, email, instagram, notas }
 ```
 
 Franja de tempo, igual que en el documento original:

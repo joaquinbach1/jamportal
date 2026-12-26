@@ -3263,6 +3263,7 @@ tr:hover .ens-x { opacity: .6; }
 .cantante-cab .cantante-foto { flex: none; width: 84px; margin: 0; }
 .cantante-cab h1 { margin: 0; }
 .cantante-cab p { margin: 4px 0 0; }
+.ig-link + .ig-link { margin-left: 10px; }
 .cantante-seccion { margin-bottom: 40px; }
 .cantante-seccion h2 { margin: 0; font-size: 20px; font-weight: 650; }
 .cantante-seccion h2 a { color: inherit; }

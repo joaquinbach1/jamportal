@@ -12,7 +12,7 @@
 -- la comparación de cambios del driver no vea diferencias falsas.
 --
 -- Este archivo está al día con las columnas de las migraciones
--- (db/13, db/14, db/20, db/21, db/22, db/26, db/27, db/28): correrlas
+-- (db/13, db/14, db/20, db/21, db/22, db/26, db/27, db/28, db/39): correrlas
 -- primero, y esto después.
 --
 -- `musicos` sale tanto en el tema suelto como en cada tema de un
@@ -188,7 +188,7 @@ select jsonb_build_object(
     select coalesce(jsonb_agg(jsonb_build_object(
              'id', p.id, 'nombre', p.nombre, 'rol', p.rol,
              'activo', p.activo, 'telefono', p.telefono, 'email', p.email,
-             'contacto', p.contacto, 'notas', p.notas,
+             'contacto', p.contacto, 'notas', p.notas, 'instagram', p.instagram,
              'temas', st.temas, 'jams', st.jams
            ) order by st.temas desc, lower(p.nombre)), '[]'::jsonb)
     from   persona p join persona_stats st on st.id = p.id
@@ -199,7 +199,7 @@ select jsonb_build_object(
              'id', p.id, 'nombre', p.nombre, 'rol', p.rol,
              'instrumentos', to_jsonb(p.instrumentos),
              'activo', p.activo, 'telefono', p.telefono, 'email', p.email,
-             'contacto', p.contacto, 'notas', p.notas,
+             'contacto', p.contacto, 'notas', p.notas, 'instagram', p.instagram,
              'temas', st.temas, 'jams', st.jams
            ) order by st.temas desc, lower(p.nombre)), '[]'::jsonb)
     from   persona p join persona_stats st on st.id = p.id

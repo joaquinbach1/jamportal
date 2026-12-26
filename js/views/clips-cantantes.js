@@ -19,6 +19,8 @@ import { rutaCantante, seVenCantando, traerTodosLosClips } from '../clips.js';
 import { leerLibrito, urlDeFoto } from '../librito.js';
 import { abrirClip, cuantos } from './clip-ficha.js';
 import { pestanias, tarjeta } from './clips.js';
+import { personaPorNombre } from './ensayos.js';
+import { linksInstagram } from '../instagram.js';
 
 const MEJORES = 4;
 const GRUPOS = ['Coro'];         // cantan, pero no son una persona: van al final
@@ -153,7 +155,8 @@ export function vistaCantante(enLaRuta) {
         h('div', {}, volver(), h('div.cantante-cab', {}, foto(persona, retratos), h('div', {},
           h('h1', {}, nombre),
           h('p.sub', {}, [cuantos(clips.length), conClips.length > 1 ? `${conClips.length} jams` : '',
-            segunda ? `en ${segunda} acompaña a otro` : ''].filter(Boolean).join(' · '))))),
+            segunda ? `en ${segunda} acompaña a otro` : ''].filter(Boolean).join(' · ')),
+          h('p.sub', {}, linksInstagram(personaPorNombre(nombre)?.instagram))))),
         h('button.btn', { onclick: () => copiar(location.origin + '/' + rutaCantante(nombre)) }, '🔗 Copiar link')),
       mejores.length ? h('section.cantante-seccion', {}, h('h2', {}, 'Los mejores para redes'),
         h('p', {}, 'Los de más puntaje, según la IA.'), grilla(mejores)) : null,

@@ -11,7 +11,7 @@
 -- ítems por lista el costo es irrelevante.
 --
 -- Este archivo está al día con las columnas de las migraciones
--- (db/13, db/14, db/20, db/21, db/22): correrlas primero, y esto
+-- (db/13, db/14, db/20, db/21, db/22, db/39): correrlas primero, y esto
 -- después.
 --
 -- Ojo al re-correrlo sobre una base que ya corrió db/06: acá se
@@ -95,18 +95,20 @@ begin
   for e in select * from jsonb_array_elements(
              coalesce(c->'cantantes', '[]') || coalesce(c->'musicos', '[]')) loop
     insert into persona (id, nombre, rol, activo, instrumentos,
-                         telefono, email, contacto, notas)
+                         telefono, email, contacto, notas, instagram)
     values (e->>'id', e->>'nombre',
             coalesce((e->>'rol')::rol_persona, 'voz'),
             coalesce((e->>'activo')::boolean, true),
             coalesce((select array_agg(x#>>'{}')
                         from jsonb_array_elements(e->'instrumentos') x), '{}'),
             coalesce(e->>'telefono', ''), coalesce(e->>'email', ''),
-            coalesce(e->>'contacto', ''), coalesce(e->>'notas', ''))
+            coalesce(e->>'contacto', ''), coalesce(e->>'notas', ''),
+            coalesce(e->>'instagram', ''))
     on conflict (id) do update set
       nombre = excluded.nombre, rol = excluded.rol, activo = excluded.activo,
       instrumentos = excluded.instrumentos, telefono = excluded.telefono,
-      email = excluded.email, contacto = excluded.contacto, notas = excluded.notas
+      email = excluded.email, contacto = excluded.contacto, notas = excluded.notas,
+      instagram = case when e ? 'instagram' then excluded.instagram else persona.instagram end
     where persona.nombre       is distinct from excluded.nombre
        or persona.rol          is distinct from excluded.rol
        or persona.activo       is distinct from excluded.activo
@@ -114,7 +116,8 @@ begin
        or persona.telefono     is distinct from excluded.telefono
        or persona.email        is distinct from excluded.email
        or persona.contacto     is distinct from excluded.contacto
-       or persona.notas        is distinct from excluded.notas;
+       or persona.notas        is distinct from excluded.notas
+       or (e ? 'instagram' and persona.instagram is distinct from excluded.instagram);
   end loop;
 
   -- temas

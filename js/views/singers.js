@@ -20,6 +20,7 @@
 import { store, norm } from '../store.js';
 import { h, frag, clear, modal, field, input, avatar, toast, confirmar, catPill, franjaDot, debounce } from '../ui.js';
 import { PUESTOS } from '../musicos.js';
+import { conArroba, cuentasDe } from '../instagram.js';
 
 /* Los grupos, en el orden en que se leen. Cada uno sabe reconocer a los
    suyos por lo que dice la ficha y por los puestos donde figura. */
@@ -85,6 +86,7 @@ function ficha(persona, onChange) {
     value: persona.email || (viejo.includes('@') ? viejo : ''),
     placeholder: 'nombre@mail.com',
   });
+  const fInstagram = input({ value: conArroba(persona.instagram), placeholder: '@usuario' });
   const fInstr = input({ value: (persona.instrumentos || []).join(', '), placeholder: 'batería, saxo…' });
   const fNotas = h('textarea', { value: persona.notas || '', placeholder: 'Rango, temas que le quedan bien, disponibilidad…' });
   const fActivo = h('input', { type: 'checkbox', checked: persona.activo !== false, style: { width: 'auto' } });
@@ -96,7 +98,9 @@ function ficha(persona, onChange) {
       h('div.grid-2', {},
         field('Nombre', fNombre),
         field('Teléfono (para WhatsApp)', fTel)),
-      field('Mail', fEmail),
+      h('div.grid-2', {},
+        field('Mail', fEmail),
+        field('Instagram', fInstagram)),
       !esCantante ? field('Instrumentos', fInstr) : null,
       field('Notas', fNotas),
       h('label', { style: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px' } },
@@ -134,11 +138,13 @@ function ficha(persona, onChange) {
             telefono: fTel.value.trim(),
             email: fEmail.value.trim(),
             contacto: '',
+            instagram: cuentasDe(fInstagram.value).join(' '),
             notas: fNotas.value.trim(),
             activo: fActivo.checked,
             instrumentos: fInstr.value.split(',').map(s => s.trim()).filter(Boolean),
           };
           if (!datos.nombre) { toast('Falta el nombre', 'err'); return; }
+          if (fInstagram.value.trim() && !datos.instagram) { toast('Ese Instagram no parece un usuario', 'err'); return; }
           if (persona.id) store.updateCantante(persona.id, datos);
           else if (esCantante) store.addCantante(datos);
           else store.addMusico({ ...datos, rol: 'instrumento' });
@@ -169,7 +175,8 @@ export function vistaSingers() {
           : (p.rol === 'instrumento'
               ? [(p.instrumentos || []).join(', '), `${temas} temas`].filter(Boolean).join(' · ')
               : `${temas} temas · ${jams} jams`)
-            + (p.telefono ? ' · 📱' : '') + (p.email ? ' ✉️' : ''))));
+            + (p.telefono ? ' · 📱' : '') + (p.email ? ' ✉️' : '')),
+        p.instagram ? h('div.sc-meta', {}, conArroba(p.instagram)) : null));
   }
 
   /* Más temas primero: el que más toca es el que más se busca. */

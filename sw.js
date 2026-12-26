@@ -37,6 +37,7 @@ const BASE = [
   './js/esqueletos.js',
   './js/fusionar-jam.js',
   './js/iconos.js',
+  './js/instagram.js',
   './js/letras.js',
   './js/librito.js',
   './js/librito/alfombra.js',
