@@ -721,16 +721,17 @@ registrar uno, así que hace falta otra forma de entrar primero.
 
 Son **dos cosas separadas**, y hacen falta las dos:
 
-1. **Tener cuenta.** Cada uno se la crea desde la pantalla de entrada, con
-   *¿Primera vez? Creá tu cuenta*. Elige su contraseña y confirma por mail.
+1. **Tener cuenta.** Con *Entrar con Google* no hay que crear nada. Quien no usa
+   Google la crea desde la pantalla de entrada, con *¿Primera vez? Creá tu
+   cuenta*: elige su contraseña y confirma por mail.
 2. **Estar en `miembro`.** Eso lo hace un admin desde **Datos → Miembros**:
    escribe el mail, y listo. También puede sacar gente y hacer admin a otro.
 
-   Se puede habilitar un mail **antes** de que esa persona se registre; la
-   lista marca cuáles ya entraron y cuáles están «sin registrarse».
+   Se puede habilitar un mail **antes** de que esa persona entre; la
+   lista marca cuáles ya entraron y cuáles figuran «todavía no entró».
 
 Tener cuenta sin estar en `miembro` da una app vacía con un cartel que lo
-explica. Estar en `miembro` sin cuenta no sirve hasta que se registren.
+explica. Estar en `miembro` alcanza para entrar con Google.
 
 **Lo que hace seguro dejar el registro abierto** es que Supabase no confirma la
 cuenta sola: manda un mail y hasta que no se abra ese link, no entra. Sin esa

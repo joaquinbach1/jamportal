@@ -102,7 +102,7 @@ function tarjetaNube() {
           store.auth.conGoogle ? null : h('button.btn.xs.ghost', { onclick: dialogoClave }, 'Cambiar contraseña'),
           h('button.btn.xs.ghost', {
             onclick: async () => {
-              if (await confirmar('Cerrás la sesión en este navegador. Para volver a entrar vas a necesitar tu contraseña.',
+              if (await confirmar('Cerrás la sesión en este navegador. Para volver a entrar vas a necesitar tu cuenta.',
                 { titulo: 'Salir', okText: 'Salir' })) {
                 store.cerrarSesion();
                 location.reload();

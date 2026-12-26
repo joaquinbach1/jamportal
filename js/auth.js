@@ -127,6 +127,17 @@ export class Auth {
       const d = await res.json().catch(() => ({}));
       if (!res.ok) return { error: d.error_description || `Auth0 ${res.status}` };
       guardar(this.sesion = sesionDeAuth0(d));
+      // para que en Datos → Miembros figure que ya entró; si falla, no importa
+      fetch(`${this.url}/rest/v1/rpc/anotar_entrada`, {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          apikey: this.key,
+          Authorization: `Bearer ${d.id_token}`,
+          'Content-Type': 'application/json',
+        },
+        body: '{}',
+      }).catch(() => {});
       return { ok: true };
     } catch (e) { return { error: e.message }; }
   }

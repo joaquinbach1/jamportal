@@ -46,7 +46,7 @@ export function tarjetaMiembros() {
             m.admin ? h('span.miembro-tag.admin', {}, 'admin') : null,
             m.tiene_cuenta
               ? h('span.dim', {}, 'ya entró')
-              : h('span.miembro-tag.espera', { title: 'Todavía no se registró desde la app' }, 'sin registrarse'),
+              : h('span.miembro-tag.espera', { title: 'Está habilitado, pero todavía no entró a la app' }, 'todavía no entró'),
             h('span.dim', {}, '· desde ' + fechaLinda(m.alta.slice(0, 10))))),
         h('div.miembro-acciones', {},
           h('button.btn.xs.ghost', {
@@ -99,9 +99,9 @@ export function tarjetaMiembros() {
   return h('div.card', {},
     h('h2.sec', {}, 'Miembros'),
     h('p.method-hint', {},
-      'Quién puede ver y editar la jam. Habilitar un mail no crea la cuenta: '
-      + 'esa persona todavía tiene que registrarse desde la pantalla de entrada, '
-      + 'y se puede habilitar antes de que lo haga.'),
+      'Quién puede ver y editar la jam. Con el mail en la lista, esa persona '
+      + 'ya puede tocar «Entrar con Google». Si no usa Google, se crea una '
+      + 'contraseña desde la pantalla de entrada.'),
     lista,
     h('div.miembros-alta', {}, fMail, bAdd));
 }

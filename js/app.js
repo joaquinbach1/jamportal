@@ -396,7 +396,7 @@ $('#temaSlot').appendChild(botonTema(h));
     document.body.classList.add('en-login');
     view.appendChild(h('div.empty', { style: { maxWidth: '460px', margin: '14vh auto 0' } },
       h('b', {}, 'Falta que te habiliten'),
-      h('p', {}, 'Tu cuenta está creada y entraste bien, pero ',
+      h('p', {}, 'Entraste bien, pero ',
         h('code.mono', {}, store.email || 'tu mail'),
         ' todavía no está en la lista de la banda, así que la base no te '
         + 'muestra nada. Pedile a alguien que te agregue y volvé a entrar.'),
