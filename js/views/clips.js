@@ -137,7 +137,7 @@ function puertaDelLink(auth) {
     h('p.login-sub', {}, 'Entrá para ver los videos y votar los que van a redes.'),
     botonGoogle(auth, e => { aviso.textContent = e.message; }),
     aviso,
-    h('p.dim', {}, 'La banda ve tu nombre, tu mail y qué votaste.')));
+    h('p.dim', {}, 'La banda ve tu nombre y tu mail. Qué votaste lo ven solo quienes arman el post.')));
 }
 
 /** Lo que abre el link compartido, con los filtros que traía puestos. */

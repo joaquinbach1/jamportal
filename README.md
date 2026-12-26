@@ -62,7 +62,7 @@ js/iconos.js          los íconos, copiados de Lucide
 js/esqueletos.js      las siluetas que se ven mientras algo carga
 js/clips.js           los videos de cada jam (tabla `clip`, db/30): solo para la banda
 js/views/clip-ficha.js un clip: el video, quién canta si falta, y corregir la ficha (db/31)
-js/views/clips-redes.js la selección de la IA para redes: play y 10 votos por persona (db/36)
+js/views/clips-redes.js la selección de la IA para redes: play y 10 votos por persona (db/36); quién votó lo ven solo los de `ve_votos` (db/38)
 js/views/clips.js     la galería de clips de una jam, con filtros (#/jams/:id/clips, #/clips desde el menú, y #/c/:token para compartir, db/33 y db/35)
 js/views/movil.js     la jam en el celular: un renglón por tema y el horario
 js/views/             una vista por pantalla

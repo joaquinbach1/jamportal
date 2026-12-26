@@ -5,7 +5,7 @@
    va a ver la story: se toca para dar play y se vota abajo. El otro
    botón los muestra como un post de Instagram, que se pasa con swipe
    y recorta los videos a 4:5. Cada persona tiene 10 votos por jam. Quién votó qué
-   lo ve solo la banda: la base no se lo manda a los demás (db/36).
+   lo ven solo los de la tabla ve_votos: la base no se lo manda a los demás (db/38).
    ============================================================ */
 
 import { h, clear, toast } from '../ui.js';
@@ -159,7 +159,7 @@ function post(lista, votar) {
 }
 
 function armar(nodo, lista, guia) {
-  const banda = !!lista[0].votaron;
+  const veVotos = !!lista[0].votaron;
   let resultados = false;
 
   const quedan = h('p.redes-quedan', { 'aria-live': 'polite' });
@@ -197,7 +197,7 @@ function armar(nodo, lista, guia) {
     boton.setAttribute('aria-pressed', String(c.mio));
     boton.setAttribute('aria-label', `${c.mio ? 'Sacar el voto a' : 'Votar'} ${c.quien}, ${c.tema}`);
     votos.hidden = !resultados;
-    if (banda) {
+    if (veVotos) {
       const de = c.votaron.map(v => deQuien(v.nombre, v.mail)).join(', ');
       votos.textContent = c.votaron.length ? `${c.votaron.length} voto${c.votaron.length > 1 ? 's' : ''}: ${de}` : 'Sin votos';
     }
@@ -257,6 +257,6 @@ function armar(nodo, lista, guia) {
       h('div', {},
         h('h2', {}, 'Votá los clips para redes'),
         h('p', {}, `La IA eligió estos ${lista.length}. Tocalos para verlos y votá hasta ${VOTOS}: con los más votados armamos el post de Instagram.`)),
-      h('div.redes-botones', {}, banda ? ver : null, cambiar)),
+      h('div.redes-botones', {}, veVotos ? ver : null, cambiar)),
     quedan, grilla, comoPost.nodo);
 }
