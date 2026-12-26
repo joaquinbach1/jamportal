@@ -28,10 +28,11 @@ import { cargarNotas } from './notas.js';
 import { contarClips } from './clips.js';
 import { icono } from './iconos.js';
 import { logoSvg } from './librito/logo.js';
+import { esqueletoDePantalla } from './esqueletos.js';
 
 const view = $('#view');
 
-$('#brand').innerHTML = logoSvg();
+$('#brand').innerHTML = $('#tbTitulo').innerHTML = logoSvg();
 $$('#nav a').forEach(a => a.prepend(icono(a.dataset.route)));
 
 /** En el celular la jam se abre como lista para leer, no como editor. */
@@ -190,8 +191,6 @@ function render(forzar = false) {
 
   abrirMenu(false);
   accionesDePagina(null);                       // lo vuelve a poner la vista, si tiene
-  const activo = $$('#nav a').find(a => a.classList.contains('active'));
-  $('#tbTitulo').textContent = activo ? activo.textContent : 'JAM PORTAL';
 
   clear(view);
   if (!match) {
@@ -291,6 +290,9 @@ function pintarProblema(tipo = null) {
       }, 'Salir'))));
 }
 
+/** Las siluetas de lo que viene, hasta que conteste la base. */
+function esperar(ruta) { clear(view).appendChild(esqueletoDePantalla(ruta)); }
+
 iniciarTema();
 $('#temaSlot').appendChild(botonTema(h));
 
@@ -322,6 +324,7 @@ $('#temaSlot').appendChild(botonTema(h));
   const link = location.hash.match(/^#\/v\/([^/]+)/);
   if (link) {
     document.body.classList.add('modo-link');
+    esperar('/jam');
     await store.initPublico(link[1]);
     if (store.problema) { pintarProblema(); return; }
     /* La del link, no la primera de la lista. Mientras el link devolvía
@@ -331,7 +334,11 @@ $('#temaSlot').appendChild(botonTema(h));
     if (!jam) { pintarProblema('link'); return; }
     /* Siempre la vista de lista, ancha o angosta: es lo que un invitado
        necesita, y el editor completo trae media app que no le toca. */
-    $('#tbTitulo').textContent = jam.nombre || 'Jam';
+    /* El invitado no navega: arriba va el nombre de la jam, no el logo. */
+    const arriba = $('#tbTitulo');
+    arriba.removeAttribute('role');
+    arriba.removeAttribute('aria-label');
+    arriba.textContent = jam.nombre || 'Jam';
     clear(view);
     view.appendChild(vistaMovil(jam.id));
     alHaberCambiosAjenos(() => {
@@ -354,6 +361,7 @@ $('#temaSlot').appendChild(botonTema(h));
     rutaActual = location.hash.slice(1);
     document.body.classList.add('modo-compartido');
     window.addEventListener('hashchange', () => location.reload());
+    if (auth && auth.haySesion) esperar('/c/');
     try {
       const vista = await vistaClipsDelLink(clips[1], clips[2] || '', auth);
       clear(view).appendChild(vista);
@@ -377,7 +385,9 @@ $('#temaSlot').appendChild(botonTema(h));
     console.error('No pude preparar la sesión:', e);
   }
 
+  if (!pideLibrito()) esperar((location.hash || '#/jams').slice(1));
   await store.init();
+  clear(view);
   if (pideLibrito() && (store.problema || store.sinPermiso)) { pintarLibritoSuelto(); return; }
 
   /* Si la base no contestó, la app frena acá y lo dice. Antes caía sin

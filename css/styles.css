@@ -2246,6 +2246,7 @@ body.en-login #nav, body.en-login .sidebar, body.en-login #storageBadge { displa
     font-family: var(--mono); font-size: 11.5px;
     letter-spacing: .16em; text-transform: uppercase; color: var(--txt-2);
   }
+  .tb-titulo svg { display: block; height: 22px; margin: 0 auto; color: #df441b; aspect-ratio: 1000 / 185; }
 
   /* ---------- el menú lateral, guardado a la izquierda ---------- */
   .sidebar {
@@ -3491,3 +3492,31 @@ tr:hover .ens-x { opacity: .6; }
   .jam-card h3 { padding-right: 0; }
   .jam-card .jc-tools { position: static; margin-top: 0; order: 3; align-self: flex-start; padding: 10px 10px 0 0; }
 }
+
+/* ============================================================
+   MIENTRAS CARGA — siluetas con un brillo que pasa (js/esqueletos.js)
+   ============================================================ */
+.esq {
+  background: linear-gradient(100deg, var(--panel-2) 35%, var(--scroll) 50%, var(--panel-2) 65%) 100% 0 / 300% 100%;
+  animation: esq-brillo 1.5s linear infinite;
+}
+@keyframes esq-brillo { to { background-position: 0 0; } }
+i.esq { display: block; max-width: 100%; border-radius: 5px; }
+/* Con buena conexión no llega a verse: aparecer y desaparecer molesta más. */
+.esq-espera { pointer-events: none; animation: esq-aparece .2s .15s both; }
+@keyframes esq-aparece { from { opacity: 0; } }
+.esq-titulo { display: grid; gap: 10px; margin-bottom: 30px; }
+.esq-tarjeta .jc-cuerpo, .esq-espera .clip-caja { display: grid; gap: 9px; }
+.esq-espera .clip-foto { margin: 0; }
+.esq-fila { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+.esq-fila .esq-foto { flex: none; width: 30px; height: 30px; border-radius: 50%; }
+.esq-estrofa { display: grid; gap: 14px; margin-bottom: 34px; }
+/* el bloque para votar es oscuro también en modo claro */
+.redes .esq { --panel-2: #26150f; --scroll: #43271d; }
+.redes .esq-titulo .esq { --panel-2: #6a2214; --scroll: #8a3a28; }
+.redes-hueco { aspect-ratio: 9 / 21; border-radius: 14px; }
+.redes-grid > .redes-telefono { margin: 0; padding: 5px; border-radius: 19px; }
+/* el video tapa la caja: mientras no hay póster tiene que dejarla ver */
+.redes-video.esq video { background: none; }
+.portada-grande.esq { width: min(420px, 100%); min-height: 50vh; }
+@media (prefers-reduced-motion: reduce) { .esq { animation: none; } }

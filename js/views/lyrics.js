@@ -14,6 +14,7 @@ import { store } from '../store.js';
 import { h, clear, frag, poner, modal, field, input, toast, copiar, avatar } from '../ui.js';
 import { buscarLetra, urlBusquedaLetra, precargar, letraDesdeUrl, guardarEnCache } from '../letras.js';
 import { filas as filasDelSetlist } from './live.js';
+import { esqueletoLetra } from '../esqueletos.js';
 import { empaquetar, linkDeLetras, sePuedeComprimir } from '../compartir.js';
 
 const CLAVE_TAM = 'jamportal.letras.tam';
@@ -54,7 +55,7 @@ export function pantallaLetras({ titulo, sub, filas, volverA, traer, extras = []
     pantalla.style.display = '';
     document.body.classList.add('letra-abierta');
 
-    const texto = h('div.ly-texto', { style: { fontSize: tam + 'rem' } }, 'Buscando la letra…');
+    const texto = h('div.ly-texto', { style: { fontSize: tam + 'rem' } }, esqueletoLetra());
 
     poner(pantalla,
       h('div.ly-barra', {},

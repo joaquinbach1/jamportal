@@ -15,6 +15,7 @@
 import { store, norm } from '../store.js';
 import { h, clear, select, fechaLinda } from '../ui.js';
 import { icono } from '../iconos.js';
+import { esqueletoClips, mientrasCarga } from '../esqueletos.js';
 import { bajarDeDrive, cantanElTema, clipsDelLink, clipsLeidos, contarClips, cuantosClips, jamsConClips, paraVerAca, porRevisar, quienCanta, soloUno, temasDelShow, traerClips } from '../clips.js';
 import { abrirClip, botonProponer, cuantos, estrella, lineaCantante, mayus, SIN, titulo } from './clip-ficha.js';
 import { dialogoLinkClips } from './compartir-jam.js';
@@ -44,7 +45,7 @@ function opciones(clips, de, todos) {
 
 function foto(c) {
   return c.foto
-    ? h('img', { src: c.foto, alt: '', loading: 'lazy' })
+    ? mientrasCarga(h('img', { src: c.foto, alt: '', loading: 'lazy' }))
     : h('span.clip-sinfoto', {}, c.archivo);
 }
 
@@ -55,15 +56,16 @@ const ANCHO_DRIVE = 330;
 /** La miniatura: se toca y el video arranca ahí mismo. */
 function fotoConPlay(c, abrir) {
   const caja = h('div.clip-foto');
-  const quieta = () => clear(caja).append(...[
+  const quieta = () => { caja.classList.remove('esq'); clear(caja).append(...[
     h('button.clip-play', { 'aria-label': `Reproducir el clip ${c.archivo}, ${titulo(c)}`, onclick: andar }, foto(c), icono('play')),
     h('span.clip-puntaje' + (c.reel === 'sí' ? '.si' : ''), { title: `Puntaje de la IA para un reel: ${c.puntaje} de 10` }, `IA ${c.puntaje}/10`),
     porRevisar(c) ? h('button.clip-falta', { onclick: abrir }, c.estado === 'dudoso' ? '¿Es ' + c.canta + '?' : '¿Quién canta?') : null,
-  ].filter(Boolean));
+  ].filter(Boolean)); };
   function andar() {
     soloUno(quieta);
     const marco = h('iframe', { src: paraVerAca(c) + '?autoplay=1', title: `Clip ${c.archivo}`,
       allow: 'autoplay; fullscreen', allowFullscreen: true, style: { width: ANCHO_DRIVE + 'px' } });
+    mientrasCarga(marco, caja);
     clear(caja).append(marco);
     marco.style.transform = `scale(${caja.clientWidth / ANCHO_DRIVE})`;
     marco.focus();
@@ -106,7 +108,7 @@ export function vistaMenuClips() {
       }))));
   };
   if (jamsConClips().length) pintar();
-  else { nodo.appendChild(h('p.dim', {}, 'Trayendo los clips…')); contarClips().then(pintar); }
+  else { nodo.append(h('div.page-head', {}, h('h1', {}, 'Clips')), esqueletoClips()); contarClips().then(pintar); }
   return nodo;
 }
 
@@ -166,7 +168,7 @@ export async function vistaClipsDelLink(token, puestos, auth) {
  * @param {Node}     o.salir     con qué cuenta entró y cómo salir, si es por el link
  */
 function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false, salir = null }) {
-  const cuenta = h('p.sub', {}, [jam.fecha && fechaLinda(jam.fecha), 'Trayendo los clips…'].filter(Boolean).join(' · '));
+  const cuenta = h('p.sub', {}, jam.fecha ? fechaLinda(jam.fecha) : '');
   const cuerpo = h('div');
   const nombreDeLista = h('h2', {}, 'Todos los clips');
 
@@ -286,13 +288,13 @@ function pantalla({ jam, jamId, cabecera, leidos, traer: pedir, porLink = false,
     pintar();
   }
 
-  const traer = () => pedir().then(armar).catch(err => {
+  const traer = () => { clear(cuerpo).appendChild(esqueletoClips()); return pedir().then(armar).catch(err => {
     console.error(err);
     cuenta.textContent = '';
     clear(cuerpo).appendChild(h('div.empty', {}, h('b', {}, 'No pude traer los clips'),
       h('div', {}, 'Puede ser la conexión.'),
       h('button.btn.sm', { style: { marginTop: '12px' }, onclick: traer }, '↻ Reintentar')));
-  });
+  }); };
 
   nombreDeLista.tabIndex = -1;
   if (leidos) armar(leidos); else traer();

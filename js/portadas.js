@@ -9,6 +9,7 @@
    ============================================================ */
 
 import { h, modal, fechaLinda } from './ui.js';
+import { mientrasCarga } from './esqueletos.js';
 
 const FLYERS = new Set([
   '2024-11-30', '2024-12-22',
@@ -48,8 +49,13 @@ export function portadaDe(jam) {
 function verGrande(jam, portada) {
   modal({
     title: jam.nombre || 'Jam',
-    body: h('img.portada-grande', { src: portada.grande, alt: `Flyer de ${jam.nombre || 'la jam'}` }),
+    body: mientrasCarga(h('img.portada-grande', { src: portada.grande, alt: `Flyer de ${jam.nombre || 'la jam'}` })),
   });
+}
+
+function conFoto(caja, img) {
+  caja.append(img);
+  return mientrasCarga(img, caja);
 }
 
 /** La portada arriba de la tarjeta. Sin flyer va la fecha en grande, para
@@ -57,13 +63,13 @@ function verGrande(jam, portada) {
 export function portadaTarjeta(jam) {
   const p = portadaDe(jam);
   return p
-    ? h('div.jc-portada', {}, h('img', { src: p.chica, alt: '', loading: 'lazy' }))
+    ? conFoto(h('div.jc-portada'), h('img', { alt: '', loading: 'lazy', src: p.chica }))
     : h('div.jc-portada.sin', {}, jam.fecha ? fechaLinda(jam.fecha) : 'Portal Jam');
 }
 
 /** La miniatura del detalle: al tocarla se ve entera. null si no hay. */
 export function portadaMini(jam) {
   const p = portadaDe(jam);
-  return p && h('button.portada-mini', { title: 'Ver el flyer', onclick: () => verGrande(jam, p) },
+  return p && conFoto(h('button.portada-mini', { title: 'Ver el flyer', onclick: () => verGrande(jam, p) }),
     h('img', { src: p.chica, alt: 'Flyer de la jam' }));
 }

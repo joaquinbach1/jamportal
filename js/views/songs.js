@@ -10,6 +10,7 @@ import { h, frag, clear, poner, select, catPill, catCorta, franjaDot, toast, deb
 import { dialogoCancion } from './song-form.js';
 import { botonCifra } from './jam-editor.js';
 import { chipTempo } from '../tempo.js';
+import { mientrasCarga } from '../esqueletos.js';
 import { buscarEnWeb, webAResultado } from '../lookup.js';
 
 /* la última jam elegida como destino se recuerda entre visitas */
@@ -161,7 +162,7 @@ export function vistaSongs() {
 
   function tarjetaDisco(g) {
     const tapa = g.cover
-      ? h('img.disco-tapa', { src: g.cover, alt: '', loading: 'lazy' })
+      ? mientrasCarga(h('img.disco-tapa', { src: g.cover, alt: '', loading: 'lazy' }))
       : h('div.disco-tapa.sin', {}, '♪');
 
     const listado = h('div.disco-temas');
@@ -303,7 +304,7 @@ export function vistaSongs() {
           (s.notas || '') ? h('div.dim', { style: { fontSize: '11px' } }, s.notas) : null),
         h('td.t-art', {}, s.artista),
         h('td.t-album', { title: s.album || '' },
-          s.cover ? h('img.t-tapa', { src: s.cover, alt: '', loading: 'lazy' }) : null,
+          s.cover ? mientrasCarga(h('img.t-tapa', { src: s.cover, alt: '', loading: 'lazy' })) : null,
           h('span', {}, s.album || '—')),
         h('td', {}, catPill(s.categoria)),
         h('td', { onclick: e => e.stopPropagation() },

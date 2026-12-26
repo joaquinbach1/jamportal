@@ -12,6 +12,7 @@
 
 import { h, clear, confirmar, modal, field, input, nombreDeMail, personPicker, select, toast } from '../ui.js';
 import { icono } from '../iconos.js';
+import { mientrasCarga } from '../esqueletos.js';
 import { bajarDeDrive, cantanElTema, corregirClip, enDrive, gente, marcarFavorito, paraVerAca, porRevisar, proponerClip, quienesPueden, soloUno, temasDelShow, traerClips } from '../clips.js';
 
 export const SIN = 'Sin identificar';
@@ -116,6 +117,8 @@ export function abrirClip(o) {
      mientras carga. */
   const pantalla = h('div.clip-pantalla', c.foto ? { style: { backgroundImage: `url("${c.foto}")` } } : {},
     h('iframe', { src: paraVerAca(c), title: `Clip ${c.archivo}`, allow: 'autoplay; fullscreen', allowFullscreen: true }));
+
+  if (!c.foto) mientrasCarga(pantalla.firstChild, pantalla);
 
   const m = modal({ title: titulo(c), wide: true, body: h('div.clip-detalle', {}, pregunta, pantalla, panel), footer: pie });
   m.box.classList.add('clip-modal');

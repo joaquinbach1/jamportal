@@ -10,6 +10,7 @@
 
 import { h, clear, toast } from '../ui.js';
 import { icono } from '../iconos.js';
+import { esqueletoRedes, mientrasCargaPoster } from '../esqueletos.js';
 import { soloUno, traerParaRedes, votarClip, VOTOS } from '../clips.js';
 import { deQuien, lineaCantante } from './clip-ficha.js';
 
@@ -20,9 +21,9 @@ let vista = 'stories';   // o 'post'; queda elegida mientras no se recargue
  * @param {Promise} guia  cuando llegan los clips: quién canta en cada uno y cómo ver más de esa persona
  */
 export function seccionRedes(jamId, guia) {
-  const nodo = h('section.redes');
+  const nodo = h('section.redes', {}, esqueletoRedes());
   traerParaRedes(jamId)
-    .then(lista => { if (lista.length) armar(nodo, lista, guia); })
+    .then(lista => { clear(nodo); if (lista.length) armar(nodo, lista, guia); })
     .catch(e => {
       console.error(e);
       clear(nodo).append(h('div.empty', {}, h('b', {}, 'No pude traer los clips para votar'),
@@ -60,6 +61,7 @@ function reproductor(c, alAvanzar = () => {}) {
     onseeked: () => { if (!cuadro) avanzar(); },
   });
   caja.append(video, tocar);
+  mientrasCargaPoster(c.verFoto, caja);
   nombrar();
   return { video, caja };
 }

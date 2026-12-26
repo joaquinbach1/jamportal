@@ -13,6 +13,7 @@
 
 import { store } from '../store.js';
 import { h, clear, input, toast, confirmar, avatar, fechaLinda } from '../ui.js';
+import { esqueletoFilas } from '../esqueletos.js';
 
 export function tarjetaMiembros() {
   if (!store.esAdmin) return null;
@@ -24,7 +25,7 @@ export function tarjetaMiembros() {
 
   async function refrescar() {
     clear(lista);
-    lista.appendChild(h('div.dim', { style: { fontSize: '13px' } }, 'Cargando…'));
+    lista.appendChild(esqueletoFilas('los miembros'));
     try {
       const filas = await store.driver.listarMiembros();
       pintar(filas || []);
