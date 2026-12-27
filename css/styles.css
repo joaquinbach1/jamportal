@@ -3558,3 +3558,53 @@ i.esq { display: block; max-width: 100%; border-radius: 5px; }
 .redes-video.esq video { background: none; }
 .portada-grande.esq { width: min(420px, 100%); min-height: 50vh; }
 @media (prefers-reduced-motion: reduce) { .esq { animation: none; } }
+
+/* ============================================================
+   LOS ACORDES DE UN TEMA (js/views/cifra.js)
+   ============================================================ */
+.cf-versiones { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.cf-versiones .chip { min-height: 36px; padding-inline: 14px; }
+.cf-barra {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px;
+  padding: 12px 0; border-block: 1px solid var(--line-soft); margin-bottom: 24px;
+}
+.cf-control { display: flex; align-items: center; gap: 8px; }
+.cf-control > span { color: var(--txt-2); font-size: 13px; }
+.cf-control > b { min-width: 2.2em; text-align: center; }
+.cf-control .btn { min-width: 40px; min-height: 40px; justify-content: center; }
+.cf-hoja { font-size: calc(18px * var(--cf-tam, 1)); }
+.cf-mapa { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
+.cf-mapa button {
+  min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-s);
+  background: none; color: var(--txt); font: inherit; font-size: 13.5px; cursor: pointer;
+}
+.cf-mapa button:hover { background: var(--hover); }
+.cf-mapa .cf-marcar { border-style: dashed; color: var(--txt-2); }
+.cf-aviso { margin: 0 0 16px; color: var(--txt-2); }
+.cf-hoja section { margin-bottom: 1.5em; scroll-margin-top: 70px; }
+.cf-cabeza { display: flex; align-items: center; gap: 10px; margin-bottom: .4em; }
+.cf-nota { font-size: .85em; }
+.cf-hoja.marcando .cf-linea { border: 1px dashed var(--acc); cursor: pointer; font-size: inherit; }
+.cf-hoja h3 { margin: 0; font-size: .78em; font-weight: 600; color: var(--txt-2); }
+.cf-lineas { display: flex; flex-wrap: wrap; gap: .45em; }
+.cf-linea {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em .8em;
+  padding: .35em .7em; border-radius: var(--r-s); background: var(--panel);
+  font-family: var(--mono); color: var(--acc-2);
+}
+:root[data-tema="claro"] .cf-linea { color: var(--acc); }
+.cf-veces { color: var(--txt-2); font-size: .78em; }
+.cf-posiciones {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 18px 14px;
+  padding-top: 22px; border-top: 1px solid var(--line-soft);
+}
+.cf-posiciones figure { margin: 0; text-align: center; }
+.cf-posiciones figcaption { font-family: var(--mono); font-weight: 600; margin-bottom: 4px; }
+.cf-posiciones svg { width: 100%; max-width: 96px; stroke: var(--txt-3); fill: none; }
+.cf-posiciones.piano { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.cf-posiciones.piano svg { max-width: 200px; }
+.cf-posiciones .blanca { fill: #fff; stroke: #8d8683; }
+.cf-posiciones .negra { fill: #1b1818; stroke: #1b1818; }
+.cf-posiciones .va { fill: var(--acc); }
+.cf-posiciones circle, .cf-posiciones text { stroke: none; fill: var(--txt); }
+.cf-posiciones text { font: 9px var(--sans); }

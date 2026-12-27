@@ -8,9 +8,12 @@
    Cada resultado trae:
      m = título · a = artista · d = slug de artista · u = slug del tema
    y la página es https://www.cifraclub.com/{d}/{u}/
+
+   De algunos temas los acordes ya están en la base (tabla `cifra`,
+   db/42): esos se abren adentro, en #/cifra/:id.
    ============================================================ */
 
-import { norm } from './store.js';
+import { norm, store } from './store.js';
 
 const API = 'https://solr.sscdn.co/cc/h2/';
 const cache = new Map();
@@ -98,4 +101,56 @@ function armar(d, confianza) {
 /** Link de búsqueda manual, para cuando no encontramos nada. */
 export function urlBusqueda(titulo, artista) {
   return 'https://www.cifraclub.com/?q=' + encodeURIComponent(`${titulo} ${artista || ''}`.trim());
+}
+
+/* ---------- los que ya están en la base ---------- */
+let conCifra = new Set();
+
+/** Qué temas tienen los acordes adentro. Si la base todavía no tiene la tabla, ninguno. */
+export async function contarCifras() {
+  if (store.publico || !store.driver) return false;
+  try { conCifra = new Set(await store.driver.rpc('temas_con_cifra')); }
+  catch (e) { console.warn('No pude ver qué temas tienen acordes:', e.message); }
+  return conCifra.size > 0;
+}
+
+export const tieneCifra = songId => conCifra.has(songId);
+
+/** Todas las versiones de un tema, en el orden de Cifra Club. */
+export const traerCifras = songId => store.driver.cifrasDe(songId);
+
+/**
+ * Las partes de una versión con lo que anotó la banda encima. Un nombre
+ * puesto en medio de una parte la corta ahí: hay versiones que vienen
+ * todas de corrido.
+ * @returns {{ nombre, nota, desde, lineas }[]}  `desde` es el renglón donde empieza
+ */
+export function partesConGuia({ partes, cifra_guia: guia = [] }) {
+  const marcas = new Map(guia.map(g => [g.renglon, g]));
+  const out = [];
+  let renglon = 0;
+  for (const p of partes) {
+    p.lineas.forEach((linea, i) => {
+      const g = marcas.get(renglon);
+      if (i === 0 || g) out.push({ nombre: g?.nombre || (i === 0 ? p.nombre : ''), nota: g?.nota || '', desde: renglon, lineas: [] });
+      out.at(-1).lineas.push(linea);
+      renglon++;
+    });
+  }
+  return out;
+}
+
+/** Guarda la seña de una parte y la deja puesta en la versión. */
+export async function anotarParte(version, renglon, datos) {
+  await store.driver.guardarGuia(version, renglon, datos);
+  version.cifra_guia = (version.cifra_guia || []).filter(g => g.renglon !== renglon)
+    .concat(datos.nombre || datos.nota ? { renglon, ...datos } : []);
+}
+
+/** Abre la cifra que ya se conoce: adentro si está, y si no en Cifra Club.
+    Devuelve false si no hay ninguna y hay que buscarla. */
+export function abrirCifra(song) {
+  if (tieneCifra(song.id)) { location.hash = '#/cifra/' + encodeURIComponent(song.id); return true; }
+  if (song.cifraUrl) { window.open(song.cifraUrl, '_blank', 'noopener'); return true; }
+  return false;
 }

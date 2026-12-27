@@ -41,7 +41,7 @@ import { cuantosClips } from '../clips.js';
 import { portadaMini } from '../portadas.js';
 import { dialogoSpotify } from './spotify-jam.js';
 import { tomarPendiente } from '../spotify-sync.js';
-import { buscarCifra, urlBusqueda } from '../cifra.js';
+import { buscarCifra, urlBusqueda, abrirCifra, tieneCifra } from '../cifra.js';
 
 /* ============================================================
    Qué tan apretada va la lista
@@ -499,6 +499,7 @@ export function vistaMovil(jamId) {
     aplicar(escala());
 
     hojaAcciones(s.titulo, [
+      tieneCifra(s.id) ? { icono: '🎸', texto: 'Ver los acordes', onClick: () => abrirCifra(s) } : null,
       { icono: '⋯', texto: 'Ver el resto del menú',
         onClick: () => hojaTemaCompleta(f, sacar, ponerCantantes, alternarEnsayada, traerItem) },
     ], { detalle });
@@ -546,9 +547,9 @@ export function vistaMovil(jamId) {
       url ? { icono: iconoSpotify(), clase: 'spotify',
               texto: s.spotifyUrl ? 'Escuchar en Spotify' : 'Buscar en Spotify',
               onClick: () => window.open(url, '_blank', 'noopener') } : null,
-      { icono: '🎸', texto: s.cifraUrl ? 'Abrir la cifra' : 'Buscar la cifra',
+      { icono: '🎸', texto: tieneCifra(s.id) ? 'Ver los acordes' : s.cifraUrl ? 'Abrir la cifra' : 'Buscar la cifra',
         onClick: async () => {
-          if (s.cifraUrl) { window.open(s.cifraUrl, '_blank', 'noopener'); return; }
+          if (abrirCifra(s)) return;
           const r = await buscarCifra(s.titulo, s.artista).catch(() => null);
           if (r) {
             store.updateSong(s.id, { cifraUrl: r.url, cifraArtista: r.artista, cifraConfianza: r.confianza });

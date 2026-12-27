@@ -61,6 +61,9 @@ js/librito/           el libro en 3D: qué va en cada hoja, la estética de cada
 js/iconos.js          los íconos, copiados de Lucide
 js/esqueletos.js      las siluetas que se ven mientras algo carga
 js/clips.js           los videos de cada jam (tabla `clip`, db/30): solo para la banda
+js/cifra.js           encontrar cada tema en Cifra Club, y los acordes que ya están en la base (tabla `cifra`, db/42)
+js/acordes.js         transportar un acorde y saber cómo se pone, en piano y en guitarra
+js/views/cifra.js     los acordes de un tema, con todas sus versiones, el mapa de partes y las señas de la banda (#/cifra/:id). Sin letra: se lee en Cifra Club
 js/instagram.js        las cuentas de cada persona: leerlas y mostrarlas (db/39)
 js/views/clip-ficha.js un clip: el video, quién canta si falta, y corregir la ficha (db/31)
 js/views/clips-redes.js la selección de la IA para redes: play y 10 votos por persona (db/36); quién votó lo ven solo los de `ve_votos` (db/38)
@@ -79,6 +82,9 @@ scripts/revisar-sw.py         que sw.js liste todos los módulos (se quedó viej
 scripts/probar-duracion.mjs   la cuenta del horario de la jam, sin navegador
 scripts/subir-clips.py        carga los clips de una jam y sus miniaturas
 scripts/subir-redes.py        carga la selección para redes de una jam (db/36)
+scripts/traer-cifras.js       trae los acordes de Cifra Club: se pega en la consola, parado en esa página
+scripts/subir-cifras.py       carga lo que trajo traer-cifras.js (db/42)
+scripts/probar-acordes.mjs    que las posiciones tengan las notas del acorde, y el transporte
 scripts/traer-anios.py        completa el año de cada tema desde iTunes
 scripts/traer-duraciones.py   completa la duración de cada tema desde iTunes
 ```

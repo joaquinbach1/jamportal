@@ -42,6 +42,8 @@ export const esqueletoRedes = () => espera('los clips para votar', titulo(),
   h('div.redes-grid', {}, repetir(4, () => h('div.redes-telefono', {}, h('div.redes-hueco.esq')))));
 export const esqueletoFilas = (que, n = 4) => espera(que, filas(n));
 
+export const esqueletoCifra = () => espera('los acordes', filas(6));
+
 export const esqueletoLetra = () => espera('la letra',
   repetir(3, () => h('div.esq-estrofa', {}, ['64%', '82%', '58%', '74%'].map(a => barra(a, 16)))));
 

@@ -14,7 +14,7 @@ import {
   catPill, catCorta, franjaDot, fechaLinda, copiar, debounce, nombreDeMail, avatar, iconoSpotify,
 } from '../ui.js';
 import { buscarEnWeb, webAResultado, temasDeArtista } from '../lookup.js';
-import { buscarCifra, urlBusqueda } from '../cifra.js';
+import { buscarCifra, urlBusqueda, abrirCifra, tieneCifra } from '../cifra.js';
 import { chipTempo } from '../tempo.js';
 import { chipPatch } from '../patch.js';
 import { notaDe, ponerNota } from '../notas.js';
@@ -41,7 +41,7 @@ export function botonCifra(song, alGuardar) {
     title: 'Cifra / acordes en Cifra Club',
     onclick: async e => {
       e.stopPropagation();
-      if (song.cifraUrl) { window.open(song.cifraUrl, '_blank', 'noopener'); return; }
+      if (abrirCifra(song)) return;
 
       btn.textContent = '…'; btn.disabled = true;
       try {
@@ -67,6 +67,7 @@ export function botonCifra(song, alGuardar) {
     },
   }, '🎸');
 
+  if (tieneCifra(song.id)) { btn.classList.add('tiene'); btn.title = 'Ver los acordes'; return btn; }
   if (song.cifraUrl) btn.classList.add('tiene');
   if (song.cifraConfianza === 'media') { btn.classList.add('dudosa'); btn.title = `Cifra de ${song.cifraArtista} (otro artista) — verificá`; }
   if (song.cifraConfianza === 'no') { btn.classList.add('sin'); btn.title = 'No aparece en Cifra Club — abre el buscador'; }
@@ -995,9 +996,9 @@ export function vistaEditor(jamId) {
     hojaAcciones(s.titulo, [
       { icono: '📝', texto: 'Notas del tema',
         onClick: () => dialogoNota(s, () => items()[i], () => pintarTodo()) },
-      { icono: '🎸', texto: s.cifraUrl ? 'Abrir la cifra' : 'Buscar la cifra',
+      { icono: '🎸', texto: tieneCifra(s.id) ? 'Ver los acordes' : s.cifraUrl ? 'Abrir la cifra' : 'Buscar la cifra',
         onClick: async () => {
-          if (s.cifraUrl) { window.open(s.cifraUrl, '_blank', 'noopener'); return; }
+          if (abrirCifra(s)) return;
           const r = await buscarCifra(s.titulo, s.artista).catch(() => null);
           if (r) {
             store.updateSong(s.id, { cifraUrl: r.url, cifraArtista: r.artista, cifraConfianza: r.confianza });

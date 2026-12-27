@@ -215,6 +215,26 @@ export class PostgresDriver {
   misNotas()                   { return this.rpc('mis_notas'); }
   guardarNota(jam, song, txt)  { return this.rpc('guardar_nota', { p_jam: jam, p_song: song, p_texto: txt }); }
 
+  /* ---------- los acordes ---------- */
+  async cifrasDe(songId) {
+    const res = await fetch(`${this.url}/rest/v1/cifra?select=*,cifra_guia(renglon,nombre,nota)&song_id=eq.${encodeURIComponent(songId)}&order=orden`,
+      { headers: await this.cabeceras() });
+    if (!res.ok) throw new Error(`Supabase ${res.status}`);
+    return res.json();
+  }
+
+  /** Lo que la banda anota en una parte. Vacío, se borra. */
+  async guardarGuia({ song_id, version }, renglon, { nombre, nota }) {
+    const vacia = !nombre && !nota;
+    const donde = `?song_id=eq.${encodeURIComponent(song_id)}&version=eq.${encodeURIComponent(version)}&renglon=eq.${renglon}`;
+    const res = await fetch(`${this.url}/rest/v1/cifra_guia${vacia ? donde : '?on_conflict=song_id,version,renglon'}`, {
+      method: vacia ? 'DELETE' : 'POST',
+      headers: { ...await this.cabeceras(), Prefer: 'resolution=merge-duplicates' },
+      body: vacia ? undefined : JSON.stringify({ song_id, version, renglon, nombre, nota }),
+    });
+    if (!res.ok) throw new Error(`Supabase ${res.status}`);
+  }
+
   /* ---------- los clips ---------- */
   async clipsDe(jamId) {
     const res = await fetch(

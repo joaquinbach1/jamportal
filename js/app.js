@@ -13,6 +13,7 @@ import { vistaLive }    from './views/live.js';
 import { vistaMovil }   from './views/movil.js';
 import { vistaLyrics, vistaLetrasCompartidas } from './views/lyrics.js';
 import { desempaquetar } from './compartir.js';
+import { vistaCifra }   from './views/cifra.js';
 import { vistaSongs }   from './views/songs.js';
 import { vistaEnsayosAdmin } from './views/ensayos-admin.js';
 import { vistaClips, vistaClipsDelLink, vistaMenuClips } from './views/clips.js';
@@ -27,6 +28,7 @@ import { vistaLogin, hayQueEntrar } from './views/login.js';
 import { montarUsuario } from './views/usuario.js';
 import { cargarNotas } from './notas.js';
 import { contarClips } from './clips.js';
+import { contarCifras } from './cifra.js';
 import { icono } from './iconos.js';
 import { logoSvg } from './librito/logo.js';
 import { esqueletoDePantalla } from './esqueletos.js';
@@ -58,6 +60,7 @@ const RUTAS = [
   [/^\/nueva$/,      () => vistaNueva(),       'jams'],  // sin ítem propio: se llega desde Jams
   [/^\/ensayos\/(.+)$/, (m) => vistaEnsayosAdmin(m[1]), 'ensayos'],
   [/^\/ensayos$/,    () => vistaEnsayosAdmin(),   'ensayos'],
+  [/^\/cifra\/(.+)$/, (m) => vistaCifra(decodeURIComponent(m[1])), 'songs'],
   [/^\/songs$/,      () => vistaSongs(),       'songs'],
   [/^\/ideas$/,      () => vistaIdeas(),       'ideas'],
   [/^\/singers$/,    () => vistaSingers(),     'singers'],
@@ -435,6 +438,9 @@ $('#temaSlot').appendChild(botonTema(h));
   /* Cuántos clips tiene cada jam: aparecen en la grilla y adentro. La
      pantalla de clips los pide por su cuenta. */
   contarClips().then(hay => { if (hay && !/^#\/((jams\/.+\/)?clips$|clips\/)/.test(location.hash)) render(true); });
+
+  /* Qué temas tienen los acordes adentro: cambia a dónde lleva el 🎸. */
+  contarCifras().then(hay => { if (hay && !location.hash.startsWith('#/cifra/')) render(true); });
 
   function pintarBadge() {
     // El punto va como título y no como texto: escrito entero no entra en
