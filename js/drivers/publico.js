@@ -69,7 +69,10 @@ export class PublicoDriver {
       throw e;
     }
 
-    const jam = (estado.jams || [])[0];
+    /* La del link, no la primera: vienen todas, para mirar el historial.
+       Con la primera, `write` comparaba otra jam, la veía igual y no
+       guardaba nada, sin avisar. */
+    const jam = (estado.jams || []).find(j => j.id === estado.jamDelLink);
     this.jamId = jam ? jam.id : null;
     this.version = jam ? (jam.version ?? null) : null;
     this.ultimaJam = jam ? JSON.stringify(jam) : null;
