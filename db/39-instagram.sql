@@ -25,7 +25,7 @@ declare
   def text;
   cambio text[];
 begin
-  def := pg_get_functiondef(to_regprocedure('app_estado()'));
+  def := pg_get_functiondef(coalesce(to_regprocedure('app_estado_datos()'), to_regprocedure('app_estado()')));
   if position('p.instagram' in def) = 0 then
     if position($a$'contacto', p.contacto, 'notas', p.notas,$a$ in def) = 0 then
       raise exception 'app_estado() no es la que se esperaba';

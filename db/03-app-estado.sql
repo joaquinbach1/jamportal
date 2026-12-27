@@ -39,7 +39,9 @@ language sql stable as $fn$
   where  si.song_id = s
 $fn$;
 
-create or replace function app_estado() returns jsonb
+-- Arma el estado sin mirar quién lo pide: de eso se ocupa app_estado(), al
+-- final. No se puede llamar desde afuera.
+create or replace function app_estado_datos() returns jsonb
 language sql stable as $fn$
 select jsonb_build_object(
 
@@ -209,3 +211,15 @@ select jsonb_build_object(
                      from pendiente)
 )
 $fn$;
+
+-- La puerta: pregunta una sola vez si sos de la banda (db/41). La clave de
+-- servicio y la conexión directa pasan sin ser miembros.
+create or replace function app_estado() returns jsonb
+language sql stable security definer set search_path = public, pg_temp as $fn$
+  select case when current_setting('role', true) in ('none', 'service_role') or es_miembro()
+              then app_estado_datos() end
+$fn$;
+
+revoke all on function app_estado_datos() from public, anon, authenticated;
+revoke all on function app_estado() from public, anon;
+grant execute on function app_estado() to authenticated, service_role;

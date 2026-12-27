@@ -268,6 +268,7 @@ def main():
 
         psql(f"delete from miembro where email = '{MAIL}'")
         st, estado2 = pedir('/rest/v1/rpc/app_estado', {}, jwt)
+        estado2 = estado2 or {}
         check(st == 200 and not estado2.get('songs'),
               'fuera de la lista de miembros no se ve nada',
               f"HTTP {st}, {len(estado2.get('songs') or [])} temas")
