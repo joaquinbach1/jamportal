@@ -17,7 +17,11 @@ export function h(sel, props = {}, ...children) {
   for (const [k, v] of Object.entries(props || {})) {
     if (v == null || v === false) continue;
     if (k === 'class') node.className += (node.className ? ' ' : '') + v;
-    else if (k === 'style' && typeof v === 'object') Object.assign(node.style, v);
+    else if (k === 'style' && typeof v === 'object') {
+      Object.assign(node.style, v);
+      /* las variables de CSS (--algo) no entran por asignación: el navegador las ignora sin avisar */
+      for (const p in v) if (p.startsWith('--')) node.style.setProperty(p, v[p]);
+    }
     else if (k === 'html') node.innerHTML = v;
     else if (k === 'dataset') Object.assign(node.dataset, v);
     else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
