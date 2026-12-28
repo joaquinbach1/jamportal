@@ -1,6 +1,7 @@
-/* Comprueba js/acordes.js sin navegador:  node scripts/probar-acordes.mjs */
+/* Comprueba js/acordes.js y js/cifra-partes.js sin navegador:  node scripts/probar-acordes.mjs */
 import assert from 'node:assert/strict';
-import { posicion, teclas, transportar, transportarTono } from '../js/acordes.js';
+import { posicion, teclas, transportar, transportarTono, normalizar, sugerir } from '../js/acordes.js';
+import { partesDe, juntarIguales, cambiarAcorde, pasarAbajo, subir, nombrarParte, unirConAnterior } from '../js/cifra-partes.js';
 
 const NOTAS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const CUERDAS = [4, 9, 2, 7, 11, 4];
@@ -37,4 +38,31 @@ assert.equal(transportar('Bm/E', 12), 'Bm/E');
 assert.equal(transportarTono('A', 1), 'Bb');
 assert.equal(transportarTono('Bm', 2), 'C#m');
 assert.equal(transportarTono('Gm', -2), 'Fm');
-console.log(`✓ ${n} posiciones y el transporte`);
+
+for (const [va, queda] of Object.entries({
+  am: 'Am', am7: 'Am7', AM7: 'A7M', bb: 'Bb', bbm: 'Bbm', b: 'B', bm7: 'Bm7', 'f#m': 'F#m', cmaj7: 'C7M',
+  'g/b': 'G/B', dsus4: 'Dsus4', solm: 'Gm', 'do#7': 'C#7', fa: 'F', 'bm7b5': 'Bm7(b5)', c9: 'C9', 'g7(13)': 'G7(13)',
+})) assert.equal(normalizar(va), queda, va);
+assert.equal(normalizar('Eb7M/D'), 'Eb7M/D');
+assert.equal(normalizar('eb7m/d'), 'Eb7M/D');
+for (const no of ['', 'hola', 'casa', 'a/', 'a/b/c', 'g/bm', '7']) assert.equal(normalizar(no), null, no);
+assert.deepEqual(sugerir('am', ['Am7', 'D7']).slice(0, 2), ['Am', 'Am7']);
+assert.ok(sugerir('g', []).includes('G7'));
+
+const doc = partesDe({ partes: [{ nombre: 'Intro', lineas: [['Am', 'D'], ['Am', 'D'], ['G']] }, { nombre: 'Final', lineas: [['C']] }] });
+const texto = p => p.map(x => x.nombre + ':' + x.lineas.map(l => (l.abajo ? '↵' : '') + l.acordes.join(' ')).join(';')).join('|');
+const [par] = juntarIguales(doc[0].lineas);
+assert.equal(par.veces, 2);
+const d = { parte: 0, desde: 0, veces: 2, acorde: 1 };
+assert.equal(texto(cambiarAcorde(doc, d, ['D7'])), 'Intro:Am D7;Am D7;G|Final:C');
+assert.equal(texto(cambiarAcorde(doc, d, [])), 'Intro:Am;Am;G|Final:C');
+assert.equal(texto(cambiarAcorde(doc, { parte: 1, desde: 0, veces: 1, acorde: 0 }, [])), 'Intro:Am D;Am D;G');
+assert.equal(texto(pasarAbajo(doc, { ...d, veces: 1 })), 'Intro:Am;↵D;Am D;G|Final:C');
+assert.equal(pasarAbajo(doc, { ...d, acorde: 0 }), doc);
+assert.equal(texto(subir(pasarAbajo(doc, { ...d, veces: 1 }), { parte: 0, desde: 1 })), texto(doc));
+assert.equal(texto(nombrarParte(doc, 0, 2, { nombre: 'Solo', nota: '' })), 'Intro:Am D;Am D|Solo:G|Final:C');
+assert.equal(texto(unirConAnterior(nombrarParte(doc, 0, 2, { nombre: 'Solo', nota: '' }), 1)), texto(doc));
+for (let s = -11; s < 12; s++) for (const a of ['Bb7M', 'Am7', 'G/B']) {
+  assert.equal(transportar(transportar(a, s, true), -s, true), a, `${a} ida y vuelta ${s}`);
+}
+console.log(`✓ ${n} posiciones, el transporte, cómo se escriben y las correcciones`);

@@ -217,20 +217,31 @@ export class PostgresDriver {
 
   /* ---------- los acordes ---------- */
   async cifrasDe(songId) {
-    const res = await fetch(`${this.url}/rest/v1/cifra?select=*,cifra_guia(renglon,nombre,nota)&song_id=eq.${encodeURIComponent(songId)}&order=orden`,
+    const res = await fetch(`${this.url}/rest/v1/cifra?select=*,cifra_guia(renglon,nombre,nota),cifra_elegida(semitonos)&song_id=eq.${encodeURIComponent(songId)}&order=orden`,
       { headers: await this.cabeceras() });
     if (!res.ok) throw new Error(`Supabase ${res.status}`);
     return res.json();
   }
 
-  /** Lo que la banda anota en una parte. Vacío, se borra. */
-  async guardarGuia({ song_id, version }, renglon, { nombre, nota }) {
-    const vacia = !nombre && !nota;
-    const donde = `?song_id=eq.${encodeURIComponent(song_id)}&version=eq.${encodeURIComponent(version)}&renglon=eq.${renglon}`;
-    const res = await fetch(`${this.url}/rest/v1/cifra_guia${vacia ? donde : '?on_conflict=song_id,version,renglon'}`, {
-      method: vacia ? 'DELETE' : 'POST',
-      headers: { ...await this.cabeceras(), Prefer: 'resolution=merge-duplicates' },
-      body: vacia ? undefined : JSON.stringify({ song_id, version, renglon, nombre, nota }),
+  /** Corrige los acordes de una versión, si nadie los tocó desde que se
+      leyeron (`banda_en`). @returns lo guardado, o null si otro llegó antes */
+  async guardarPartes({ song_id, version, banda_en }, partes) {
+    const v = encodeURIComponent;
+    const res = await fetch(`${this.url}/rest/v1/cifra?song_id=eq.${v(song_id)}&version=eq.${v(version)}`
+      + `&banda_en=${banda_en ? 'eq.' + v(banda_en) : 'is.null'}&select=partes_banda,banda_en`, {
+      method: 'PATCH', headers: { ...await this.cabeceras(), Prefer: 'return=representation' },
+      body: JSON.stringify({ partes_banda: partes, banda_en: new Date().toISOString() }),
+    });
+    if (!res.ok) throw new Error(`Supabase ${res.status}`);
+    const [quedo] = await res.json();
+    return quedo || null;
+  }
+
+  /** Con qué versión de un tema se queda quien entró, y en qué tono. */
+  async elegirCifra({ song_id, version }, semitonos) {
+    const res = await fetch(`${this.url}/rest/v1/cifra_elegida?on_conflict=quien,song_id`, {
+      method: 'POST', headers: { ...await this.cabeceras(), Prefer: 'resolution=merge-duplicates' },
+      body: JSON.stringify({ song_id, version, semitonos }),
     });
     if (!res.ok) throw new Error(`Supabase ${res.status}`);
   }

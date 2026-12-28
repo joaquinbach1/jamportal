@@ -1,0 +1,95 @@
+/* ============================================================
+   cifra-partes.js — las partes de una cifra, y cómo se corrigen
+   ------------------------------------------------------------
+   Cuentas puras, sin pantalla ni base. Una cifra es una lista de
+   partes; cada parte, una lista de renglones:
+
+     { nombre, nota, lineas: [{ acordes: ['Am', 'D7'], abajo }] }
+
+   `abajo` es que ese renglón empieza en una fila nueva porque
+   alguien apretó Enter; los demás van uno al lado del otro.
+
+   Todas las correcciones devuelven partes nuevas: las de antes
+   sirven para deshacer.
+   ============================================================ */
+
+/**
+ * Las partes de una versión como las dejó la banda. Si nadie corrigió
+ * nada son las de Cifra Club, con los nombres y señas de `cifra_guia`.
+ */
+export function partesDe({ partes, partes_banda: banda, cifra_guia: guia = [] }) {
+  if (banda) return banda;
+  const marcas = new Map(guia.map(g => [g.renglon, g]));
+  const out = [];
+  let renglon = 0;
+  for (const p of partes) {
+    p.lineas.forEach((acordes, i) => {
+      const g = marcas.get(renglon++);
+      if (i === 0 || g) out.push({ nombre: g?.nombre || (i === 0 ? p.nombre : ''), nota: g?.nota || '', lineas: [] });
+      out.at(-1).lineas.push({ acordes, abajo: false });
+    });
+  }
+  return out;
+}
+
+/** Renglones iguales seguidos van una vez, con cuántos son y desde cuál. */
+export function juntarIguales(lineas) {
+  const out = [];
+  lineas.forEach((linea, desde) => {
+    const ultima = out.at(-1);
+    if (ultima && !linea.abajo && ultima.linea.acordes.join(' ') === linea.acordes.join(' ')) ultima.veces++;
+    else out.push({ linea, desde, veces: 1 });
+  });
+  return out;
+}
+
+const conLineas = (partes, p, lineas) =>
+  partes.map((x, i) => (i === p ? { ...x, lineas } : x)).filter(x => x.lineas.length);
+
+/** Cambia cada una de las copias de un renglón que se ve como «×N». */
+const enCadaCopia = (partes, { parte, desde, veces }, hacer) => conLineas(partes, parte,
+  partes[parte].lineas.flatMap((l, i) => (i >= desde && i < desde + veces ? hacer(l) : [l])));
+
+/**
+ * Pone otros acordes en el lugar de uno; con la lista vacía, lo saca.
+ * `donde` = { parte, desde, veces, acorde }.
+ */
+export function cambiarAcorde(partes, donde, nuevos) {
+  return enCadaCopia(partes, donde, l => {
+    const acordes = l.acordes.toSpliced(donde.acorde, 1, ...nuevos);
+    return acordes.length ? [{ ...l, acordes }] : [];
+  });
+}
+
+/** El Enter: ese acorde y los que siguen pasan a una fila nueva. */
+export function pasarAbajo(partes, donde) {
+  /* El primero de la parte ya está en su propia fila. */
+  if (!donde.desde && !donde.acorde) return partes;
+  return enCadaCopia(partes, donde, l => (donde.acorde === 0 ? [{ ...l, abajo: true }] : [
+    { ...l, acordes: l.acordes.slice(0, donde.acorde) },
+    { acordes: l.acordes.slice(donde.acorde), abajo: true },
+  ]));
+}
+
+/** Al revés: el renglón vuelve con el de antes. */
+export function subir(partes, { parte, desde }) {
+  const { lineas } = partes[parte];
+  if (!desde) return partes;
+  const antes = lineas[desde - 1];
+  return conLineas(partes, parte, lineas.toSpliced(desde - 1, 2,
+    { ...antes, acordes: [...antes.acordes, ...lineas[desde].acordes] }));
+}
+
+/** Nombra la parte que empieza en ese renglón. Si está en el medio de otra, la corta ahí. */
+export function nombrarParte(partes, parte, renglon, datos) {
+  const p = partes[parte];
+  const nuevas = renglon ? [{ ...p, lineas: p.lineas.slice(0, renglon) }, { ...datos, lineas: p.lineas.slice(renglon) }]
+    : [{ ...p, ...datos }];
+  return partes.toSpliced(parte, 1, ...nuevas);
+}
+
+/** Borra la división con la parte de antes. */
+export function unirConAnterior(partes, parte) {
+  const antes = partes[parte - 1];
+  return partes.toSpliced(parte - 1, 2, { ...antes, lineas: [...antes.lineas, ...partes[parte].lineas] });
+}

@@ -9,15 +9,20 @@
    se pisa: el mismo tema dice A para uno y G para el otro.
 
    Arriba va el mapa del tema. La banda le pone nombre a cada parte y
-   una seña corta ("entra la batería"), y lo ven todos.
+   una seña corta ("entra la batería"), y corrige los acordes tocándolos.
+   Lo ven todos. Se escribe en el tono que se está mirando y se guarda en
+   el de la versión, así después se transporta como los demás.
 
    La letra no está: se lee en Cifra Club, con el botón de arriba.
    ============================================================ */
 
 import { store } from '../store.js';
-import { h, clear, poner, frag, modal, field, input, toast } from '../ui.js';
-import { traerCifras, partesConGuia, anotarParte } from '../cifra.js';
-import { transportar, transportarTono, llevaBemoles, posicion, teclas } from '../acordes.js';
+import { h, clear, poner, frag, modal, field, input, toast, confirmar } from '../ui.js';
+import { traerCifras, guardarPartes, elegirCifra } from '../cifra.js';
+import {
+  partesDe, juntarIguales, cambiarAcorde, pasarAbajo, subir, nombrarParte, unirConAnterior,
+} from '../cifra-partes.js';
+import { transportar, transportarTono, llevaBemoles, posicion, teclas, normalizar, sugerir } from '../acordes.js';
 import { esqueletoCifra } from '../esqueletos.js';
 
 const CLAVE = 'jamportal.cifra.';
@@ -67,7 +72,9 @@ function pintar(cuerpo, song, versiones) {
     poner(clear(cuerpo), vacio(song, 'Todavía no están los acordes de este tema', 'Por ahora se ven en Cifra Club.'));
     return;
   }
-  const elegido = leerElegido(song.id);
+  /* Manda lo que quedó en la cuenta; lo del aparato es de antes, o de cuando no se pudo guardar. */
+  const enCuenta = versiones.find(v => v.cifra_elegida?.length);
+  const elegido = enCuenta ? { version: enCuenta.version, semitonos: enCuenta.cifra_elegida[0].semitonos } : leerElegido(song.id);
   let version = versiones.find(v => v.version === elegido.version) || versiones[0];
   let semitonos = version.version === elegido.version ? elegido.semitonos || 0 : 0;
   let tam = parseFloat(localStorage.getItem(CLAVE_TAM)) || 1;
@@ -75,10 +82,13 @@ function pintar(cuerpo, song, versiones) {
   let en = localStorage.getItem(CLAVE_EN) === 'guitarra' ? 'guitarra' : 'piano';
 
   let marcando = false;           // tocando renglones para decir dónde empieza una parte
+  let editando = null;            // el acorde abierto: { parte, desde, veces, acorde }
+  let anteriores = [];            // para deshacer, lo de esta visita
 
   const cambiar = hacer => () => {
     hacer();
     localStorage.setItem(CLAVE + song.id, JSON.stringify({ version: version.version, semitonos }));
+    elegirCifra(version, semitonos);
     dibujar();
   };
   const mover = n => cambiar(() => { semitonos = (semitonos + n) % 12; });
@@ -90,32 +100,83 @@ function pintar(cuerpo, song, versiones) {
 
   const ponerEn = cual => () => { en = cual; localStorage.setItem(CLAVE_EN, en); dibujar(); };
 
+  /** Guarda y redibuja. Devuelve si se pudo. */
+  async function corregir(partes, { deshaciendo = false } = {}) {
+    const antes = version.partes_banda || null;
+    const cual = version;
+    try {
+      await guardarPartes(cual, partes);
+      if (!deshaciendo) anteriores.push(antes);
+    } catch (e) {
+      if (!e.conflicto) { console.error(e); toast('No se pudo guardar', 'err'); return false; }
+      anteriores = [];
+      toast('Otra persona corrigió esta versión recién: ya la ves con sus cambios', 'err');
+    }
+    if (cual === version) { editando = null; dibujar(); }
+    return true;
+  }
+  const deshacer = async () => {
+    if (await corregir(anteriores.at(-1), { deshaciendo: true })) anteriores.pop();
+    dibujar();
+  };
+  const alOriginal = async () => {
+    if (await confirmar('Se sacan los cambios de acordes, nombres y notas que hizo la banda en esta versión.',
+      { titulo: 'Volver a la de Cifra Club' })) corregir(version.cifra_guia?.length ? partesDe({ partes: version.partes }) : null);
+  };
+
   function dibujar() {
+    /* Sin esto la página queda corta un instante y se pierde el lugar. */
+    cuerpo.style.minHeight = cuerpo.offsetHeight + 'px';
     const tono = transportarTono(version.tono, semitonos);
     const bemoles = llevaBemoles(tono);
     const corrido = semitonos + (en === 'piano' ? version.capo : 0);
-    const partes = partesConGuia(version).map(p => ({
-      ...p, lineas: p.lineas.map(l => l.map(a => transportar(a, corrido, bemoles))),
-    }));
+    const ver = a => transportar(a, corrido, bemoles);
+    const partes = partesDe(version);
+    const usados = [...new Set(partes.flatMap(p => p.lineas.flatMap(l => l.acordes.map(ver))))];
     const rotulo = (p, i) => p.nombre || `Parte ${i + 1}`;
+
+    const renglon = (p, i, { linea, desde, veces }) => {
+      const abierto = editando && editando.parte === i && editando.desde === desde ? editando : null;
+      return [
+        linea.abajo ? h('i.cf-salto') : null,
+        marcando
+          ? h('button.cf-linea', { title: 'Acá empieza una parte', onclick: () => {
+              marcando = false; dibujar();
+              dialogoParte(partes, i, desde, corregir);
+            } }, linea.acordes.map(a => h('b', {}, ver(a))))
+          : h('div.cf-linea', {},
+              linea.acordes.map((a, acorde) => h('button.cf-acorde' + (abierto?.acorde === acorde ? '.on' : ''), {
+                title: 'Cambiar el acorde',
+                onclick: () => { editando = { parte: i, desde, veces, acorde }; dibujar(); },
+              }, ver(a))),
+              veces > 1 ? h('span.cf-veces', {}, `×${veces}`) : null),
+        abierto ? editorDeAcorde({
+          valor: ver(linea.acordes[abierto.acorde]), usados, puedeSubir: desde > 0 && abierto.acorde === 0,
+          cerrar: () => { editando = null; dibujar(); },
+          guardar: (nuevos, despues) => {
+            /* Sin cambios queda el que estaba, con las mismas letras. */
+            const conCambio = nuevos ? cambiarAcorde(partes, abierto, nuevos.map(a => transportar(a, -corrido, llevaBemoles(version.tono)))) : partes;
+            const quedan = despues ? despues(conCambio, abierto) : conCambio;
+            if (quedan === partes) { editando = null; dibujar(); return true; }
+            return corregir(quedan);
+          },
+        }) : null,
+      ];
+    };
     const secciones = partes.map((p, i) => h('section', {},
       partes.length > 1 || p.nombre || p.nota
         ? h('div.cf-cabeza', {}, h('h3', {}, rotulo(p, i)),
             p.nota ? h('span.cf-nota', {}, p.nota) : null,
-            h('button.icon-btn', { title: `Nombre y nota de «${rotulo(p, i)}»`, onclick: () => dialogoParte(version, p, p.desde, dibujar) }, '✎'))
+            h('button.icon-btn', { title: `Nombre y nota de «${rotulo(p, i)}»`, onclick: () => dialogoParte(partes, i, 0, corregir) }, '✎'))
         : null,
-      h('div.cf-lineas', {}, (marcando ? p.lineas.map(linea => ({ linea, veces: 1 })) : juntarIguales(p.lineas))
-        .map(({ linea, veces }, j) => h(marcando ? 'button.cf-linea' : 'div.cf-linea',
-          marcando ? { title: 'Acá empieza una parte', onclick: () => { marcando = false; dibujar(); dialogoParte(version, j ? {} : p, p.desde + j, dibujar); } } : {},
-          linea.map(a => h('b', {}, a)),
-          veces > 1 ? h('span.cf-veces', {}, `×${veces}`) : null)))));
-    const usados = [...new Set(partes.flatMap(p => p.lineas.flat()))];
+      h('div.cf-lineas', {}, (marcando ? p.lineas.map((linea, desde) => ({ linea, desde, veces: 1 })) : juntarIguales(p.lineas))
+        .map(r => renglon(p, i, r)))));
 
     poner(clear(cuerpo),
       h('div.cf-versiones', { role: 'group', 'aria-label': 'Versiones' }, versiones.map(v =>
         h('button.chip.clickable' + (v === version ? '.sel' : ''), {
           'aria-pressed': String(v === version),
-          onclick: cambiar(() => { if (v !== version) { version = v; semitonos = 0; marcando = false; } }),
+          onclick: cambiar(() => { if (v !== version) { version = v; semitonos = 0; marcando = false; editando = null; anteriores = []; } }),
         }, v.nombre))),
 
       h('div.cf-barra', {},
@@ -138,27 +199,91 @@ function pintar(cuerpo, song, versiones) {
         partes.length > 1 ? partes.map((p, i) => h('button', {
           onclick: () => secciones[i].scrollIntoView({ behavior: 'smooth', block: 'start' }),
         }, rotulo(p, i))) : null,
-        h('button.cf-marcar', { 'aria-pressed': String(marcando), onclick: () => { marcando = !marcando; dibujar(); } },
-          marcando ? 'Cancelar' : '＋ Marcar una parte')),
+        h('button.cf-marcar', { 'aria-pressed': String(marcando), onclick: () => { marcando = !marcando; editando = null; dibujar(); } },
+          marcando ? 'Cancelar' : '＋ Marcar una parte'),
+        anteriores.length ? h('button', { onclick: deshacer }, '↺ Deshacer') : null,
+        version.partes_banda ? h('button.cf-marcar', { onclick: alOriginal }, 'Volver a la de Cifra Club') : null),
       marcando ? h('p.cf-aviso', {}, 'Tocá el renglón donde empieza la parte.') : null,
 
       h('div.cf-hoja' + (marcando ? '.marcando' : ''), { style: { '--cf-tam': tam } }, secciones),
 
       h('div.cf-posiciones.' + en, {}, usados.map(a => [a, DIBUJOS[en].hacer(a)]).filter(([, d]) => d)
         .map(([a, dibujo]) => h('figure', {}, h('figcaption', {}, a), dibujo))));
+    cuerpo.style.minHeight = '';
+    const campo = cuerpo.querySelector('.cf-editor input');
+    if (campo) { campo.focus({ preventScroll: true }); campo.select(); campo.closest('.cf-editor').scrollIntoView({ block: 'nearest' }); }
   }
   dibujar();
 }
 
-/** El nombre de una parte y su seña. Vaciar los dos la deja como vino. */
-function dialogoParte(version, parte, renglon, alGuardar) {
-  const anotada = (version.cifra_guia || []).some(g => g.renglon === renglon);
+/**
+ * El renglón que se abre abajo del acorde tocado. Enter con el acorde
+ * cambiado lo guarda; sin cambiarlo, lo pasa abajo con los que siguen.
+ */
+function editorDeAcorde({ valor, usados, puedeSubir, guardar, cerrar }) {
+  const lista = h('div.cf-sugeridos');
+  const aviso = h('p.cf-aviso', { role: 'status' });
+  const campo = input({
+    value: valor, maxLength: 60, 'aria-label': 'Acorde', enterKeyHint: 'done',
+    autocapitalize: 'off', autocomplete: 'off', spellcheck: false,
+  });
+  campo.setAttribute('autocorrect', 'off');
+
+  const palabras = () => campo.value.trim().split(/\s+/).filter(Boolean);
+  const cambio = () => campo.value.trim() !== valor;
+  let ocupado = false;
+
+  async function listo(despues) {
+    if (ocupado) return;
+    const nuevos = palabras().map(normalizar);
+    const malo = nuevos.indexOf(null);
+    if (malo >= 0) { aviso.textContent = `«${palabras()[malo]}» no es un acorde.`; return; }
+    /* Borrarlo y pasarlo abajo a la vez no tiene qué pasar. */
+    ocupado = true;
+    const pudo = await guardar(cambio() ? nuevos : null, nuevos.length ? despues : null);
+    if (!pudo) ocupado = false;
+  }
+
+  function sugerencias() {
+    aviso.textContent = '';
+    const ultima = /\s$/.test(campo.value) ? '' : palabras().at(-1) || '';
+    const opciones = sugerir(cambio() ? ultima : '', usados.filter(a => a !== valor));
+    poner(clear(lista), opciones.map(a => h('button.chip.clickable', { onclick: () => {
+      campo.value = [...(ultima ? palabras().slice(0, -1) : palabras()), a].join(' ');
+      if (!cambio()) { cerrar(); return; }
+      listo();
+    } }, a)));
+  }
+  /* Con el campo sin tocar, elegir uno lo reemplaza. */
+  const elegirSinEscribir = e => { if (!cambio() && e.target.closest('.chip')) campo.value = ''; };
+  lista.addEventListener('click', elegirSinEscribir, true);
+
+  campo.addEventListener('input', sugerencias);
+  campo.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); cerrar(); }
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); listo(cambio() ? null : pasarAbajo); }
+  });
+  sugerencias();
+
+  return h('div.cf-editor', {},
+    h('div.cf-editor-fila', {}, campo,
+      h('button.btn.primary', { onclick: () => listo() }, 'Listo'),
+      h('button.icon-btn', { title: 'Cerrar sin cambiar (Esc)', onclick: cerrar }, '✕')),
+    lista,
+    h('div.cf-editor-fila', {},
+      h('button.btn.sm', { onclick: () => listo(pasarAbajo) }, '↵ Pasar abajo'),
+      puedeSubir ? h('button.btn.sm', { onclick: () => listo(subir) }, '↑ Unir con el de antes') : null,
+      h('button.btn.sm.danger', { onclick: () => { campo.value = ''; listo(); } }, 'Sacar')),
+    h('p.cf-aviso', {}, 'Para poner varios, separalos con un espacio.'),
+    aviso);
+}
+
+/** El nombre y la seña de la parte que empieza en ese renglón. */
+function dialogoParte(partes, i, renglon, corregir) {
+  const parte = renglon ? {} : partes[i];
   const nombre = input({ value: parte.nombre || '', maxLength: 40, placeholder: 'Estribillo' });
   const nota = input({ value: parte.nota || '', maxLength: 80, placeholder: 'entra la batería, corte, 2 vueltas…' });
-  const guardar = async datos => {
-    try { await anotarParte(version, renglon, datos); m.close(); alGuardar(); }
-    catch (e) { console.error(e); toast('No se pudo guardar', 'err'); }
-  };
+  const guardar = async quedan => { if (await corregir(quedan)) m.close(); };
   const m = modal({
     title: 'Parte del tema',
     body: [
@@ -167,21 +292,11 @@ function dialogoParte(version, parte, renglon, alGuardar) {
       field('Seña para la banda', nota),
     ],
     footer: [
-      anotada ? h('button.btn.ghost', { onclick: () => guardar({ nombre: '', nota: '' }) }, 'Sacar lo anotado') : null,
-      h('button.btn.primary', { onclick: () => guardar({ nombre: nombre.value.trim(), nota: nota.value.trim() }) }, 'Guardar'),
+      i > 0 && !renglon ? h('button.btn.ghost', { onclick: () => guardar(unirConAnterior(partes, i)) }, 'Unir con la parte de antes') : null,
+      h('button.btn.primary', { onclick: () => guardar(nombrarParte(partes, i, renglon,
+        { nombre: nombre.value.trim(), nota: nota.value.trim() })) }, 'Guardar'),
     ].filter(Boolean),
   });
-}
-
-/** Renglones iguales seguidos van una vez, con cuántas son. */
-export function juntarIguales(lineas) {
-  const out = [];
-  for (const linea of lineas) {
-    const ultima = out.at(-1);
-    if (ultima && ultima.linea.join(' ') === linea.join(' ')) ultima.veces++;
-    else out.push({ linea, veces: 1 });
-  }
-  return out;
 }
 
 /** Un SVG hecho acá: adentro van números y constantes, nunca texto de afuera. */

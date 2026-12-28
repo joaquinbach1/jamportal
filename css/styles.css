@@ -3593,6 +3593,26 @@ i.esq { display: block; max-width: 100%; border-radius: 5px; }
   font-family: var(--mono); color: var(--acc-2);
 }
 :root[data-tema="claro"] .cf-linea { color: var(--acc); }
+/* el dedo necesita más lugar que la letra: el aire es del botón */
+.cf-acorde {
+  margin: -.35em -.4em; padding: .35em .4em; min-height: 40px; border: 0; border-radius: var(--r-s);
+  background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer;
+}
+.cf-acorde:hover { background: var(--hover); }
+.cf-acorde.on { background: var(--acc); color: var(--acc-ink); }
+.cf-salto { flex-basis: 100%; height: 0; }
+.cf-editor {
+  flex-basis: 100%; display: grid; gap: 12px; padding: 14px; font-size: 15px;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--panel);
+  scroll-margin: 70px 0 16px;
+}
+.cf-editor-fila, .cf-sugeridos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* 16px es lo que evita que el iPhone agrande la página al tocarlo */
+.cf-editor input { flex: 1; min-width: 0; font: 600 18px var(--mono); }
+.cf-editor .btn { min-height: 40px; }
+.cf-sugeridos .chip { min-height: 38px; padding-inline: 13px; font-family: var(--mono); }
+.cf-editor .cf-aviso { margin: 0; font-size: 13px; }
+.cf-editor .cf-aviso:empty { display: none; }
 .cf-veces { color: var(--txt-2); font-size: .78em; }
 .cf-posiciones {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 18px 14px;

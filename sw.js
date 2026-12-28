@@ -24,6 +24,7 @@ const BASE = [
   './js/album.js',
   './js/app.js',
   './js/auth.js',
+  './js/cifra-partes.js',
   './js/cifra.js',
   './js/clips.js',
   './js/compartir.js',

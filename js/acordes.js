@@ -37,6 +37,47 @@ export function transportarTono(tono, semitonos) {
 
 export const llevaBemoles = tono => TONOS_BEMOL.has(tono);
 
+/* ---------- escribirlos ---------- */
+
+/* Los que se ofrecen al escribir, del más común al menos. */
+const COMUNES = ['', 'm', '7', 'm7', '7M', 'sus4', 'sus2', '9', '5', '6', 'm6', 'm7(b5)', 'dim', 'aug', '7sus4', 'm9'];
+const ESCRITOS = { 'maj7': '7M', 'M7': '7M', '7m': '7M', 'maj': '', 'M': '', 'min': 'm', 'min7': 'm7', '-': 'm', '-7': 'm7', 'sus': 'sus4', 'add9': '9', 'm7b5': 'm7(b5)', '+': 'aug', 'o': 'dim', '°': 'dim' };
+const EN_CASTELLANO = { do: 'C', re: 'D', mi: 'E', fa: 'F', sol: 'G', la: 'A', si: 'B' };
+
+function partirNota(t) {
+  const m = t.match(/^(do|re|mi|fa|sol|la|si|[a-g])([#b]?)/i);
+  return m && [(EN_CASTELLANO[m[1].toLowerCase()] || m[1].toUpperCase()) + m[2].toLowerCase(), t.slice(m[0].length)];
+}
+
+/**
+ * Un acorde como se escribe, venga como venga: "am7" → "Am7", "bbmaj7/d"
+ * → "Bb7M/D", "solm" → "Gm". Null si no es un acorde.
+ */
+export function normalizar(texto) {
+  const [arriba, bajo, ...resto] = texto.trim().split('/');
+  const nota = partirNota(arriba);
+  if (!nota || resto.length) return null;
+  const [raiz, tipo] = nota;
+  const igual = t => (COMUNES.includes(t) ? t : ESCRITOS[t]);
+  /* Primero tal cual, porque m7 y M7 no son lo mismo; después sin mirar mayúsculas. */
+  const conocido = igual(tipo) ?? igual(tipo.toLowerCase());
+  if (conocido === undefined && !/^(m|dim|aug|sus|add|\d|[#b+()])+$/.test(tipo)) return null;
+  if (bajo === undefined) return raiz + (conocido ?? tipo);
+  const grave = partirNota(bajo);
+  return grave && !grave[1] ? `${raiz}${conocido ?? tipo}/${grave[0]}` : null;
+}
+
+/** Qué ofrecer mientras se escribe: primero los que ya están en el tema. */
+export function sugerir(texto, usados, cuantos = 8) {
+  const t = texto.trim();
+  if (!t) return usados.slice(0, cuantos);
+  const empieza = a => a.toLowerCase().startsWith((normalizar(t) || t).toLowerCase()) || a.toLowerCase().startsWith(t.toLowerCase());
+  const nota = partirNota(t);
+  const todos = nota ? COMUNES.map(c => nota[0] + c) : [];
+  const exacto = normalizar(t);
+  return [...new Set([...(exacto ? [exacto] : []), ...usados.filter(empieza), ...todos.filter(empieza)])].slice(0, cuantos);
+}
+
 /* ---------- las posiciones ---------- */
 
 /* Lo mismo con otro nombre: Cifra Club escribe 7M y otros maj7. */

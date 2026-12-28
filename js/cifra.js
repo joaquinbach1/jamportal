@@ -120,31 +120,25 @@ export const tieneCifra = songId => conCifra.has(songId);
 export const traerCifras = songId => store.driver.cifrasDe(songId);
 
 /**
- * Las partes de una versión con lo que anotó la banda encima. Un nombre
- * puesto en medio de una parte la corta ahí: hay versiones que vienen
- * todas de corrido.
- * @returns {{ nombre, nota, desde, lineas }[]}  `desde` es el renglón donde empieza
+ * Guarda las partes corregidas y las deja puestas en la versión; con null
+ * vuelve a la de Cifra Club. Si otro la corrigió mientras tanto no lo pisa:
+ * trae lo suyo y tira un error con `conflicto`.
  */
-export function partesConGuia({ partes, cifra_guia: guia = [] }) {
-  const marcas = new Map(guia.map(g => [g.renglon, g]));
-  const out = [];
-  let renglon = 0;
-  for (const p of partes) {
-    p.lineas.forEach((linea, i) => {
-      const g = marcas.get(renglon);
-      if (i === 0 || g) out.push({ nombre: g?.nombre || (i === 0 ? p.nombre : ''), nota: g?.nota || '', desde: renglon, lineas: [] });
-      out.at(-1).lineas.push(linea);
-      renglon++;
-    });
-  }
-  return out;
+export async function guardarPartes(version, partes) {
+  const quedo = await store.driver.guardarPartes(version, partes);
+  if (quedo) { Object.assign(version, quedo); return; }
+  const actual = (await traerCifras(version.song_id)).find(v => v.version === version.version);
+  if (actual) Object.assign(version, actual);
+  throw Object.assign(new Error('Otro corrigió esta versión'), { conflicto: true });
 }
 
-/** Guarda la seña de una parte y la deja puesta en la versión. */
-export async function anotarParte(version, renglon, datos) {
-  await store.driver.guardarGuia(version, renglon, datos);
-  version.cifra_guia = (version.cifra_guia || []).filter(g => g.renglon !== renglon)
-    .concat(datos.nombre || datos.nota ? { renglon, ...datos } : []);
+let guardando = Promise.resolve();
+
+/** Recuerda en la cuenta la versión y el tono elegidos. De a uno, para que
+    quede el último aunque se toque rápido. */
+export function elegirCifra(version, semitonos) {
+  guardando = guardando.then(() => store.driver.elegirCifra(version, semitonos))
+    .catch(e => console.warn('No pude recordar la versión elegida:', e.message));
 }
 
 /** Abre la cifra que ya se conoce: adentro si está, y si no en Cifra Club.
