@@ -40,6 +40,7 @@ import { dialogoLink, dialogoRespaldos } from './compartir-jam.js';
 import { cuantosClips } from '../clips.js';
 import { portadaMini } from '../portadas.js';
 import { dialogoSpotify } from './spotify-jam.js';
+import { dialogoYoutube } from './youtube-jam.js';
 import { tomarPendiente } from '../spotify-sync.js';
 import { buscarCifra, urlBusqueda, abrirCifra, tieneCifra } from '../cifra.js';
 
@@ -1396,6 +1397,7 @@ export function vistaMovil(jamId) {
             onClick: () => { location.hash = `#/jams/${jam.id}/editar`; } },
       { icono: '🕘', texto: 'Fecha, hora y lugar', onClick: dialogoHorario },
       { icono: iconoSpotify(), clase: 'spotify', texto: 'Sincronizar con Spotify', onClick: () => dialogoSpotify(jam, store) },
+      { icono: '▶', texto: 'Copiar los links de YouTube', onClick: () => dialogoYoutube(jam, store) },
       { icono: '▤', texto: 'Tamaño de la lista: ' + DENSIDADES.find(d => d.v === densidad()).label.toLowerCase(),
         onClick: hojaDensidad },
       { icono: '♩', texto: verTempo() ? 'Esconder el tempo' : 'Mostrar el tempo (bpm)',

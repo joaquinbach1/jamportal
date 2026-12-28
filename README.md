@@ -346,6 +346,16 @@ artista, que en el celular abre la app de Spotify con el tema arriba de todo. Si
 cover equivocado, se fija el link bueno a mano en el tema (campo *Spotify* del
 formulario) y la app lo respeta.
 
+### Los links de YouTube de una jam
+
+**▶ Links de YouTube** (en el celular, en el ⋯) busca el video de cada tema y
+copia todos los links juntos, uno por renglón y en el orden de la lista. Los
+temas no guardan el link: se busca título y artista por `api/youtube.js`, y
+`js/youtube.js` elige el que mejor coincide. Si no es el bueno se pega otro con
+el ✎, que queda recordado en ese navegador. La búsqueda usa el buscador de la
+página de YouTube, sin clave; si YouTube lo cambia, hay que retocar esa función.
+Se prueba con `node scripts/probar-youtube.mjs`.
+
 ## El link para compartir una jam
 
 Desde la jam: en la compu, los botones **🔗 Compartir** y **↩ Versiones** de la

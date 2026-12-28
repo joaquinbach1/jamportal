@@ -27,6 +27,7 @@ import { dialogoLink, dialogoRespaldos } from './compartir-jam.js';
 import { cuantosClips } from '../clips.js';
 import { portadaMini } from '../portadas.js';
 import { dialogoSpotify } from './spotify-jam.js';
+import { dialogoYoutube } from './youtube-jam.js';
 import { tomarPendiente } from '../spotify-sync.js';
 import { estadoInicial, filtrosMagicList, generarPropuesta, propuestaAItems } from '../magiclist.js';
 
@@ -2014,6 +2015,10 @@ export function vistaEditor(jamId) {
       title: 'Armar o poner al día una playlist de Spotify con los temas de la jam',
       onclick: () => dialogoSpotify(jam, store),
     }, iconoSpotify(), ' Spotify'),
+    h('button.btn.sm.secundaria', {
+      title: 'Buscar el video de cada tema y copiar todos los links juntos',
+      onclick: () => dialogoYoutube(jam, store),
+    }, '▶ Links de YouTube'),
     /* En el celular estos dos están en el ⋯, que arriba de 820px no existe:
        la barra de acciones es el único lugar donde se los ve con el mouse. */
     h('button.btn.sm.secundaria', {
@@ -2052,6 +2057,7 @@ export function vistaEditor(jamId) {
       { icono: '☰', texto: 'Verla como lista', onClick: () => { location.hash = '#/jams/' + jam.id; } },
       { icono: '📋', texto: 'Copiar la lista', onClick: () => copiar(comoTexto()) },
       { icono: iconoSpotify(), clase: 'spotify', texto: 'Sincronizar con Spotify', onClick: () => dialogoSpotify(jam, store) },
+      { icono: '▶', texto: 'Copiar los links de YouTube', onClick: () => dialogoYoutube(jam, store) },
       { icono: '🔗', texto: 'Link para compartir esta jam', onClick: () => dialogoLink(jam) },
       /* refrescar() y no pintarTodo(): sincronizar() reemplaza los objetos del
          estado, así que la `jam` que esta vista capturó al construirse queda

@@ -2734,6 +2734,17 @@ body.mv-arrastrando-algo { user-select: none; -webkit-user-select: none; }
 .mv-ed-falta { color: var(--warn); }
 .hoja-item.spotify .hoja-icono { color: var(--spotify); }
 
+/* Los links de YouTube de la jam */
+.yt-lista { display: flex; flex-direction: column; max-height: 46vh; overflow-y: auto; }
+.yt-fila { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13.5px; }
+.yt-fila + .yt-fila { border-top: 1px solid var(--line-soft); }
+.yt-tema { flex: 1; min-width: 0; }
+.yt-video { font-size: 12px; color: var(--txt-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yt-video a { color: inherit; }
+.yt-video.falta { color: var(--err); }
+.yt-nombres { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+.yt-nombres input { width: auto; }
+
 /* ============================================================
    Buscador a pantalla completa (celular)
    ------------------------------------------------------------

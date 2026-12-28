@@ -89,6 +89,8 @@ const BASE = [
   './js/views/stats.js',
   './js/views/tecnica.js',
   './js/views/usuario.js',
+  './js/views/youtube-jam.js',
+  './js/youtube.js',
 ];
 
 self.addEventListener('install', e => {
