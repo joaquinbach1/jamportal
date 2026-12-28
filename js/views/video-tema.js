@@ -15,7 +15,7 @@
 import { h, toast } from '../ui.js';
 import { buscarVideos, urlVideo, videoSabido } from '../youtube.js';
 
-let abierto = null;             // { songId, caja, ir }
+let abierto = null;             // { songId, caja, ir, reloj }
 const videos = new Map();       // songId → { video, error, buscando }
 const grabaciones = new Map();  // songId → el id del video de donde salieron los acordes
 
@@ -66,9 +66,24 @@ function abrir(song, id, desde) {
     if (abierto !== este) return;
     const p = new YT.Player(marco, { events: { onReady: () => {
       este.ir = s => { p.seekTo(s, true); p.playVideo(); };
+      este.reloj = relojDe(p);
     } } });
   }).catch(e => console.warn(e.message));
 }
+
+/** YouTube avisa por dónde va cada tanto: en el medio se cuenta acá. */
+function relojDe(p) {
+  let dicho = null, cuando = 0;
+  return () => {
+    const s = p.getCurrentTime();
+    if (s !== dicho) { dicho = s; cuando = performance.now(); }
+    if (p.getPlayerState() !== window.YT.PlayerState.PLAYING) return s;
+    return s + Math.min((performance.now() - cuando) / 1000 * p.getPlaybackRate(), 1);
+  };
+}
+
+/** Por qué segundo va el tema, o null si no hay video abierto. */
+export const segundoDelVideo = song => (abierto?.songId === song.id && abierto.reloj ? abierto.reloj() : null);
 
 /* Se busca al entrar, no al tocar: el celular solo deja que arranque solo
    si el video sale en el mismo toque. */

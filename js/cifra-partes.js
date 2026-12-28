@@ -30,6 +30,80 @@ export function minutoDe(nota) {
   return { nota: resto, minuto: m[0], segundos: m[1] * 60 + Number(m[2]) };
 }
 
+/* ---------- qué acorde suena en cada momento ---------- */
+
+const mediana = xs => xs.toSorted((a, b) => a - b)[xs.length >> 1];
+/* Los minutos vienen sin decimales: "0:39" es entre 39 y 40. */
+const REDONDEO = 0.5;
+const CERCA = 0.75;
+
+/**
+ * Cuándo arranca cada parte, en segundos con decimales, y cuánto dura un
+ * compás. Si el tempo es parejo las partes caen en una recta (compases contra
+ * segundos): la que pasa por más partes las afina a todas. La que queda lejos
+ * —un corte, un compás de más— se queda con su minuto.
+ */
+function arranques(partes) {
+  const sabe = partes.map(p => ({
+    s: minutoDe(p.nota).segundos,
+    n: p.lineas.flatMap(l => l.acordes).reduce((t, a) => t + (partirAcorde(a).compases ?? NaN), 0),
+  }));
+  const duran = sabe.flatMap((x, i) => {
+    const fin = sabe[i + 1]?.s;
+    return x.n && x.s !== null && fin > x.s ? [(fin - x.s) / x.n] : [];
+  });
+  if (!duran.length) return { compas: null, inicios: sabe.map(x => x.s) };
+
+  const cerca = mediana(duran);
+  /* Una parte sin compases ocupa los que entran hasta la que sigue. */
+  let hasta = 0;
+  const puntos = sabe.map((x, i) => {
+    const x0 = hasta;
+    const fin = sabe[i + 1]?.s;
+    hasta += x.n || (x.s !== null && fin ? Math.round((fin - x.s) / cerca) : 0);
+    return { x: x0, y: x.s === null ? null : x.s + REDONDEO };
+  });
+  const con = puntos.filter(p => p.y !== null);
+  let mejor = { van: [], error: Infinity, compas: cerca };
+  for (let c = cerca * 0.95; c <= cerca * 1.05; c += cerca * 0.0005) {
+    for (const o of con) {
+      const van = con.filter(p => Math.abs(p.y - o.y - (p.x - o.x) * c) < CERCA);
+      const error = van.reduce((t, p) => t + (p.y - o.y - (p.x - o.x) * c) ** 2, 0);
+      if (van.length > mejor.van.length || (van.length === mejor.van.length && error < mejor.error)) mejor = { van, error, compas: c };
+    }
+  }
+  if (mejor.van.length < 3) return { compas: cerca, inicios: puntos.map(p => p.y) };
+  const { van } = mejor;
+  const mx = van.reduce((t, p) => t + p.x, 0) / van.length;
+  const my = van.reduce((t, p) => t + p.y, 0) / van.length;
+  const compas = van.reduce((t, p) => t + (p.x - mx) * (p.y - my), 0) / van.reduce((t, p) => t + (p.x - mx) ** 2, 0);
+  return { compas, inicios: puntos.map(p => (van.includes(p) ? my + (p.x - mx) * compas : p.y)) };
+}
+
+/**
+ * Los acordes en orden, con el segundo en que entra cada uno:
+ * [{ parte, renglon, acorde, s }]. Donde faltan compases va la parte sola,
+ * con `acorde` en null. Vacío si las partes no tienen minuto.
+ */
+export function lineaDeTiempo(partes) {
+  const { compas, inicios } = arranques(partes);
+  return partes.flatMap((p, parte) => {
+    if (inicios[parte] === null) return [];
+    const todos = p.lineas.flatMap((l, renglon) => l.acordes.map((a, acorde) => ({ renglon, acorde, n: partirAcorde(a).compases })));
+    if (!compas || todos.some(t => !t.n)) return [{ parte, renglon: 0, acorde: null, s: inicios[parte] }];
+    const sigue = inicios[parte + 1] ?? Infinity;
+    let s = inicios[parte];
+    return todos.map(({ renglon, acorde, n }) => {
+      const uno = { parte, renglon, acorde, s };
+      s += n * compas;
+      return uno;
+    }).filter(u => u.s < sigue - 0.05);
+  });
+}
+
+/** El que está sonando en ese segundo, o null si todavía no arrancó. */
+export const queSuena = (linea, segundo) => linea.findLast(x => x.s <= segundo) || null;
+
 /** Los compases del acorde cambiado se reparten entre los que lo reemplazan, si da justo en medios. */
 export function repartirCompases(compases, nuevos) {
   const parte = compases / nuevos.length;

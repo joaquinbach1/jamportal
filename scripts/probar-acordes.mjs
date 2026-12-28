@@ -1,7 +1,7 @@
 /* Comprueba js/acordes.js y js/cifra-partes.js sin navegador:  node scripts/probar-acordes.mjs */
 import assert from 'node:assert/strict';
 import { posicion, teclas, transportar, transportarTono, normalizar, sugerir } from '../js/acordes.js';
-import { partesDe, juntarIguales, cambiarAcorde, pasarAbajo, subir, nombrarParte, unirConAnterior, partirAcorde, repartirCompases, moverCompases, minutoDe } from '../js/cifra-partes.js';
+import { partesDe, juntarIguales, cambiarAcorde, pasarAbajo, subir, nombrarParte, unirConAnterior, partirAcorde, repartirCompases, moverCompases, minutoDe, lineaDeTiempo, queSuena } from '../js/cifra-partes.js';
 
 const NOTAS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const CUERDAS = [4, 9, 2, 7, 11, 4];
@@ -70,6 +70,18 @@ for (let s = -11; s < 12; s++) for (const a of ['Bb7M', 'Am7', 'G/B']) {
 assert.deepEqual(minutoDe('0:39, dos vueltas'), { nota: 'dos vueltas', minuto: '0:39', segundos: 39 });
 assert.deepEqual(minutoDe('sola con voz 1:44, 8 compases'), { nota: 'sola con voz, 8 compases', minuto: '1:44', segundos: 104 });
 assert.deepEqual(minutoDe('2 vueltas'), { nota: '2 vueltas', minuto: '', segundos: null });
+
+/* qué suena en cada segundo: compases de 2 s que arrancan en 4,3 */
+const suenan = lineaDeTiempo([
+  { nota: '0:04', lineas: [{ acordes: ['A:2', 'D:1', 'E:1'] }, { acordes: ['A:2', 'D:1', 'E:1'] }] },
+  { nota: '0:20, dos vueltas', lineas: [{ acordes: ['G:4'] }] },
+  { nota: '0:28', lineas: [{ acordes: ['C:0.5', 'F:3.5'] }] },
+  { nota: '0:36', lineas: [{ acordes: ['C', 'F:2'] }] },
+  { nota: '', lineas: [{ acordes: ['C:1'] }] },
+]);
+const ahi = s => { const q = queSuena(suenan, s); return q && `${q.parte}:${q.renglon}:${q.acorde}`; };
+assert.deepEqual([1, 5, 9.2, 13.4, 21, 28.9, 30, 40].map(ahi), [null, '0:0:0', '0:0:1', '0:1:0', '1:0:0', '2:0:0', '2:0:1', '3:0:null']);
+assert.deepEqual(lineaDeTiempo([{ nota: 'sin minuto', lineas: [{ acordes: ['A:1'] }] }]), []);
 
 /* cuántos compases dura cada acorde */
 assert.deepEqual(partirAcorde('D/F#:1.5'), { acorde: 'D/F#', compases: 1.5 });

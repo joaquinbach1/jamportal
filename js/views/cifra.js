@@ -22,12 +22,12 @@ import { h, clear, poner, frag, modal, field, input, toast, confirmar } from '..
 import { traerCifras, guardarPartes, elegirCifra } from '../cifra.js';
 import {
   partesDe, juntarIguales, cambiarAcorde, pasarAbajo, subir, nombrarParte, unirConAnterior,
-  partirAcorde, conCompases, repartirCompases, moverCompases, minutoDe,
+  partirAcorde, conCompases, repartirCompases, moverCompases, minutoDe, lineaDeTiempo, queSuena,
 } from '../cifra-partes.js';
 import { transportar, transportarTono, llevaBemoles, posicion, teclas, normalizar, sugerir } from '../acordes.js';
 import { esqueletoCifra } from '../esqueletos.js';
 import { notasDelTema } from './notas-tema.js';
-import { botonVideo, tocarDesde, usarGrabacion } from './video-tema.js';
+import { botonVideo, tocarDesde, usarGrabacion, segundoDelVideo } from './video-tema.js';
 
 const CLAVE = 'jamportal.cifra.';
 const CLAVE_TAM = 'jamportal.cifra.tam';
@@ -114,6 +114,41 @@ function pintar(cuerpo, song, versiones) {
 
   const ponerEn = cual => () => { en = cual; conTranspose = false; editando = null; localStorage.setItem(CLAVE_EN, en); dibujar(); };
 
+  /* Lo que suena se marca sobre lo dibujado: redibujar diez veces por
+     segundo cerraría el editor y perdería el lugar. */
+  let linea = [];                 // cuándo entra cada acorde
+  let enPantalla = new Map();     // "parte:renglón:acorde" → su botón; "parte" → su título
+  let sonando = null, marcado = null;
+  let tocoLaPagina = 0;
+  const marcar = nodo => {
+    if (nodo === marcado) return;
+    marcado?.classList.remove('suena');
+    nodo?.classList.add('suena');
+    marcado = nodo;
+  };
+  function seguirElVideo() {
+    const segundo = segundoDelVideo(song);
+    const suena = segundo === null ? null : queSuena(linea, segundo);
+    const nodo = suena && (enPantalla.get(`${suena.parte}:${suena.renglon}:${suena.acorde}`) || enPantalla.get(String(suena.parte)));
+    marcar(nodo || null);
+    if (suena === sonando) return;
+    sonando = suena;
+    /* Acompaña la lectura, salvo que se esté moviendo la página o corrigiendo. */
+    if (!nodo || editando || marcando || Date.now() - tocoLaPagina < 4000) return;
+    const { top, bottom } = nodo.getBoundingClientRect();
+    if (top < 80 || bottom > innerHeight * 0.65) nodo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  const reloj = setInterval(() => {
+    if (!cuerpo.isConnected) {
+      clearInterval(reloj);
+      for (const e of ['wheel', 'touchmove']) removeEventListener(e, anotarToque);
+      return;
+    }
+    seguirElVideo();
+  }, 100);
+  const anotarToque = () => { tocoLaPagina = Date.now(); };
+  for (const e of ['wheel', 'touchmove']) addEventListener(e, anotarToque, { passive: true });
+
   /** Guarda y redibuja, con el editor abierto en `sigue` si viene. Devuelve si se pudo. */
   async function corregir(partes, { deshaciendo = false, sigue = null } = {}) {
     const antes = version.partes_banda || null;
@@ -152,6 +187,8 @@ function pintar(cuerpo, song, versiones) {
     };
     const partes = partesDe(version);
     const usados = [...new Set(partes.flatMap(p => p.lineas.flatMap(l => l.acordes.map(ver))))];
+    linea = lineaDeTiempo(partes);
+    enPantalla = new Map();
     const rotulo = (p, i) => p.nombre || `Parte ${i + 1}`;
 
     const renglon = (p, i, { linea, desde, veces }) => {
@@ -165,10 +202,14 @@ function pintar(cuerpo, song, versiones) {
               dialogoParte(partes, i, desde, corregir);
             } }, linea.acordes.map(a => h('b', {}, ver(a), dura(a))))
           : h('div.cf-linea', {},
-              linea.acordes.map((a, acorde) => h('button.cf-acorde' + (abierto?.acorde === acorde ? '.on' : ''), {
-                title: 'Cambiar el acorde',
-                onclick: () => { editando = { parte: i, desde, veces, acorde, usados }; dibujar(); },
-              }, ver(a), dura(a))),
+              linea.acordes.map((a, acorde) => {
+                const boton = h('button.cf-acorde' + (abierto?.acorde === acorde ? '.on' : ''), {
+                  title: 'Cambiar el acorde',
+                  onclick: () => { editando = { parte: i, desde, veces, acorde, usados }; dibujar(); },
+                }, ver(a), dura(a));
+                for (let r = desde; r < desde + veces; r++) enPantalla.set(`${i}:${r}:${acorde}`, boton);
+                return boton;
+              }),
               veces > 1 ? h('span.cf-veces', {}, `×${veces}`) : null),
         abierto ? editorDeAcorde({
           valor: ver(linea.acordes[abierto.acorde]), usados: abierto.usados, puedeSubir: desde > 0 && abierto.acorde === 0,
@@ -196,6 +237,8 @@ function pintar(cuerpo, song, versiones) {
         : null,
       h('div.cf-lineas', {}, (marcando ? p.lineas.map((linea, desde) => ({ linea, desde, veces: 1 })) : juntarIguales(p.lineas, editando?.parte === i ? editando : null))
         .map(r => renglon(p, i, r)))));
+
+    secciones.forEach((s, i) => enPantalla.set(String(i), s.querySelector('h3')));
 
     poner(clear(cuerpo),
       h('div.cf-versiones', { role: 'group', 'aria-label': 'Versiones' }, versiones.map(v =>
