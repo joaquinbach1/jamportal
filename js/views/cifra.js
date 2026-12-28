@@ -37,6 +37,8 @@ const DIBUJOS = {
   piano:    { nombre: 'Piano',    hacer: a => { const t = teclas(a); return t && teclado(t); } },
   guitarra: { nombre: 'Guitarra', hacer: a => { const t = posicion(a); return t && diagrama(t); } },
 };
+/* Bajar 8 y subir 4 caen en la misma nota: se dice siempre lo más corto, de −5 a +6. */
+const porElLadoCorto = n => ((n % 12) + 17) % 12 - 5;
 /* El acorde se marca un poco antes de que suene: hay que leerlo y llegar a tocarlo. */
 const ADELANTO = 0.3;
 const TAM_MIN = 0.8, TAM_MAX = 2.2;
@@ -90,7 +92,7 @@ function pintar(cuerpo, song, versiones) {
   const enCuenta = versiones.find(v => v.cifra_elegida?.length);
   const elegido = enCuenta ? { version: enCuenta.version, semitonos: enCuenta.cifra_elegida[0].semitonos } : leerElegido(song.id);
   let version = versiones.find(v => v.version === elegido.version) || versiones[0];
-  let semitonos = version.version === elegido.version ? elegido.semitonos || 0 : 0;
+  let semitonos = version.version === elegido.version ? porElLadoCorto(elegido.semitonos || 0) : 0;
   let tam = parseFloat(localStorage.getItem(CLAVE_TAM)) || 1;
 
   let en = localStorage.getItem(CLAVE_EN) === 'guitarra' ? 'guitarra' : 'piano';
@@ -107,7 +109,7 @@ function pintar(cuerpo, song, versiones) {
     elegirCifra(version, semitonos);
     dibujar();
   };
-  const mover = n => cambiar(() => { semitonos = (semitonos + n) % 12; conTranspose = false; editando = null; });
+  const mover = n => cambiar(() => { semitonos = porElLadoCorto(semitonos + n); conTranspose = false; editando = null; });
   const agrandar = n => () => {
     tam = Math.min(TAM_MAX, Math.max(TAM_MIN, tam + n));
     localStorage.setItem(CLAVE_TAM, String(tam));
