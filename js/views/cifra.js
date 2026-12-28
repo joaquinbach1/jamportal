@@ -81,6 +81,7 @@ function pintar(cuerpo, song, versiones) {
 
   let en = localStorage.getItem(CLAVE_EN) === 'guitarra' ? 'guitarra' : 'piano';
 
+  let conTranspose = false;       // el piano hace el cambio de tono: se ven los acordes sin mover
   let marcando = false;           // tocando renglones para decir dónde empieza una parte
   let editando = null;            // el acorde abierto: { parte, desde, veces, acorde }
   let anteriores = [];            // para deshacer, lo de esta visita
@@ -91,14 +92,14 @@ function pintar(cuerpo, song, versiones) {
     elegirCifra(version, semitonos);
     dibujar();
   };
-  const mover = n => cambiar(() => { semitonos = (semitonos + n) % 12; editando = null; });
+  const mover = n => cambiar(() => { semitonos = (semitonos + n) % 12; conTranspose = false; editando = null; });
   const agrandar = n => () => {
     tam = Math.min(TAM_MAX, Math.max(TAM_MIN, tam + n));
     localStorage.setItem(CLAVE_TAM, String(tam));
     dibujar();
   };
 
-  const ponerEn = cual => () => { en = cual; editando = null; localStorage.setItem(CLAVE_EN, en); dibujar(); };
+  const ponerEn = cual => () => { en = cual; conTranspose = false; editando = null; localStorage.setItem(CLAVE_EN, en); dibujar(); };
 
   /** Guarda y redibuja, con el editor abierto en `sigue` si viene. Devuelve si se pudo. */
   async function corregir(partes, { deshaciendo = false, sigue = null } = {}) {
@@ -129,8 +130,8 @@ function pintar(cuerpo, song, versiones) {
     /* Sin esto la página queda corta un instante y se pierde el lugar. */
     cuerpo.style.minHeight = cuerpo.offsetHeight + 'px';
     const tono = transportarTono(version.tono, semitonos);
-    const bemoles = llevaBemoles(tono);
-    const corrido = semitonos + (en === 'piano' ? version.capo : 0);
+    const bemoles = llevaBemoles(conTranspose ? version.tono : tono);
+    const corrido = (conTranspose ? 0 : semitonos) + (en === 'piano' ? version.capo : 0);
     const ver = a => transportar(a, corrido, bemoles);
     const partes = partesDe(version);
     const usados = [...new Set(partes.flatMap(p => p.lineas.flatMap(l => l.acordes.map(ver))))];
@@ -177,7 +178,7 @@ function pintar(cuerpo, song, versiones) {
       h('div.cf-versiones', { role: 'group', 'aria-label': 'Versiones' }, versiones.map(v =>
         h('button.chip.clickable' + (v === version ? '.sel' : ''), {
           'aria-pressed': String(v === version),
-          onclick: cambiar(() => { if (v !== version) { version = v; semitonos = 0; marcando = false; editando = null; anteriores = []; } }),
+          onclick: cambiar(() => { if (v !== version) { version = v; semitonos = 0; conTranspose = false; marcando = false; editando = null; anteriores = []; } }),
         }, v.nombre))),
 
       h('div.cf-barra', {},
@@ -189,7 +190,11 @@ function pintar(cuerpo, song, versiones) {
           h('button.btn.sm', { title: 'Bajar medio tono', onclick: mover(-1) }, '−'),
           h('b', {}, tono || '—'),
           h('button.btn.sm', { title: 'Subir medio tono', onclick: mover(1) }, '+'),
-          semitonos ? h('button.btn.sm.ghost', { onclick: cambiar(() => { semitonos = 0; }) }, 'Volver a ' + version.tono) : null),
+          semitonos ? h('button.btn.sm.ghost', { onclick: cambiar(() => { semitonos = 0; conTranspose = false; editando = null; }) }, 'Volver a ' + version.tono) : null),
+        semitonos && en === 'piano' ? h('div.cf-transpose', { role: 'status' },
+          h('span', {}, 'Transpose del piano en ', h('b', {}, (semitonos > 0 ? '+' : '−') + Math.abs(semitonos)), ` y tocás en ${version.tono || 'el original'}`),
+          h('button.btn.sm', { onclick: () => { conTranspose = !conTranspose; editando = null; dibujar(); } },
+            conTranspose ? `Sin transpose, en ${tono || 'el tono nuevo'}` : 'Ver esos acordes')) : null,
         version.capo && en === 'guitarra' ? h('div.cf-control', {}, h('span', {}, 'Capo'), h('b', {}, `traste ${version.capo}`)) : null,
         h('div.cf-control', {},
           h('button.btn.sm', { title: 'Más chico', onclick: agrandar(-0.15) }, 'A−'),

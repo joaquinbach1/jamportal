@@ -3579,6 +3579,10 @@ i.esq { display: block; max-width: 100%; border-radius: 5px; }
   background: none; color: var(--txt); font: inherit; font-size: 13.5px; cursor: pointer;
 }
 .cf-mapa button:hover { background: var(--hover); }
+.cf-transpose {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px;
+  border: 1px solid var(--acc); border-radius: var(--r-s); font-size: 14px;
+}
 .cf-mapa .cf-marcar { border-style: dashed; color: var(--txt-2); }
 .cf-aviso { margin: 0 0 16px; color: var(--txt-2); }
 .cf-hoja section { margin-bottom: 1.5em; scroll-margin-top: 70px; }
