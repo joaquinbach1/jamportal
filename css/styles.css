@@ -3613,7 +3613,7 @@ i.esq { display: block; max-width: 100%; border-radius: 5px; }
 .cf-sugeridos .chip { min-height: 38px; padding-inline: 13px; font-family: var(--mono); }
 .cf-editor .cf-aviso { margin: 0; font-size: 13px; }
 .cf-editor .cf-aviso:empty { display: none; }
-.cf-veces { color: var(--txt-2); font-size: .78em; }
+.cf-veces { color: var(--txt); font-size: 1.1em; font-weight: 700; }
 .cf-posiciones {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 18px 14px;
   padding-top: 22px; border-top: 1px solid var(--line-soft);
