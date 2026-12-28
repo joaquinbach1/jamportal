@@ -37,6 +37,8 @@ const DIBUJOS = {
   piano:    { nombre: 'Piano',    hacer: a => { const t = teclas(a); return t && teclado(t); } },
   guitarra: { nombre: 'Guitarra', hacer: a => { const t = posicion(a); return t && diagrama(t); } },
 };
+/* El acorde se marca un poco antes de que suene: hay que leerlo y llegar a tocarlo. */
+const ADELANTO = 0.3;
 const TAM_MIN = 0.8, TAM_MAX = 2.2;
 
 /** 0.5 es «½» y 1.5 es «1½». */
@@ -128,7 +130,7 @@ function pintar(cuerpo, song, versiones) {
   };
   function seguirElVideo() {
     const segundo = segundoDelVideo(song);
-    const suena = segundo === null ? null : queSuena(linea, segundo);
+    const suena = segundo === null ? null : queSuena(linea, segundo + ADELANTO);
     const nodo = suena && (enPantalla.get(`${suena.parte}:${suena.renglon}:${suena.acorde}`) || enPantalla.get(String(suena.parte)));
     marcar(nodo || null);
     if (suena === sonando) return;
