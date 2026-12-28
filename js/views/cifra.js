@@ -37,6 +37,11 @@ const DIBUJOS = {
   piano:    { nombre: 'Piano',    hacer: a => { const t = teclas(a); return t && teclado(t); } },
   guitarra: { nombre: 'Guitarra', hacer: a => { const t = posicion(a); return t && diagrama(t); } },
 };
+/* Las que se bajaron de Cifra Club y la que se sacó escuchando la grabación. */
+const ORIGENES = [
+  { nombre: '🎧 De la grabación', es: v => v.version === 'del-audio' },
+  { nombre: '📄 De Cifra Club', es: v => v.version !== 'del-audio' },
+];
 /* Bajar 8 y subir 4 caen en la misma nota: se dice siempre lo más corto, de −5 a +6. */
 const porElLadoCorto = n => ((n % 12) + 17) % 12 - 5;
 /* El acorde se marca un poco antes de que suene: hay que leerlo y llegar a tocarlo. */
@@ -140,7 +145,8 @@ function pintar(cuerpo, song, versiones) {
     /* Acompaña la lectura, salvo que se esté moviendo la página o corrigiendo. */
     if (!nodo || editando || marcando || Date.now() - tocoLaPagina < 4000) return;
     const { top, bottom } = nodo.getBoundingClientRect();
-    if (top < 80 || bottom > innerHeight * 0.65) nodo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const tapado = cuerpo.querySelector('.cf-fija').getBoundingClientRect().bottom;
+    if (top < tapado + 20 || bottom > innerHeight * 0.65) nodo.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   const reloj = setInterval(() => {
     if (!cuerpo.isConnected) {
@@ -175,12 +181,13 @@ function pintar(cuerpo, song, versiones) {
   };
   const alOriginal = async () => {
     if (await confirmar('Se sacan los cambios de acordes, nombres y notas que hizo la banda en esta versión.',
-      { titulo: 'Volver a la de Cifra Club' })) corregir(version.cifra_guia?.length ? partesDe({ partes: version.partes }) : null);
+      { titulo: 'Volver a la versión original' })) corregir(version.cifra_guia?.length ? partesDe({ partes: version.partes }) : null);
   };
 
   function dibujar() {
     /* Sin esto la página queda corta un instante y se pierde el lugar. */
     cuerpo.style.minHeight = cuerpo.offsetHeight + 'px';
+    const hojaAntes = cuerpo.querySelector('.cf-hoja')?.getBoundingClientRect().top;
     const tono = transportarTono(version.tono, semitonos);
     const bemoles = llevaBemoles(conTranspose ? version.tono : tono);
     const corrido = (conTranspose ? 0 : semitonos) + (en === 'piano' ? version.capo : 0);
@@ -245,31 +252,36 @@ function pintar(cuerpo, song, versiones) {
     secciones.forEach((s, i) => enPantalla.set(String(i), s.querySelector('h3')));
 
     poner(clear(cuerpo),
-      h('div.cf-versiones', { role: 'group', 'aria-label': 'Versiones' }, versiones.map(v =>
-        h('button.chip.clickable' + (v === version ? '.sel' : ''), {
-          'aria-pressed': String(v === version),
-          onclick: cambiar(() => { if (v !== version) { version = v; semitonos = 0; conTranspose = false; marcando = false; editando = null; anteriores = []; } }),
-        }, v.nombre))),
+      h('div.cf-origenes', {}, ORIGENES.map(o => [o, versiones.filter(o.es)]).filter(([, suyas]) => suyas.length).map(([o, suyas]) =>
+        h('div.cf-origen', { role: 'group', 'aria-label': 'Versiones: ' + o.nombre },
+          h('span.cf-origen-nombre', {}, o.nombre),
+          h('div.cf-versiones', {}, suyas.map(v =>
+            h('button.chip.clickable' + (v === version ? '.sel' : ''), {
+              'aria-pressed': String(v === version),
+              onclick: cambiar(() => { if (v !== version) { version = v; semitonos = 0; conTranspose = false; marcando = false; editando = null; anteriores = []; } }),
+            }, v.nombre)))))),
 
       h('div.cf-barra', {},
         h('div.cf-control', { role: 'group', 'aria-label': 'Instrumento' }, Object.entries(DIBUJOS).map(([cual, d]) =>
           h('button.chip.clickable' + (cual === en ? '.sel' : ''), {
             'aria-pressed': String(cual === en), onclick: ponerEn(cual),
           }, d.nombre))),
-        h('div.cf-control', {}, h('span', {}, 'Tono'),
-          h('button.btn.sm', { title: 'Bajar medio tono', onclick: mover(-1) }, '−'),
-          h('b', {}, tono || '—'),
-          h('button.btn.sm', { title: 'Subir medio tono', onclick: mover(1) }, '+'),
-          semitonos ? h('button.btn.sm.ghost', { onclick: cambiar(() => { semitonos = 0; conTranspose = false; editando = null; }) }, 'Volver a ' + version.tono) : null),
         semitonos && en === 'piano' ? h('div.cf-transpose', { role: 'status' },
           h('span', {}, 'Transpose del piano en ', h('b', {}, (semitonos > 0 ? '+' : '−') + Math.abs(semitonos)), ` y tocás en ${version.tono || 'el original'}`),
           h('button.btn.sm', { onclick: () => { conTranspose = !conTranspose; editando = null; dibujar(); } },
             conTranspose ? `Sin transpose, en ${tono || 'el tono nuevo'}` : 'Ver esos acordes')) : null,
         version.capo && en === 'guitarra' ? h('div.cf-control', {}, h('span', {}, 'Capo'), h('b', {}, `traste ${version.capo}`)) : null,
-        h('div.cf-control', {},
-          h('button.btn.sm', { title: 'Más chico', onclick: agrandar(-0.15) }, 'A−'),
-          h('button.btn.sm', { title: 'Más grande', onclick: agrandar(+0.15) }, 'A+')),
         h('a.btn.sm', { href: version.url, target: '_blank', rel: 'noopener' }, 'Con letra en Cifra Club ↗')),
+
+      h('div.cf-fija', {},
+        h('div.cf-control', { role: 'group', 'aria-label': 'Tono' }, h('span', {}, 'Tono'),
+          h('button.btn.sm', { title: 'Bajar medio tono', onclick: mover(-1) }, '−'),
+          h('b', {}, tono || '—'),
+          h('button.btn.sm', { title: 'Subir medio tono', onclick: mover(1) }, '+'),
+          semitonos ? h('button.btn.sm.ghost', { title: 'Volver a ' + version.tono, onclick: cambiar(() => { semitonos = 0; conTranspose = false; editando = null; }) }, '↺ ' + version.tono) : null),
+        h('div.cf-control', { role: 'group', 'aria-label': 'Tamaño de la letra' },
+          h('button.btn.sm', { title: 'Más chico', onclick: agrandar(-0.15) }, 'A−'),
+          h('button.btn.sm', { title: 'Más grande', onclick: agrandar(+0.15) }, 'A+'))),
 
       h('div.cf-control.cf-abrir', {},
         h('button.btn.sm', { 'aria-expanded': String(verEstructura), onclick: () => {
@@ -285,7 +297,7 @@ function pintar(cuerpo, song, versiones) {
         }, rotulo(p, i))) : null,
         h('button.cf-marcar', { 'aria-pressed': String(marcando), onclick: () => { marcando = !marcando; editando = null; dibujar(); } },
           marcando ? 'Cancelar' : '＋ Marcar una parte'),
-        version.partes_banda ? h('button.cf-marcar', { onclick: alOriginal }, 'Volver a la de Cifra Club') : null) : null,
+        version.partes_banda ? h('button.cf-marcar', { onclick: alOriginal }, 'Sacar los cambios de la banda') : null) : null,
       marcando ? h('p.cf-aviso', {}, 'Tocá el renglón donde empieza la parte.') : null,
 
       partes.some(p => p.lineas.some(l => l.acordes.some(dura)))
@@ -296,6 +308,11 @@ function pintar(cuerpo, song, versiones) {
       h('div.cf-posiciones.' + en, {}, usados.map(a => [a, DIBUJOS[en].hacer(a)]).filter(([, d]) => d)
         .map(([a, dibujo]) => h('figure', {}, h('figcaption', {}, a), dibujo))));
     cuerpo.style.minHeight = '';
+    /* Con la barra fija se cambia el tono desde abajo: si aparece o se va
+       algo arriba, el renglón que se estaba leyendo no se tiene que mover. */
+    if (hojaAntes < cuerpo.querySelector('.cf-fija').getBoundingClientRect().bottom) {
+      scrollBy({ top: cuerpo.querySelector('.cf-hoja').getBoundingClientRect().top - hojaAntes, behavior: 'instant' });
+    }
     const campo = cuerpo.querySelector('.cf-editor input');
     if (campo) { campo.focus({ preventScroll: true }); campo.select(); campo.closest('.cf-editor').scrollIntoView({ block: 'nearest' }); }
   }

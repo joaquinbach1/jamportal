@@ -55,15 +55,24 @@ export function notasDelTema(song, jamId) {
     }));
 }
 
-/** Una nota que se lee grande y se escribe tocándola. Se guarda al salir del campo. */
+/** Una nota que se lee grande y se escribe tocándola. Se guarda al salir del
+    campo. Vacía es un renglón solo, con el + para agregarla. */
 function nota({ titulo, detalle, vacia, leer, escribir }) {
-  const lugar = h('div', {});
+  const caja = h('section', {});
+  const cabeza = () => h('div.nota-cab', {}, h('b', {}, titulo), h('span.dim', {}, detalle));
 
   function mostrar() {
     const texto = leer();
-    poner(clear(lugar), escribir
-      ? h('button.cf-nota-txt' + (texto ? '' : '.vacia'), { title: 'Tocá para escribir', onclick: editar }, texto || '＋ Agregar')
-      : h('div.cf-nota-txt' + (texto ? '' : '.vacia'), {}, texto || 'Sin nota'));
+    caja.classList.toggle('vacia', !texto);
+    if (!texto) {
+      poner(clear(caja), escribir
+        ? h('button.cf-agregar', { title: `Agregar una nota: ${detalle}`, onclick: editar }, titulo, h('b', { 'aria-hidden': 'true' }, '＋'))
+        : null);
+      return;
+    }
+    poner(clear(caja), cabeza(), escribir
+      ? h('button.cf-nota-txt', { title: 'Tocá para escribir', onclick: editar }, texto)
+      : h('div.cf-nota-txt', {}, texto));
   }
 
   function editar() {
@@ -78,10 +87,11 @@ function nota({ titulo, detalle, vacia, leer, escribir }) {
         mostrar();
       },
     });
-    poner(clear(lugar), campo);
+    caja.classList.remove('vacia');
+    poner(clear(caja), cabeza(), campo);
     campo.focus();
   }
 
   mostrar();
-  return h('section', {}, h('div.nota-cab', {}, h('b', {}, titulo), h('span.dim', {}, detalle)), lugar);
+  return caja;
 }
