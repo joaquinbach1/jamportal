@@ -87,15 +87,21 @@ function arranques(partes) {
  */
 export function lineaDeTiempo(partes) {
   const { compas, inicios } = arranques(partes);
+  let ritmo = compas;             // la última parte sigue al tempo de la anterior
   return partes.flatMap((p, parte) => {
     if (inicios[parte] === null) return [];
     const todos = p.lineas.flatMap((l, renglon) => l.acordes.map((a, acorde) => ({ renglon, acorde, n: partirAcorde(a).compases })));
     if (!compas || todos.some(t => !t.n)) return [{ parte, renglon: 0, acorde: null, s: inicios[parte] }];
     const sigue = inicios[parte + 1] ?? Infinity;
+    /* Los que tocan sin metrónomo no van parejo: la parte se estira hasta
+       donde entra la que sigue, si la diferencia es de tempo y no de un corte. */
+    const propio = (sigue - inicios[parte]) / todos.reduce((t, a) => t + a.n, 0);
+    if (Math.abs(propio / compas - 1) < 0.12) ritmo = propio;
+    else if (sigue !== Infinity) ritmo = compas;
     let s = inicios[parte];
     return todos.map(({ renglon, acorde, n }) => {
       const uno = { parte, renglon, acorde, s };
-      s += n * compas;
+      s += n * ritmo;
       return uno;
     }).filter(u => u.s < sigue - 0.05);
   });

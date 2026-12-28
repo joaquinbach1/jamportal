@@ -83,6 +83,12 @@ const ahi = s => { const q = queSuena(suenan, s); return q && `${q.parte}:${q.re
 assert.deepEqual([1, 5, 9.2, 13.4, 21, 28.9, 30, 40].map(ahi), [null, '0:0:0', '0:0:1', '0:1:0', '1:0:0', '2:0:0', '2:0:1', '3:0:null']);
 assert.deepEqual(lineaDeTiempo([{ nota: 'sin minuto', lineas: [{ acordes: ['A:1'] }] }]), []);
 
+/* sin metrónomo: la última vuelta va más rápido y se reparte hasta la que sigue */
+const ocho = nota => ({ nota, lineas: [{ acordes: ['A:2', 'B:2', 'C:2', 'D:2'] }] });
+const libre = lineaDeTiempo(['0:00', '0:20', '0:40', '1:00', '1:20', '1:38'].map(ocho));
+const paso = p => { const s = libre.filter(x => x.parte === p).map(x => x.s); return +(s[1] - s[0]).toFixed(1); };
+assert.deepEqual([0, 3, 4, 5].map(paso), [5, 5, 4.5, 4.5]);
+
 /* cuántos compases dura cada acorde */
 assert.deepEqual(partirAcorde('D/F#:1.5'), { acorde: 'D/F#', compases: 1.5 });
 assert.deepEqual(partirAcorde('Dm7(b5)'), { acorde: 'Dm7(b5)', compases: null });
