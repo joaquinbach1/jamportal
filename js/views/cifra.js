@@ -66,11 +66,11 @@ export function vistaCifra(songId, jamId) {
     h('div.page-head', {}, h('div', {},
       h('div.titulo-jam', {},
         h('button.btn.sm.ghost', { onclick: volver }, '← Volver'),
-        h('h1', {}, song.titulo),
-        botonVideo(song)),
+        h('h1', {}, song.titulo)),
       h('p.sub', {}, song.artista || ''))),
     notasDelTema(song, jamId),
-    cuerpo);
+    cuerpo,
+    botonVideo(song));
 }
 
 /** Atrás es de donde se vino: la jam, el catálogo. Con el link directo no hay. */

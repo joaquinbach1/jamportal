@@ -3588,6 +3588,11 @@ i.esq { display: block; max-width: 100%; border-radius: 5px; }
   position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40;
   overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--panel);
 }
+.play-tema {
+  position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30;
+  width: fit-content; min-width: 116px; min-height: 48px; margin-top: 16px; justify-content: center;
+  border-radius: 999px; box-shadow: 0 4px 16px rgb(0 0 0 / .25);
+}
 /* que lo último de la página se pueda leer con el video abierto */
 body:has(.video-tema) .cf-posiciones { padding-bottom: 260px; }
 .video-tema iframe { display: block; width: 200px; height: 200px; border: 0; }

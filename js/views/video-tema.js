@@ -15,7 +15,7 @@
 import { h, toast } from '../ui.js';
 import { buscarVideos, urlVideo, videoSabido } from '../youtube.js';
 
-let abierto = null;             // { songId, caja, ir, reloj }
+let abierto = null;             // { songId, caja, ir, reloj, alternar, sonando, sinApi }
 const videos = new Map();       // songId → { video, error, buscando }
 const grabaciones = new Map();  // songId → el id del video de donde salieron los acordes
 
@@ -64,11 +64,24 @@ function abrir(song, id, desde) {
   abierto = este;
   traerApi().then(YT => {
     if (abierto !== este) return;
-    const p = new YT.Player(marco, { events: { onReady: () => {
-      este.ir = s => { p.seekTo(s, true); p.playVideo(); };
-      este.reloj = relojDe(p);
-    } } });
-  }).catch(e => console.warn(e.message));
+    const anotar = estado => {
+      este.sonando = estado === YT.PlayerState.PLAYING || estado === YT.PlayerState.BUFFERING;
+      if (abierto === este) avisar();
+    };
+    const p = new YT.Player(marco, { events: {
+      onReady: () => {
+        este.ir = s => { p.seekTo(s, true); p.playVideo(); };
+        este.reloj = relojDe(p);
+        este.alternar = () => (este.sonando ? p.pauseVideo() : p.playVideo());
+        anotar(p.getPlayerState());
+      },
+      onStateChange: e => anotar(e.data),
+    } });
+  }).catch(e => {
+    console.warn(e.message);
+    este.sinApi = true;
+    if (abierto === este) avisar();
+  });
 }
 
 /** YouTube avisa por dónde va cada tanto: en el medio se cuenta acá. */
@@ -112,12 +125,18 @@ export async function tocarDesde(song, segundos) {
 /* El botón de la página abierta. Si se redibuja, manda el nuevo. */
 let avisar = () => {};
 
+/** Play y pausa de todo el tema, siempre a mano en la esquina libre. */
 export function botonVideo(song) {
   preparar(song);
-  const boton = h('button.btn.sm', { onclick: () => {
-    if (abierto?.songId === song.id) cerrar(); else tocarDesde(song, 0);
+  const boton = h('button.btn.primary.play-tema', { onclick: () => {
+    if (abierto?.songId !== song.id) tocarDesde(song, 0);
+    else if (abierto.alternar) abierto.alternar();
+    else if (abierto.sinApi) cerrar();
   } });
-  avisar = () => { boton.textContent = abierto?.songId === song.id ? '■ Cerrar video' : '▶ Escuchar'; };
+  avisar = () => {
+    const a = abierto?.songId === song.id ? abierto : null;
+    boton.textContent = !a ? '▶ Escuchar' : a.sinApi ? '■ Cerrar' : !a.alternar ? 'Cargando…' : a.sonando ? '❚❚ Pausa' : '▶ Seguir';
+  };
   avisar();
   return boton;
 }
