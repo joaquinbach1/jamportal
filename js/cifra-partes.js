@@ -9,9 +9,31 @@
    `abajo` es que ese renglón empieza en una fila nueva porque
    alguien apretó Enter; los demás van uno al lado del otro.
 
+   Un acorde puede decir cuántos compases dura: `Dm:2`, `G7:0.5`.
+
    Todas las correcciones devuelven partes nuevas: las de antes
    sirven para deshacer.
    ============================================================ */
+
+/** `Dm:2` son el acorde y sus compases (null si no los dice). */
+export function partirAcorde(texto) {
+  const [acorde, compases] = texto.split(':');
+  return { acorde, compases: Number(compases) || null };
+}
+export const conCompases = (acorde, compases) => (compases ? `${acorde}:${compases}` : acorde);
+
+/** Los compases del acorde cambiado se reparten entre los que lo reemplazan, si da justo en medios. */
+export function repartirCompases(compases, nuevos) {
+  const parte = compases / nuevos.length;
+  return nuevos.map(a => conCompases(a, Number.isInteger(parte * 2) ? parte : null));
+}
+
+/** El valor que sigue: de a medio hasta dos, después de a uno. Menos de medio es sin dato. */
+export function moverCompases(compases, sentido) {
+  const n = compases || 0;
+  const paso = n < 2 || (n === 2 && sentido < 0) ? 0.5 : 1;
+  return Math.min(64, Math.max(0, n + sentido * paso)) || null;
+}
 
 /**
  * Las partes de una versión como las dejó la banda. Si nadie corrigió

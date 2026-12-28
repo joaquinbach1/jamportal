@@ -3626,6 +3626,8 @@ button.cf-nota-txt:hover { background: var(--hover); }
 }
 .cf-acorde:hover { background: var(--hover); }
 .cf-acorde.on { background: var(--acc); color: var(--acc-ink); }
+.cf-dura { margin-left: .35em; font: 600 .8em var(--sans); color: var(--txt-2); }
+.cf-acorde.on .cf-dura { color: inherit; }
 .cf-salto { flex-basis: 100%; height: 0; }
 .cf-editor {
   flex-basis: 100%; display: grid; gap: 12px; padding: 14px; font-size: 15px;

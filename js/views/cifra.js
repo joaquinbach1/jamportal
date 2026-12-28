@@ -22,6 +22,7 @@ import { h, clear, poner, frag, modal, field, input, toast, confirmar } from '..
 import { traerCifras, guardarPartes, elegirCifra } from '../cifra.js';
 import {
   partesDe, juntarIguales, cambiarAcorde, pasarAbajo, subir, nombrarParte, unirConAnterior,
+  partirAcorde, conCompases, repartirCompases, moverCompases,
 } from '../cifra-partes.js';
 import { transportar, transportarTono, llevaBemoles, posicion, teclas, normalizar, sugerir } from '../acordes.js';
 import { esqueletoCifra } from '../esqueletos.js';
@@ -36,6 +37,10 @@ const DIBUJOS = {
   guitarra: { nombre: 'Guitarra', hacer: a => { const t = posicion(a); return t && diagrama(t); } },
 };
 const TAM_MIN = 0.8, TAM_MAX = 2.2;
+
+/** 0.5 es «½» y 1.5 es «1½». */
+const escribirCompases = n => (Math.floor(n) || '') + (n % 1 ? '½' : '');
+const decirCompases = n => (n === 0.5 ? 'medio compás' : `${escribirCompases(n)} ${n > 1 ? 'compases' : 'compás'}`);
 
 const leerElegido = id => { try { return JSON.parse(localStorage.getItem(CLAVE + id)) || {}; } catch { return {}; } };
 
@@ -136,32 +141,40 @@ function pintar(cuerpo, song, versiones) {
     const tono = transportarTono(version.tono, semitonos);
     const bemoles = llevaBemoles(conTranspose ? version.tono : tono);
     const corrido = (conTranspose ? 0 : semitonos) + (en === 'piano' ? version.capo : 0);
-    const ver = a => transportar(a, corrido, bemoles);
+    const ver = a => transportar(partirAcorde(a).acorde, corrido, bemoles);
+    const dura = a => {
+      const { compases } = partirAcorde(a);
+      return compases ? h('i.cf-dura', { title: decirCompases(compases) }, escribirCompases(compases)) : null;
+    };
     const partes = partesDe(version);
     const usados = [...new Set(partes.flatMap(p => p.lineas.flatMap(l => l.acordes.map(ver))))];
     const rotulo = (p, i) => p.nombre || `Parte ${i + 1}`;
 
     const renglon = (p, i, { linea, desde, veces }) => {
       const abierto = editando && editando.parte === i && editando.desde === desde ? editando : null;
+      const { compases } = partirAcorde(linea.acordes[abierto?.acorde] || '');
       return [
         linea.abajo ? h('i.cf-salto') : null,
         marcando
           ? h('button.cf-linea', { title: 'Acá empieza una parte', onclick: () => {
               marcando = false; dibujar();
               dialogoParte(partes, i, desde, corregir);
-            } }, linea.acordes.map(a => h('b', {}, ver(a))))
+            } }, linea.acordes.map(a => h('b', {}, ver(a), dura(a))))
           : h('div.cf-linea', {},
               linea.acordes.map((a, acorde) => h('button.cf-acorde' + (abierto?.acorde === acorde ? '.on' : ''), {
                 title: 'Cambiar el acorde',
                 onclick: () => { editando = { parte: i, desde, veces, acorde, usados }; dibujar(); },
-              }, ver(a))),
+              }, ver(a), dura(a))),
               veces > 1 ? h('span.cf-veces', {}, `×${veces}`) : null),
         abierto ? editorDeAcorde({
           valor: ver(linea.acordes[abierto.acorde]), usados: abierto.usados, puedeSubir: desde > 0 && abierto.acorde === 0,
+          compases,
           cerrar: () => { editando = null; dibujar(); },
+          ponerCompases: n => corregir(cambiarAcorde(partes, abierto, [conCompases(partirAcorde(linea.acordes[abierto.acorde]).acorde, n)]), { sigue: abierto }),
           guardar: (nuevos, { despues, cerrar } = {}) => {
             /* Sin cambios queda el que estaba, con las mismas letras. */
-            const conCambio = nuevos ? cambiarAcorde(partes, abierto, nuevos.map(a => transportar(a, -corrido, llevaBemoles(version.tono)))) : partes;
+            const conCambio = nuevos ? cambiarAcorde(partes, abierto,
+              repartirCompases(compases, nuevos.map(a => transportar(a, -corrido, llevaBemoles(version.tono))))) : partes;
             const quedan = despues ? despues(conCambio, abierto) : conCambio;
             if (quedan === partes) { editando = null; dibujar(); return true; }
             return corregir(quedan, { sigue: cerrar || despues ? null : acordeQueSigue(linea, abierto, nuevos.length) });
@@ -219,6 +232,9 @@ function pintar(cuerpo, song, versiones) {
         version.partes_banda ? h('button.cf-marcar', { onclick: alOriginal }, 'Volver a la de Cifra Club') : null) : null,
       marcando ? h('p.cf-aviso', {}, 'Tocá el renglón donde empieza la parte.') : null,
 
+      partes.some(p => p.lineas.some(l => l.acordes.some(dura)))
+        ? h('p.cf-aviso', {}, 'El número al lado de cada acorde es cuántos compases dura.') : null,
+
       h('div.cf-hoja' + (marcando ? '.marcando' : ''), { style: { '--cf-tam': tam } }, secciones),
 
       h('div.cf-posiciones.' + en, {}, usados.map(a => [a, DIBUJOS[en].hacer(a)]).filter(([, d]) => d)
@@ -243,7 +259,7 @@ function acordeQueSigue(linea, donde, cuantos) {
  * cambiado lo guarda y sigue abierto; sin cambiarlo, lo pasa abajo con los
  * que siguen. «Listo» guarda y cierra.
  */
-function editorDeAcorde({ valor, usados, puedeSubir, guardar, cerrar }) {
+function editorDeAcorde({ valor, compases, usados, puedeSubir, guardar, ponerCompases, cerrar }) {
   const lista = h('div.cf-sugeridos');
   const aviso = h('p.cf-aviso', { role: 'status' });
   const campo = input({
@@ -287,11 +303,23 @@ function editorDeAcorde({ valor, usados, puedeSubir, guardar, cerrar }) {
   });
   sugerencias();
 
+  /* Si el acorde está a medio escribir, primero se guarda ese. */
+  const mover = async sentido => {
+    if (ocupado) return;
+    if (cambio()) { listo(); return; }
+    ocupado = true;
+    if (!await ponerCompases(moverCompases(compases, sentido))) ocupado = false;
+  };
+
   return h('div.cf-editor', {},
     h('div.cf-editor-fila', {}, campo,
       h('button.btn.primary', { onclick: () => listo({ cerrar: true }) }, 'Listo'),
       h('button.icon-btn', { title: 'Cerrar (Esc)', onclick: cerrar }, '✕')),
     lista,
+    h('div.cf-editor-fila', { role: 'group', 'aria-label': 'Cuánto dura' },
+      h('button.btn.sm', { title: 'Menos compases', disabled: !compases, onclick: () => mover(-1) }, '−'),
+      h('b', { role: 'status' }, compases ? decirCompases(compases) : 'Sin compases'),
+      h('button.btn.sm', { title: 'Más compases', onclick: () => mover(1) }, '+')),
     h('div.cf-editor-fila', {},
       h('button.btn.sm', { onclick: () => listo({ despues: pasarAbajo }) }, '↵ Pasar abajo'),
       puedeSubir ? h('button.btn.sm', { onclick: () => listo({ despues: subir }) }, '↑ Unir con el de antes') : null,

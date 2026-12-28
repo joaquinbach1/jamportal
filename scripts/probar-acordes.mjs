@@ -1,7 +1,7 @@
 /* Comprueba js/acordes.js y js/cifra-partes.js sin navegador:  node scripts/probar-acordes.mjs */
 import assert from 'node:assert/strict';
 import { posicion, teclas, transportar, transportarTono, normalizar, sugerir } from '../js/acordes.js';
-import { partesDe, juntarIguales, cambiarAcorde, pasarAbajo, subir, nombrarParte, unirConAnterior } from '../js/cifra-partes.js';
+import { partesDe, juntarIguales, cambiarAcorde, pasarAbajo, subir, nombrarParte, unirConAnterior, partirAcorde, repartirCompases, moverCompases } from '../js/cifra-partes.js';
 
 const NOTAS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const CUERDAS = [4, 9, 2, 7, 11, 4];
@@ -66,4 +66,13 @@ assert.equal(texto(unirConAnterior(nombrarParte(doc, 0, 2, { nombre: 'Solo', not
 for (let s = -11; s < 12; s++) for (const a of ['Bb7M', 'Am7', 'G/B']) {
   assert.equal(transportar(transportar(a, s, true), -s, true), a, `${a} ida y vuelta ${s}`);
 }
+/* cuántos compases dura cada acorde */
+assert.deepEqual(partirAcorde('D/F#:1.5'), { acorde: 'D/F#', compases: 1.5 });
+assert.deepEqual(partirAcorde('Dm7(b5)'), { acorde: 'Dm7(b5)', compases: null });
+assert.deepEqual(repartirCompases(2, ['C', 'G']), ['C:1', 'G:1']);
+assert.deepEqual(repartirCompases(2, ['C', 'G', 'F']), ['C', 'G', 'F']);
+assert.deepEqual(repartirCompases(null, ['C']), ['C']);
+assert.deepEqual([null, 0.5, 2, 3].map(x => moverCompases(x, 1)), [0.5, 1, 3, 4]);
+assert.deepEqual([null, 0.5, 2, 3].map(x => moverCompases(x, -1)), [null, null, 1.5, 2]);
+
 console.log(`✓ ${n} posiciones, el transporte, cómo se escriben y las correcciones`);
