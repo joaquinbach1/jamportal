@@ -7,18 +7,36 @@
 
    Vive en el body y no en la vista: la página se redibuja sola cuando
    otro cambia algo, y ahí la música se cortaría. Se va al salir del tema.
+
+   Los minutos de las partes son de una grabación en particular: si los
+   acordes salieron de un video, es ese el que suena y no el del buscador.
    ============================================================ */
 
 import { h, toast } from '../ui.js';
 import { buscarVideos, urlVideo, videoSabido } from '../youtube.js';
 
-let abierto = null;             // { songId, caja, alCerrar }
+let abierto = null;             // { songId, caja, ir }
+const videos = new Map();       // songId → { video, error, buscando }
+const grabaciones = new Map();  // songId → el id del video de donde salieron los acordes
+
+/** Este tema suena con este video, que es el de sus minutos. */
+export function usarGrabacion(songId, id) { if (id) grabaciones.set(songId, id); }
+
+let api = null;
+/** La API del reproductor de YouTube: hace falta para saltar sin recargarlo. */
+function traerApi() {
+  api ||= new Promise((listo, mal) => {
+    window.onYouTubeIframeAPIReady = () => listo(window.YT);
+    document.head.append(h('script', { src: 'https://www.youtube.com/iframe_api', onerror: () => { api = null; mal(new Error('sin API de YouTube')); } }));
+  });
+  return api;
+}
 
 function cerrar() {
   const a = abierto;
   abierto = null;
   a?.caja.remove();
-  a?.alCerrar();
+  avisar();
 }
 
 window.addEventListener('hashchange', () => {
@@ -26,40 +44,65 @@ window.addEventListener('hashchange', () => {
   if (abierto && ruta !== '#/cifra/' + encodeURIComponent(abierto.songId)) cerrar();
 });
 
-function abrir(song, id, alCerrar) {
-  const src = `https://www.youtube.com/embed/${id}?` + new URLSearchParams({ autoplay: 1, playsinline: 1, rel: 0 });
+function abrir(song, id, desde) {
+  const src = s => `https://www.youtube.com/embed/${id}?` + new URLSearchParams({
+    autoplay: 1, playsinline: 1, rel: 0, enablejsapi: 1, origin: location.origin, start: s,
+  });
+  const marco = h('iframe', {
+    src: src(desde), title: `YouTube: ${song.titulo}`, width: 200, height: 200,
+    allow: 'autoplay; encrypted-media; fullscreen', referrerPolicy: 'strict-origin-when-cross-origin',
+  });
   const caja = h('div.video-tema', { role: 'region', 'aria-label': `Video de «${song.titulo}»` },
     h('div.video-tema-barra', {},
       h('a', { href: urlVideo(id), target: '_blank', rel: 'noopener' }, 'YouTube ↗'),
       h('button.icon-btn', { title: 'Cerrar el video', onclick: cerrar }, '✕')),
-    h('iframe', {
-      src, title: `YouTube: ${song.titulo}`, width: 200, height: 200,
-      allow: 'autoplay; encrypted-media; fullscreen', referrerPolicy: 'strict-origin-when-cross-origin',
-    }));
+    marco);
   document.body.append(caja);
-  abierto = { songId: song.id, caja, alCerrar };
+
+  /* Hasta que la API conteste, saltar es volver a cargarlo desde ahí. */
+  const este = { songId: song.id, caja, ir: s => { marco.src = src(s); } };
+  abierto = este;
+  traerApi().then(YT => {
+    if (abierto !== este) return;
+    const p = new YT.Player(marco, { events: { onReady: () => {
+      este.ir = s => { p.seekTo(s, true); p.playVideo(); };
+    } } });
+  }).catch(e => console.warn(e.message));
 }
 
+/* Se busca al entrar, no al tocar: el celular solo deja que arranque solo
+   si el video sale en el mismo toque. */
+function preparar(song) {
+  const v = { video: videoSabido(song), error: null, buscando: null };
+  if (!v.video) v.buscando = buscarVideos([song], (_, r) => { v.video = r.video; v.error = r.error; });
+  videos.set(song.id, v);
+}
+
+/** Pone el tema desde ese segundo; si ya está sonando, salta. */
+export async function tocarDesde(song, segundos) {
+  if (abierto?.songId === song.id) { abierto.ir(segundos); return; }
+  const v = videos.get(song.id);
+  let id = grabaciones.get(song.id) || v?.video?.id;
+  if (!id) {
+    const aca = location.hash;
+    await v?.buscando;
+    if (location.hash !== aca || abierto) return;
+    id = v?.video?.id;
+  }
+  if (!id) { toast(v?.error ? 'YouTube no contestó, probá de nuevo en un rato' : 'No encontré el video de este tema', 'err'); return; }
+  abrir(song, id, segundos);
+  avisar();
+}
+
+/* El botón de la página abierta. Si se redibuja, manda el nuevo. */
+let avisar = () => {};
+
 export function botonVideo(song) {
-  /* Se busca al entrar, no al tocar: el celular solo deja que arranque
-     solo si el video sale en el mismo toque. */
-  let video = videoSabido(song);
-  let error = null;
-  const buscando = video ? null
-    : buscarVideos([song], (_, r) => { video = r.video; error = r.error; });
-
-  const boton = h('button.btn.sm', { onclick: async () => {
-    if (abierto?.songId === song.id) { cerrar(); return; }
-    if (!video) { boton.disabled = true; await buscando; boton.disabled = false; }
-    if (!boton.isConnected) return;
-    if (!video) { toast(error ? 'YouTube no contestó, probá de nuevo en un rato' : 'No encontré el video de este tema', 'err'); return; }
-    abrir(song, video.id, pintar);
-    pintar();
+  preparar(song);
+  const boton = h('button.btn.sm', { onclick: () => {
+    if (abierto?.songId === song.id) cerrar(); else tocarDesde(song, 0);
   } });
-  function pintar() { boton.textContent = abierto?.songId === song.id ? '■ Cerrar video' : '▶ Escuchar'; }
-
-  /* Si la página se redibujó con el video abierto, este botón es el que queda. */
-  if (abierto?.songId === song.id) abierto.alCerrar = pintar;
-  pintar();
+  avisar = () => { boton.textContent = abierto?.songId === song.id ? '■ Cerrar video' : '▶ Escuchar'; };
+  avisar();
   return boton;
 }

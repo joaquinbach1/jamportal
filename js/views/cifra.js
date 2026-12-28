@@ -22,12 +22,12 @@ import { h, clear, poner, frag, modal, field, input, toast, confirmar } from '..
 import { traerCifras, guardarPartes, elegirCifra } from '../cifra.js';
 import {
   partesDe, juntarIguales, cambiarAcorde, pasarAbajo, subir, nombrarParte, unirConAnterior,
-  partirAcorde, conCompases, repartirCompases, moverCompases,
+  partirAcorde, conCompases, repartirCompases, moverCompases, minutoDe,
 } from '../cifra-partes.js';
 import { transportar, transportarTono, llevaBemoles, posicion, teclas, normalizar, sugerir } from '../acordes.js';
 import { esqueletoCifra } from '../esqueletos.js';
 import { notasDelTema } from './notas-tema.js';
-import { botonVideo } from './video-tema.js';
+import { botonVideo, tocarDesde, usarGrabacion } from './video-tema.js';
 
 const CLAVE = 'jamportal.cifra.';
 const CLAVE_TAM = 'jamportal.cifra.tam';
@@ -82,6 +82,8 @@ function pintar(cuerpo, song, versiones) {
     poner(clear(cuerpo), vacio(song, 'Todavía no están los acordes de este tema', 'Por ahora se ven en Cifra Club.'));
     return;
   }
+  usarGrabacion(song.id, versiones.map(v => v.partes[0]?.video).find(Boolean));
+
   /* Manda lo que quedó en la cuenta; lo del aparato es de antes, o de cuando no se pudo guardar. */
   const enCuenta = versiones.find(v => v.cifra_elegida?.length);
   const elegido = enCuenta ? { version: enCuenta.version, semitonos: enCuenta.cifra_elegida[0].semitonos } : leerElegido(song.id);
@@ -184,10 +186,12 @@ function pintar(cuerpo, song, versiones) {
         }) : null,
       ];
     };
+    const minutos = partes.map(p => minutoDe(p.nota));
     const secciones = partes.map((p, i) => h('section', {},
       partes.length > 1 || p.nombre || p.nota
         ? h('div.cf-cabeza', {}, h('h3', {}, rotulo(p, i)),
-            p.nota ? h('span.cf-nota', {}, p.nota) : null,
+            minutos[i].minuto ? h('button.btn.sm', { title: `Escuchar desde «${rotulo(p, i)}»`, onclick: () => tocarDesde(song, minutos[i].segundos) }, `▶ ${minutos[i].minuto}`) : null,
+            minutos[i].nota ? h('span.cf-nota', {}, minutos[i].nota) : null,
             h('button.icon-btn', { title: `Nombre y nota de «${rotulo(p, i)}»`, onclick: () => dialogoParte(partes, i, 0, corregir) }, '✎'))
         : null,
       h('div.cf-lineas', {}, (marcando ? p.lineas.map((linea, desde) => ({ linea, desde, veces: 1 })) : juntarIguales(p.lineas, editando?.parte === i ? editando : null))
@@ -227,7 +231,10 @@ function pintar(cuerpo, song, versiones) {
         anteriores.length ? h('button.btn.sm.ghost', { onclick: deshacer }, '↺ Deshacer') : null),
       verEstructura ? h('div.cf-mapa', { role: 'group', 'aria-label': 'Partes del tema' },
         partes.length > 1 ? partes.map((p, i) => h('button', {
-          onclick: () => secciones[i].scrollIntoView({ behavior: 'smooth', block: 'start' }),
+          onclick: () => {
+            secciones[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (minutos[i].minuto) tocarDesde(song, minutos[i].segundos);
+          },
         }, rotulo(p, i))) : null,
         h('button.cf-marcar', { 'aria-pressed': String(marcando), onclick: () => { marcando = !marcando; editando = null; dibujar(); } },
           marcando ? 'Cancelar' : '＋ Marcar una parte'),
@@ -334,14 +341,14 @@ function editorDeAcorde({ valor, compases, usados, puedeSubir, guardar, ponerCom
 function dialogoParte(partes, i, renglon, corregir) {
   const parte = renglon ? {} : partes[i];
   const nombre = input({ value: parte.nombre || '', maxLength: 40, placeholder: 'Estribillo' });
-  const nota = input({ value: parte.nota || '', maxLength: 80, placeholder: 'entra la batería, corte, 2 vueltas…' });
+  const nota = input({ value: parte.nota || '', maxLength: 80, placeholder: '0:39, entra la batería, 2 vueltas…' });
   const guardar = async quedan => { if (await corregir(quedan)) m.close(); };
   const m = modal({
     title: 'Parte del tema',
     body: [
       h('div.cf-versiones', {}, NOMBRES.map(n => h('button.chip.clickable', { onclick: () => { nombre.value = n; } }, n))),
       field('Nombre', nombre),
-      field('Seña para la banda', nota),
+      field('Seña para la banda (con el minuto, se escucha desde ahí)', nota),
     ],
     footer: [
       i > 0 && !renglon ? h('button.btn.ghost', { onclick: () => guardar(unirConAnterior(partes, i)) }, 'Unir con la parte de antes') : null,

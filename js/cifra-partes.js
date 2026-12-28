@@ -22,6 +22,14 @@ export function partirAcorde(texto) {
 }
 export const conCompases = (acorde, compases) => (compases ? `${acorde}:${compases}` : acorde);
 
+/** El minuto que dice la seña de una parte ("0:39, dos vueltas") y lo que queda sin él. */
+export function minutoDe(nota) {
+  const m = /\b(\d{1,2}):([0-5]\d)\b/.exec(nota || '');
+  if (!m) return { nota: nota || '', minuto: '', segundos: null };
+  const resto = nota.replace(m[0], '').split(',').map(t => t.trim()).filter(Boolean).join(', ');
+  return { nota: resto, minuto: m[0], segundos: m[1] * 60 + Number(m[2]) };
+}
+
 /** Los compases del acorde cambiado se reparten entre los que lo reemplazan, si da justo en medios. */
 export function repartirCompases(compases, nuevos) {
   const parte = compases / nuevos.length;

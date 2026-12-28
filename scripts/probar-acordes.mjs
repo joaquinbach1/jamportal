@@ -1,7 +1,7 @@
 /* Comprueba js/acordes.js y js/cifra-partes.js sin navegador:  node scripts/probar-acordes.mjs */
 import assert from 'node:assert/strict';
 import { posicion, teclas, transportar, transportarTono, normalizar, sugerir } from '../js/acordes.js';
-import { partesDe, juntarIguales, cambiarAcorde, pasarAbajo, subir, nombrarParte, unirConAnterior, partirAcorde, repartirCompases, moverCompases } from '../js/cifra-partes.js';
+import { partesDe, juntarIguales, cambiarAcorde, pasarAbajo, subir, nombrarParte, unirConAnterior, partirAcorde, repartirCompases, moverCompases, minutoDe } from '../js/cifra-partes.js';
 
 const NOTAS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const CUERDAS = [4, 9, 2, 7, 11, 4];
@@ -66,6 +66,11 @@ assert.equal(texto(unirConAnterior(nombrarParte(doc, 0, 2, { nombre: 'Solo', not
 for (let s = -11; s < 12; s++) for (const a of ['Bb7M', 'Am7', 'G/B']) {
   assert.equal(transportar(transportar(a, s, true), -s, true), a, `${a} ida y vuelta ${s}`);
 }
+/* el minuto de una parte */
+assert.deepEqual(minutoDe('0:39, dos vueltas'), { nota: 'dos vueltas', minuto: '0:39', segundos: 39 });
+assert.deepEqual(minutoDe('sola con voz 1:44, 8 compases'), { nota: 'sola con voz, 8 compases', minuto: '1:44', segundos: 104 });
+assert.deepEqual(minutoDe('2 vueltas'), { nota: '2 vueltas', minuto: '', segundos: null });
+
 /* cuántos compases dura cada acorde */
 assert.deepEqual(partirAcorde('D/F#:1.5'), { acorde: 'D/F#', compases: 1.5 });
 assert.deepEqual(partirAcorde('Dm7(b5)'), { acorde: 'Dm7(b5)', compases: null });
