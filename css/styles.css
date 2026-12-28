@@ -3584,6 +3584,15 @@ i.esq { display: block; max-width: 100%; border-radius: 5px; }
 .cf-control > b { min-width: 2.2em; text-align: center; }
 .cf-control .btn { min-width: 40px; min-height: 40px; justify-content: center; }
 .cf-hoja { font-size: calc(18px * var(--cf-tam, 1)); }
+.video-tema {
+  position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40;
+  overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--panel);
+}
+/* que lo último de la página se pueda leer con el video abierto */
+body:has(.video-tema) .cf-posiciones { padding-bottom: 260px; }
+.video-tema iframe { display: block; width: 200px; height: 200px; border: 0; }
+.video-tema-barra { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 2px 10px; font-size: 13px; }
+.video-tema-barra .icon-btn { min-width: 40px; min-height: 40px; }
 .cf-abrir { margin-bottom: 14px; }
 .cf-notas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 18px; margin-bottom: 20px; }
 .cf-notas textarea { width: 100%; font-size: 16px; }

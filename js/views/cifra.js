@@ -27,6 +27,7 @@ import {
 import { transportar, transportarTono, llevaBemoles, posicion, teclas, normalizar, sugerir } from '../acordes.js';
 import { esqueletoCifra } from '../esqueletos.js';
 import { notasDelTema } from './notas-tema.js';
+import { botonVideo } from './video-tema.js';
 
 const CLAVE = 'jamportal.cifra.';
 const CLAVE_TAM = 'jamportal.cifra.tam';
@@ -61,7 +62,8 @@ export function vistaCifra(songId, jamId) {
     h('div.page-head', {}, h('div', {},
       h('div.titulo-jam', {},
         h('button.btn.sm.ghost', { onclick: volver }, '← Volver'),
-        h('h1', {}, song.titulo)),
+        h('h1', {}, song.titulo),
+        botonVideo(song)),
       h('p.sub', {}, song.artista || ''))),
     notasDelTema(song, jamId),
     cuerpo);
