@@ -53,6 +53,7 @@ const doc = partesDe({ partes: [{ nombre: 'Intro', lineas: [['Am', 'D'], ['Am', 
 const texto = p => p.map(x => x.nombre + ':' + x.lineas.map(l => (l.abajo ? '↵' : '') + l.acordes.join(' ')).join(';')).join('|');
 const [par] = juntarIguales(doc[0].lineas);
 assert.equal(par.veces, 2);
+assert.deepEqual(juntarIguales(doc[0].lineas, { desde: 1, veces: 1 }).map(x => x.veces), [1, 1, 1]);
 const d = { parte: 0, desde: 0, veces: 2, acorde: 1 };
 assert.equal(texto(cambiarAcorde(doc, d, ['D7'])), 'Intro:Am D7;Am D7;G|Final:C');
 assert.equal(texto(cambiarAcorde(doc, d, [])), 'Intro:Am;Am;G|Final:C');

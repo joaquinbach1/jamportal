@@ -91,17 +91,17 @@ function pintar(cuerpo, song, versiones) {
     elegirCifra(version, semitonos);
     dibujar();
   };
-  const mover = n => cambiar(() => { semitonos = (semitonos + n) % 12; });
+  const mover = n => cambiar(() => { semitonos = (semitonos + n) % 12; editando = null; });
   const agrandar = n => () => {
     tam = Math.min(TAM_MAX, Math.max(TAM_MIN, tam + n));
     localStorage.setItem(CLAVE_TAM, String(tam));
     dibujar();
   };
 
-  const ponerEn = cual => () => { en = cual; localStorage.setItem(CLAVE_EN, en); dibujar(); };
+  const ponerEn = cual => () => { en = cual; editando = null; localStorage.setItem(CLAVE_EN, en); dibujar(); };
 
-  /** Guarda y redibuja. Devuelve si se pudo. */
-  async function corregir(partes, { deshaciendo = false } = {}) {
+  /** Guarda y redibuja, con el editor abierto en `sigue` si viene. Devuelve si se pudo. */
+  async function corregir(partes, { deshaciendo = false, sigue = null } = {}) {
     const antes = version.partes_banda || null;
     const cual = version;
     try {
@@ -110,9 +110,10 @@ function pintar(cuerpo, song, versiones) {
     } catch (e) {
       if (!e.conflicto) { console.error(e); toast('No se pudo guardar', 'err'); return false; }
       anteriores = [];
+      sigue = null;
       toast('Otra persona corrigió esta versión recién: ya la ves con sus cambios', 'err');
     }
-    if (cual === version) { editando = null; dibujar(); }
+    if (cual === version) { editando = sigue; dibujar(); }
     return true;
   }
   const deshacer = async () => {
@@ -147,18 +148,18 @@ function pintar(cuerpo, song, versiones) {
           : h('div.cf-linea', {},
               linea.acordes.map((a, acorde) => h('button.cf-acorde' + (abierto?.acorde === acorde ? '.on' : ''), {
                 title: 'Cambiar el acorde',
-                onclick: () => { editando = { parte: i, desde, veces, acorde }; dibujar(); },
+                onclick: () => { editando = { parte: i, desde, veces, acorde, usados }; dibujar(); },
               }, ver(a))),
               veces > 1 ? h('span.cf-veces', {}, `×${veces}`) : null),
         abierto ? editorDeAcorde({
-          valor: ver(linea.acordes[abierto.acorde]), usados, puedeSubir: desde > 0 && abierto.acorde === 0,
+          valor: ver(linea.acordes[abierto.acorde]), usados: abierto.usados, puedeSubir: desde > 0 && abierto.acorde === 0,
           cerrar: () => { editando = null; dibujar(); },
-          guardar: (nuevos, despues) => {
+          guardar: (nuevos, { despues, cerrar } = {}) => {
             /* Sin cambios queda el que estaba, con las mismas letras. */
             const conCambio = nuevos ? cambiarAcorde(partes, abierto, nuevos.map(a => transportar(a, -corrido, llevaBemoles(version.tono)))) : partes;
             const quedan = despues ? despues(conCambio, abierto) : conCambio;
             if (quedan === partes) { editando = null; dibujar(); return true; }
-            return corregir(quedan);
+            return corregir(quedan, { sigue: cerrar || despues ? null : acordeQueSigue(linea, abierto, nuevos.length) });
           },
         }) : null,
       ];
@@ -169,7 +170,7 @@ function pintar(cuerpo, song, versiones) {
             p.nota ? h('span.cf-nota', {}, p.nota) : null,
             h('button.icon-btn', { title: `Nombre y nota de «${rotulo(p, i)}»`, onclick: () => dialogoParte(partes, i, 0, corregir) }, '✎'))
         : null,
-      h('div.cf-lineas', {}, (marcando ? p.lineas.map((linea, desde) => ({ linea, desde, veces: 1 })) : juntarIguales(p.lineas))
+      h('div.cf-lineas', {}, (marcando ? p.lineas.map((linea, desde) => ({ linea, desde, veces: 1 })) : juntarIguales(p.lineas, editando?.parte === i ? editando : null))
         .map(r => renglon(p, i, r)))));
 
     poner(clear(cuerpo),
@@ -216,9 +217,18 @@ function pintar(cuerpo, song, versiones) {
   dibujar();
 }
 
+/** Dónde queda el editor después de un cambio: en el mismo acorde (el último,
+    si se pusieron varios) o, si se sacó, en el que tomó su lugar. */
+function acordeQueSigue(linea, donde, cuantos) {
+  const hay = linea.acordes.length - 1 + cuantos;
+  const acorde = donde.acorde + Math.max(cuantos - 1, 0);
+  return acorde < hay ? { ...donde, acorde } : null;
+}
+
 /**
  * El renglón que se abre abajo del acorde tocado. Enter con el acorde
- * cambiado lo guarda; sin cambiarlo, lo pasa abajo con los que siguen.
+ * cambiado lo guarda y sigue abierto; sin cambiarlo, lo pasa abajo con los
+ * que siguen. «Listo» guarda y cierra.
  */
 function editorDeAcorde({ valor, usados, puedeSubir, guardar, cerrar }) {
   const lista = h('div.cf-sugeridos');
@@ -233,25 +243,24 @@ function editorDeAcorde({ valor, usados, puedeSubir, guardar, cerrar }) {
   const cambio = () => campo.value.trim() !== valor;
   let ocupado = false;
 
-  async function listo(despues) {
+  async function listo({ despues, cerrar: yCerrar } = {}) {
     if (ocupado) return;
     const nuevos = palabras().map(normalizar);
     const malo = nuevos.indexOf(null);
     if (malo >= 0) { aviso.textContent = `«${palabras()[malo]}» no es un acorde.`; return; }
     /* Borrarlo y pasarlo abajo a la vez no tiene qué pasar. */
     ocupado = true;
-    const pudo = await guardar(cambio() ? nuevos : null, nuevos.length ? despues : null);
+    const pudo = await guardar(cambio() ? nuevos : null, { despues: nuevos.length ? despues : null, cerrar: yCerrar });
     if (!pudo) ocupado = false;
   }
 
   function sugerencias() {
     aviso.textContent = '';
     const ultima = /\s$/.test(campo.value) ? '' : palabras().at(-1) || '';
-    const opciones = sugerir(cambio() ? ultima : '', usados.filter(a => a !== valor));
-    poner(clear(lista), opciones.map(a => h('button.chip.clickable', { onclick: () => {
+    const opciones = sugerir(cambio() ? ultima : '', usados);
+    poner(clear(lista), opciones.map(a => h('button.chip.clickable' + (a === valor ? '.sel' : ''), { onclick: () => {
       campo.value = [...(ultima ? palabras().slice(0, -1) : palabras()), a].join(' ');
-      if (!cambio()) { cerrar(); return; }
-      listo();
+      if (cambio()) listo();
     } }, a)));
   }
   /* Con el campo sin tocar, elegir uno lo reemplaza. */
@@ -261,18 +270,18 @@ function editorDeAcorde({ valor, usados, puedeSubir, guardar, cerrar }) {
   campo.addEventListener('input', sugerencias);
   campo.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); cerrar(); }
-    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); listo(cambio() ? null : pasarAbajo); }
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); listo(cambio() ? {} : { despues: pasarAbajo }); }
   });
   sugerencias();
 
   return h('div.cf-editor', {},
     h('div.cf-editor-fila', {}, campo,
-      h('button.btn.primary', { onclick: () => listo() }, 'Listo'),
-      h('button.icon-btn', { title: 'Cerrar sin cambiar (Esc)', onclick: cerrar }, '✕')),
+      h('button.btn.primary', { onclick: () => listo({ cerrar: true }) }, 'Listo'),
+      h('button.icon-btn', { title: 'Cerrar (Esc)', onclick: cerrar }, '✕')),
     lista,
     h('div.cf-editor-fila', {},
-      h('button.btn.sm', { onclick: () => listo(pasarAbajo) }, '↵ Pasar abajo'),
-      puedeSubir ? h('button.btn.sm', { onclick: () => listo(subir) }, '↑ Unir con el de antes') : null,
+      h('button.btn.sm', { onclick: () => listo({ despues: pasarAbajo }) }, '↵ Pasar abajo'),
+      puedeSubir ? h('button.btn.sm', { onclick: () => listo({ despues: subir }) }, '↑ Unir con el de antes') : null,
       h('button.btn.sm.danger', { onclick: () => { campo.value = ''; listo(); } }, 'Sacar')),
     h('p.cf-aviso', {}, 'Para poner varios, separalos con un espacio.'),
     aviso);

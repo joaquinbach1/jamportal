@@ -32,12 +32,17 @@ export function partesDe({ partes, partes_banda: banda, cifra_guia: guia = [] })
   return out;
 }
 
-/** Renglones iguales seguidos van una vez, con cuántos son y desde cuál. */
-export function juntarIguales(lineas) {
+/**
+ * Renglones iguales seguidos van una vez, con cuántos son y desde cuál.
+ * El que se está corrigiendo (`aparte`) no se junta con los de al lado
+ * aunque quede igual: el próximo cambio los tocaría a todos.
+ */
+export function juntarIguales(lineas, aparte) {
   const out = [];
   lineas.forEach((linea, desde) => {
     const ultima = out.at(-1);
-    if (ultima && !linea.abajo && ultima.linea.acordes.join(' ') === linea.acordes.join(' ')) ultima.veces++;
+    const corte = aparte && (desde === aparte.desde || desde === aparte.desde + aparte.veces);
+    if (ultima && !corte && !linea.abajo && ultima.linea.acordes.join(' ') === linea.acordes.join(' ')) ultima.veces++;
     else out.push({ linea, desde, veces: 1 });
   });
   return out;

@@ -3611,6 +3611,7 @@ i.esq { display: block; max-width: 100%; border-radius: 5px; }
 .cf-editor input { flex: 1; min-width: 0; font: 600 18px var(--mono); }
 .cf-editor .btn { min-height: 40px; }
 .cf-sugeridos .chip { min-height: 38px; padding-inline: 13px; font-family: var(--mono); }
+.cf-sugeridos .chip.sel { color: var(--acc-ink); }
 .cf-editor .cf-aviso { margin: 0; font-size: 13px; }
 .cf-editor .cf-aviso:empty { display: none; }
 .cf-veces { color: var(--txt); font-size: 1.1em; font-weight: 700; }
