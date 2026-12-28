@@ -176,6 +176,17 @@ export function cambiarAcorde(partes, donde, nuevos) {
   });
 }
 
+/**
+ * Suma acordes sin sacar ninguno: quedan desde el lugar `donde.acorde`. Con
+ * `desde` después del último renglón, van en uno nuevo al final de la parte.
+ */
+export function agregarAcordes(partes, donde, nuevos) {
+  const { lineas } = partes[donde.parte];
+  if (!nuevos.length) return partes;
+  if (donde.desde >= lineas.length) return conLineas(partes, donde.parte, [...lineas, { acordes: nuevos }]);
+  return enCadaCopia(partes, donde, l => [{ ...l, acordes: l.acordes.toSpliced(donde.acorde, 0, ...nuevos) }]);
+}
+
 /** El Enter: ese acorde y los que siguen pasan a una fila nueva. */
 export function pasarAbajo(partes, donde) {
   /* El primero de la parte ya está en su propia fila. */

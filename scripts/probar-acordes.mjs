@@ -1,7 +1,7 @@
 /* Comprueba js/acordes.js y js/cifra-partes.js sin navegador:  node scripts/probar-acordes.mjs */
 import assert from 'node:assert/strict';
 import { posicion, teclas, transportar, transportarTono, normalizar, sugerir } from '../js/acordes.js';
-import { partesDe, juntarIguales, cambiarAcorde, pasarAbajo, subir, nombrarParte, unirConAnterior, partirAcorde, repartirCompases, moverCompases, minutoDe, lineaDeTiempo, queSuena } from '../js/cifra-partes.js';
+import { partesDe, juntarIguales, cambiarAcorde, agregarAcordes, pasarAbajo, subir, nombrarParte, unirConAnterior, partirAcorde, repartirCompases, moverCompases, minutoDe, lineaDeTiempo, queSuena } from '../js/cifra-partes.js';
 
 const NOTAS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const CUERDAS = [4, 9, 2, 7, 11, 4];
@@ -66,6 +66,10 @@ assert.equal(texto(unirConAnterior(nombrarParte(doc, 0, 2, { nombre: 'Solo', not
 for (let s = -11; s < 12; s++) for (const a of ['Bb7M', 'Am7', 'G/B']) {
   assert.equal(transportar(transportar(a, s, true), -s, true), a, `${a} ida y vuelta ${s}`);
 }
+assert.equal(texto(agregarAcordes(doc, { ...d, acorde: 1 }, ['E:1'])), 'Intro:Am E:1 D;Am E:1 D;G|Final:C');
+assert.equal(texto(agregarAcordes(doc, { ...d, acorde: 2 }, ['E', 'F'])), 'Intro:Am D E F;Am D E F;G|Final:C');
+assert.equal(texto(agregarAcordes(doc, { parte: 0, desde: 3, veces: 1, acorde: 0 }, ['E'])), 'Intro:Am D;Am D;G;E|Final:C');
+assert.equal(agregarAcordes(doc, d, []), doc);
 /* el minuto de una parte */
 assert.deepEqual(minutoDe('0:39, dos vueltas'), { nota: 'dos vueltas', minuto: '0:39', segundos: 39 });
 assert.deepEqual(minutoDe('sola con voz 1:44, 8 compases'), { nota: 'sola con voz, 8 compases', minuto: '1:44', segundos: 104 });

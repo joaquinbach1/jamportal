@@ -3661,6 +3661,10 @@ button.cf-nota-txt:hover { background: var(--hover); }
 /* el que está sonando en el video */
 .cf-acorde.suena { background: var(--acc-tinte); box-shadow: inset 0 0 0 2px var(--acc); }
 .cf-hoja h3.suena { color: var(--acc); }
+/* sumar un acorde al final de la parte */
+.cf-sumar { min-width: 44px; justify-content: center; border: 1px dashed var(--line); background: none; font: 600 20px var(--sans); color: var(--txt-2); cursor: pointer; }
+.cf-sumar:hover { background: var(--hover); }
+span.cf-acorde.on { display: inline-flex; align-items: center; }
 .cf-dura { margin-left: .35em; font: 600 .8em var(--sans); color: var(--txt-2); }
 .cf-acorde.on .cf-dura { color: inherit; }
 .cf-salto { flex-basis: 100%; height: 0; }
