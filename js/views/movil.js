@@ -500,7 +500,7 @@ export function vistaMovil(jamId) {
     aplicar(escala());
 
     hojaAcciones(s.titulo, [
-      tieneCifra(s.id) ? { icono: '🎸', texto: 'Ver los acordes', onClick: () => abrirCifra(s) } : null,
+      tieneCifra(s.id) ? { icono: '🎸', texto: 'Ver los acordes', onClick: () => abrirCifra(s, jam.id) } : null,
       { icono: '⋯', texto: 'Ver el resto del menú',
         onClick: () => hojaTemaCompleta(f, sacar, ponerCantantes, alternarEnsayada, traerItem) },
     ], { detalle });
@@ -550,7 +550,7 @@ export function vistaMovil(jamId) {
               onClick: () => window.open(url, '_blank', 'noopener') } : null,
       { icono: '🎸', texto: tieneCifra(s.id) ? 'Ver los acordes' : s.cifraUrl ? 'Abrir la cifra' : 'Buscar la cifra',
         onClick: async () => {
-          if (abrirCifra(s)) return;
+          if (abrirCifra(s, jam.id)) return;
           const r = await buscarCifra(s.titulo, s.artista).catch(() => null);
           if (r) {
             store.updateSong(s.id, { cifraUrl: r.url, cifraArtista: r.artista, cifraConfianza: r.confianza });

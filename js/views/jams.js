@@ -109,7 +109,7 @@ function barraFranjas(jam) {
    cierra: eso sigue siendo una decisión de alguien, y mientras
    tanto se puede seguir editando —que es lo que pasa el día
    después, cuando se corrige lo que de verdad se tocó. */
-function yaPaso(jam) {
+export function yaPaso(jam) {
   if (!jam.fecha) return false;
   const d = new Date();
   const hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

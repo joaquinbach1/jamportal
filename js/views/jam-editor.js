@@ -37,12 +37,12 @@ import { estadoInicial, filtrosMagicList, generarPropuesta, propuestaAItems } fr
    Si el link ya está guardado en DBSongs, abre directo. Si no,
    lo busca en Cifra Club, lo guarda y recién ahí abre.
    ============================================================ */
-export function botonCifra(song, alGuardar) {
+export function botonCifra(song, alGuardar, jamId) {
   const btn = h('button.icon-btn.cifra', {
     title: 'Cifra / acordes en Cifra Club',
     onclick: async e => {
       e.stopPropagation();
-      if (abrirCifra(song)) return;
+      if (abrirCifra(song, jamId)) return;
 
       btn.textContent = '…'; btn.disabled = true;
       try {
@@ -999,7 +999,7 @@ export function vistaEditor(jamId) {
         onClick: () => dialogoNota(s, () => items()[i], () => pintarTodo()) },
       { icono: '🎸', texto: tieneCifra(s.id) ? 'Ver los acordes' : s.cifraUrl ? 'Abrir la cifra' : 'Buscar la cifra',
         onClick: async () => {
-          if (abrirCifra(s)) return;
+          if (abrirCifra(s, jam.id)) return;
           const r = await buscarCifra(s.titulo, s.artista).catch(() => null);
           if (r) {
             store.updateSong(s.id, { cifraUrl: r.url, cifraArtista: r.artista, cifraConfianza: r.confianza });
@@ -1094,10 +1094,10 @@ export function vistaEditor(jamId) {
         )),
       quienLoSumo(it),
       bloqueada()
-        ? h('div.sl-actions', {}, botonNota(s, () => items()[i]), botonCifra(s, () => pintarTodo()))
+        ? h('div.sl-actions', {}, botonNota(s, () => items()[i]), botonCifra(s, () => pintarTodo(), jam.id))
         : h('div.sl-actions', {},
         botonNota(s, () => items()[i]),
-        botonCifra(s, () => pintarTodo()),
+        botonCifra(s, () => pintarTodo(), jam.id),
         h('button.icon-btn', { title: 'Unir en medley con el siguiente', onclick: () => unirEnMedley(i) }, '⛓'),
         h('button.icon-btn', { title: 'Editar el tema en DBSongs', onclick: () => dialogoCancion(s, () => pintarTodo()) }, '✎'),
         h('button.icon-btn.danger', { title: 'Sacar de la lista', onclick: () => quitar(i) }, '✕'),
@@ -1302,7 +1302,7 @@ export function vistaEditor(jamId) {
                  dentro de un medley la necesita igual —o más, que son
                  los que se tocan a medias y hay algo que recordar. */
               s ? botonNota(s, () => (items()[i].songs || [])[k]) : null,
-              s ? botonCifra(s, () => pintarTodo()) : null,
+              s ? botonCifra(s, () => pintarTodo(), jam.id) : null,
               k > 0 ? h('button.icon-btn', { title: 'Subir', onclick: () => { const [x] = it.songs.splice(k, 1); it.songs.splice(k - 1, 0, x); guardar(); pintarTodo(); } }, '↑') : null,
               k < it.songs.length - 1 ? h('button.icon-btn', { title: 'Bajar', onclick: () => { const [x] = it.songs.splice(k, 1); it.songs.splice(k + 1, 0, x); guardar(); pintarTodo(); } }, '↓') : null,
               h('button.icon-btn', {

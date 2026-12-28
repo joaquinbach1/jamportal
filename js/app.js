@@ -60,7 +60,7 @@ const RUTAS = [
   [/^\/nueva$/,      () => vistaNueva(),       'jams'],  // sin ítem propio: se llega desde Jams
   [/^\/ensayos\/(.+)$/, (m) => vistaEnsayosAdmin(m[1]), 'ensayos'],
   [/^\/ensayos$/,    () => vistaEnsayosAdmin(),   'ensayos'],
-  [/^\/cifra\/(.+)$/, (m) => vistaCifra(decodeURIComponent(m[1])), 'songs'],
+  [/^\/cifra\/([^?]+)(?:\?jam=(.+))?$/, (m) => vistaCifra(decodeURIComponent(m[1]), m[2] && decodeURIComponent(m[2])), 'songs'],
   [/^\/songs$/,      () => vistaSongs(),       'songs'],
   [/^\/ideas$/,      () => vistaIdeas(),       'ideas'],
   [/^\/singers$/,    () => vistaSingers(),     'singers'],

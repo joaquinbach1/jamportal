@@ -8,7 +8,8 @@
    Con capo, en piano se escribe lo que suena y en guitarra lo que
    se pisa: el mismo tema dice A para uno y G para el otro.
 
-   Arriba va el mapa del tema. La banda le pone nombre a cada parte y
+   Arriba van las notas del tema y, detrás de «Estructura», el mapa con
+   sus partes. La banda le pone nombre a cada parte y
    una seña corta ("entra la batería"), y corrige los acordes tocándolos.
    Lo ven todos. Se escribe en el tono que se está mirando y se guarda en
    el de la versión, así después se transporta como los demás.
@@ -24,6 +25,7 @@ import {
 } from '../cifra-partes.js';
 import { transportar, transportarTono, llevaBemoles, posicion, teclas, normalizar, sugerir } from '../acordes.js';
 import { esqueletoCifra } from '../esqueletos.js';
+import { notasDelTema } from './notas-tema.js';
 
 const CLAVE = 'jamportal.cifra.';
 const CLAVE_TAM = 'jamportal.cifra.tam';
@@ -37,7 +39,7 @@ const TAM_MIN = 0.8, TAM_MAX = 2.2;
 
 const leerElegido = id => { try { return JSON.parse(localStorage.getItem(CLAVE + id)) || {}; } catch { return {}; } };
 
-export function vistaCifra(songId) {
+export function vistaCifra(songId, jamId) {
   const song = store.song(songId);
   if (!song) {
     return h('div.empty', {}, h('b', {}, 'Ese tema no existe'),
@@ -56,6 +58,7 @@ export function vistaCifra(songId) {
         h('button.btn.sm.ghost', { onclick: volver }, '← Volver'),
         h('h1', {}, song.titulo)),
       h('p.sub', {}, song.artista || ''))),
+    notasDelTema(song, jamId),
     cuerpo);
 }
 
@@ -82,6 +85,7 @@ function pintar(cuerpo, song, versiones) {
   let en = localStorage.getItem(CLAVE_EN) === 'guitarra' ? 'guitarra' : 'piano';
 
   let conTranspose = false;       // el piano hace el cambio de tono: se ven los acordes sin mover
+  let verEstructura = false;      // el mapa arranca cerrado
   let marcando = false;           // tocando renglones para decir dónde empieza una parte
   let editando = null;            // el acorde abierto: { parte, desde, veces, acorde }
   let anteriores = [];            // para deshacer, lo de esta visita
@@ -201,14 +205,18 @@ function pintar(cuerpo, song, versiones) {
           h('button.btn.sm', { title: 'Más grande', onclick: agrandar(+0.15) }, 'A+')),
         h('a.btn.sm', { href: version.url, target: '_blank', rel: 'noopener' }, 'Con letra en Cifra Club ↗')),
 
-      h('div.cf-mapa', { role: 'group', 'aria-label': 'Partes del tema' },
+      h('div.cf-control.cf-abrir', {},
+        h('button.btn.sm', { 'aria-expanded': String(verEstructura), onclick: () => {
+          verEstructura = !verEstructura; marcando = false; dibujar();
+        } }, 'Estructura ' + (verEstructura ? '▴' : '▾')),
+        anteriores.length ? h('button.btn.sm.ghost', { onclick: deshacer }, '↺ Deshacer') : null),
+      verEstructura ? h('div.cf-mapa', { role: 'group', 'aria-label': 'Partes del tema' },
         partes.length > 1 ? partes.map((p, i) => h('button', {
           onclick: () => secciones[i].scrollIntoView({ behavior: 'smooth', block: 'start' }),
         }, rotulo(p, i))) : null,
         h('button.cf-marcar', { 'aria-pressed': String(marcando), onclick: () => { marcando = !marcando; editando = null; dibujar(); } },
           marcando ? 'Cancelar' : '＋ Marcar una parte'),
-        anteriores.length ? h('button', { onclick: deshacer }, '↺ Deshacer') : null,
-        version.partes_banda ? h('button.cf-marcar', { onclick: alOriginal }, 'Volver a la de Cifra Club') : null),
+        version.partes_banda ? h('button.cf-marcar', { onclick: alOriginal }, 'Volver a la de Cifra Club') : null) : null,
       marcando ? h('p.cf-aviso', {}, 'Tocá el renglón donde empieza la parte.') : null,
 
       h('div.cf-hoja' + (marcando ? '.marcando' : ''), { style: { '--cf-tam': tam } }, secciones),

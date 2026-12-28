@@ -142,9 +142,13 @@ export function elegirCifra(version, semitonos) {
 }
 
 /** Abre la cifra que ya se conoce: adentro si está, y si no en Cifra Club.
+    Con la jam de donde se viene se ven las notas de esa jam.
     Devuelve false si no hay ninguna y hay que buscarla. */
-export function abrirCifra(song) {
-  if (tieneCifra(song.id)) { location.hash = '#/cifra/' + encodeURIComponent(song.id); return true; }
+export function abrirCifra(song, jamId) {
+  if (tieneCifra(song.id)) {
+    location.hash = '#/cifra/' + encodeURIComponent(song.id) + (jamId ? '?jam=' + encodeURIComponent(jamId) : '');
+    return true;
+  }
   if (song.cifraUrl) { window.open(song.cifraUrl, '_blank', 'noopener'); return true; }
   return false;
 }

@@ -64,6 +64,7 @@ const BASE = [
   './js/tempo.js',
   './js/ui.js',
   './js/views/cifra.js',
+  './js/views/notas-tema.js',
   './js/views/clip-ficha.js',
   './js/views/clips-cantantes.js',
   './js/views/clips-redes.js',
