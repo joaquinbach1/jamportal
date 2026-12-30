@@ -9,7 +9,8 @@ import { NUBE } from './config.js';
 
 export const SITIO = 'https://jamportal.vercel.app';
 export const MCP = SITIO + '/mcp';        // la dirección que se pega en ChatGPT
-export const PERMISO = 'jam.leer';
+export const LEER = 'jam.leer', EDITAR = 'jam.editar';
+export const PERMISOS = [LEER, EDITAR];
 
 /* Los mismos dos controles están en chatgpt_autorizar() (db/44), que es la
    que manda. Acá sirven para avisar antes y para no redirigir a cualquier lado. */
@@ -23,7 +24,7 @@ export function errorDelPedido(p) {
   if (p.response_type !== 'code') return 'unsupported_response_type';
   if (p.code_challenge_method !== 'S256' || !/^[\w-]{43}$/.test(p.code_challenge || '')) return 'invalid_request';
   if (p.resource && p.resource !== MCP) return 'invalid_target';
-  if (p.scope && !p.scope.split(' ').every(s => s === PERMISO)) return 'invalid_scope';
+  if (p.scope && !p.scope.split(' ').every(s => PERMISOS.includes(s))) return 'invalid_scope';
   return '';
 }
 

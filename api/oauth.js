@@ -4,7 +4,8 @@
    ChatGPT solo sabe entrar con OAuth. En vez de sumar otro sistema
    de cuentas, el que autoriza es jamportal: la persona cae en
    `#/chatgpt`, entra como siempre —Google o mail y contraseña— y
-   acepta. De ahí en más ChatGPT usa su propio token, que solo lee.
+   acepta, eligiendo si también puede cambiar temas. De ahí en más
+   ChatGPT usa su propio token.
 
    No hay secretos en Vercel: los códigos y tokens los da y los
    controla la base (db/44-chatgpt.sql).
@@ -12,13 +13,13 @@
    vercel.json trae acá cuatro direcciones, distinguidas por `que`.
    ============================================================ */
 
-import { SITIO, MCP, PERMISO, rpc, vueltaValida, errorDelPedido, volverA } from '../js/chatgpt.js';
+import { SITIO, MCP, PERMISOS, rpc, vueltaValida, errorDelPedido, volverA } from '../js/chatgpt.js';
 
 const RECURSO = {
   resource: MCP,
   resource_name: 'JAM PORTAL',
   authorization_servers: [SITIO],
-  scopes_supported: [PERMISO],
+  scopes_supported: PERMISOS,
   bearer_methods_supported: ['header'],
 };
 
@@ -32,7 +33,7 @@ const SERVIDOR = {
   token_endpoint_auth_methods_supported: ['none'],
   client_id_metadata_document_supported: true,
   authorization_response_iss_parameter_supported: true,
-  scopes_supported: [PERMISO],
+  scopes_supported: PERMISOS,
 };
 
 function autorizar(req, res) {

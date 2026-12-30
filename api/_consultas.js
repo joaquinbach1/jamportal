@@ -15,9 +15,9 @@ import { ESTADOS, estadoDe } from '../js/ensayada.js';
 import { duracionLinda } from '../js/duracion.js';
 
 /* ---------- ayudas ---------- */
-const plano = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+export const plano = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const contiene = (texto, buscado) => plano(buscado).split(/\s+/).every(p => plano(texto).includes(p));
-const noEsta = mensaje => Object.assign(new Error(mensaje), { paraElModelo: true });
+export const noEsta = mensaje => Object.assign(new Error(mensaje), { paraElModelo: true });
 /** Sin lo vacío: menos para leer, y no parece un dato. */
 const limpio = o => Object.fromEntries(Object.entries(o)
   .filter(([, v]) => v !== '' && v !== null && v !== undefined && !(Array.isArray(v) && !v.length)));
@@ -31,10 +31,10 @@ const temasDe = jam => (jam.items || []).flatMap(it =>
   (it.tipo === 'medley' ? (it.songs || []).map(s => ({ ...s, medley: it.titulo || 'Medley' }))
     : it.tipo === 'song' ? [it] : []));
 
-const indice = estado => new Map(estado.songs.map(s => [s.id, s]));
-const linkDe = jam => `${SITIO}/#/jams/${jam.id}`;
+export const indice = estado => new Map(estado.songs.map(s => [s.id, s]));
+export const linkDe = jam => `${SITIO}/#/jams/${jam.id}`;
 
-function verTema(it, songs) {
+export function verTema(it, songs) {
   const s = songs.get(it.songId) || {};
   return limpio({
     titulo: s.titulo, artista: s.artista, cantantes: it.cantantes,
@@ -52,7 +52,7 @@ const resumenDeJam = jam => limpio({
 });
 
 /** Por id, por 'proxima' / 'ultima', por fecha o por parte del nombre. */
-function buscarJam({ jams }, cual) {
+export function buscarJam({ jams }, cual) {
   const conFecha = jams.filter(j => j.fecha).sort((a, b) => a.fecha.localeCompare(b.fecha));
   const q = plano(cual);
   if (q === 'proxima') {
@@ -75,7 +75,7 @@ function buscarJam({ jams }, cual) {
 }
 
 /** El nombre exacto de una persona, a partir de lo que se escribió. */
-function buscarPersona(estado, nombre) {
+export function buscarPersona(estado, nombre) {
   const nombres = new Set(estado.personas.map(p => p.nombre));
   for (const j of estado.jams) for (const it of temasDe(j)) {
     for (const c of it.cantantes || []) nombres.add(c);
@@ -85,9 +85,20 @@ function buscarPersona(estado, nombre) {
   if (exacto) return exacto;
   const parecidos = plano(nombre) ? [...nombres].filter(n => contiene(n, nombre)) : [];
   if (parecidos.length === 1) return parecidos[0];
-  throw noEsta(parecidos.length
+  throw Object.assign(noEsta(parecidos.length
     ? `Hay varias personas que coinciden: ${parecidos.join(', ')}. Pedí una por su nombre completo.`
-    : `No hay nadie que coincida con "${nombre}". Usá listar_personas para ver los nombres.`);
+    : `No hay nadie que coincida con "${nombre}". Usá listar_personas para ver los nombres.`), { nadie: !parecidos.length });
+}
+
+/** Un tema, por id, por título o por parte del título y el artista. */
+export function buscarTema({ songs }, cual) {
+  let hallados = songs.filter(s => s.id === cual);
+  if (!hallados.length) hallados = songs.filter(s => plano(s.titulo) === plano(cual));
+  if (!hallados.length && plano(cual)) hallados = songs.filter(s => contiene(`${s.titulo} ${s.artista}`, cual));
+  if (hallados.length === 1) return hallados[0];
+  throw noEsta(hallados.length
+    ? `Hay varios temas que coinciden: ${hallados.slice(0, 15).map(s => `${s.titulo} — ${s.artista} (id ${s.id})`).join('; ')}. Pedí uno por su id.`
+    : `No hay ningún tema que coincida con "${cual}" en el repertorio ni en las ideas.`);
 }
 
 /** Todas las veces que se tocó cada tema: id → [{ jam, it }], la más nueva primero. */
@@ -201,15 +212,7 @@ export const CONSULTAS = [
     parametros: { tema: { type: 'string', description: 'El id que da buscar_temas, o el título (se puede sumar el artista).' } },
     obligatorios: ['tema'],
     correr(estado, { tema }) {
-      const hallados = estado.songs.filter(s => s.id === tema);
-      if (!hallados.length) hallados.push(...estado.songs.filter(s => plano(s.titulo) === plano(tema)));
-      if (!hallados.length && plano(tema)) hallados.push(...estado.songs.filter(s => contiene(`${s.titulo} ${s.artista}`, tema)));
-      if (hallados.length !== 1) {
-        throw noEsta(hallados.length
-          ? `Hay varios temas que coinciden: ${hallados.slice(0, 15).map(s => `${s.titulo} — ${s.artista} (id ${s.id})`).join('; ')}. Pedí uno por su id.`
-          : `No hay ningún tema que coincida con "${tema}".`);
-      }
-      const s = hallados[0], songs = indice(estado);
+      const s = buscarTema(estado, tema), songs = indice(estado);
       return limpio({
         id: s.id, titulo: s.titulo, artista: s.artista, categoria: s.categoria, idea: s.esIdea || null,
         anio: s.anio, album: s.album, bpm: s.bpm, duracion: s.duracionSec ? duracionLinda(s.duracionSec) : '',

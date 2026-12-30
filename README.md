@@ -460,7 +460,7 @@ ChatGPT habla MCP y entra con OAuth, así que hay dos funciones:
 
 | | |
 |---|---|
-| `api/mcp.js` (`/mcp`) | contesta las consultas, que están en `api/_consultas.js`. Todas son de solo lectura |
+| `api/mcp.js` (`/mcp`) | contesta las consultas (`api/_consultas.js`) y hace los cambios (`api/_cambios.js`) |
 | `api/oauth.js` | el login: manda a la persona a `#/chatgpt` a entrar y aceptar, y le da un token a ChatGPT |
 
 No hay claves en Vercel. Los tokens los da y los controla la base
@@ -468,6 +468,12 @@ No hay claves en Vercel. Los tokens los da y los controla la base
 hasta un año. Solo se conecta quien está en `miembro`, y al sacarlo de la lista
 su ChatGPT deja de contestar en el acto. No salen teléfonos, mails ni las notas
 privadas, y el código de entrada solo puede volver a `chatgpt.com`.
+
+Al conectar, cada uno elige si ChatGPT también puede agregar y cambiar temas
+(`db/45-chatgpt-cambios.sql`). Con eso puede sumar temas a una jam abierta, cambiar
+quién los canta o los toca, las notas, el orden, reemplazar uno por otro, y crear o
+corregir temas del repertorio. No puede borrar, ni tocar las jams cerradas o
+históricas. Los cambios en una lista quedan en **Versiones**, como cualquier otro.
 
 Las direcciones van fijas a `jamportal.vercel.app` (`SITIO`, en `js/chatgpt.js`): si
 cambia el dominio, hay que cambiarlo ahí y volver a conectar.

@@ -9,12 +9,12 @@
 
 import { store } from '../store.js';
 import { h, clear, copiar, confirmar, toast } from '../ui.js';
-import { MCP, rpc, vueltaValida, errorDelPedido, volverA } from '../chatgpt.js';
+import { MCP, EDITAR, rpc, vueltaValida, errorDelPedido, volverA } from '../chatgpt.js';
 
 const llamar = async (fn, args) => rpc(fn, args, await store.auth.token());
 
 const QUE_VE = 'Va a poder leer las jams, las listas de temas, quién canta y quién toca, los ensayos y el repertorio. '
-  + 'No puede cambiar nada, y no ve teléfonos, mails ni notas privadas.';
+  + 'No ve teléfonos, mails ni notas privadas.';
 
 /** @param {string} pedido  lo que mandó ChatGPT, o '' si se entró desde el menú */
 export function vistaChatgpt(pedido) {
@@ -28,11 +28,13 @@ function aceptar(p) {
       h('p.login-sub', {}, 'No viene de ChatGPT, o está mal copiado. Volvé a empezar desde ChatGPT.'));
   }
   const aviso = h('div.login-aviso');
+  /* Si ChatGPT no lo pide, no se ofrece: el permiso no le serviría. */
+  const edita = (p.scope || '').split(' ').includes(EDITAR) ? h('input', { type: 'checkbox', checked: true }) : null;
   const si = h('button.btn.primary', { onclick: async () => {
     si.disabled = true;
     try {
       const code = await llamar('chatgpt_autorizar', {
-        p_cliente: p.client_id, p_vuelta: p.redirect_uri, p_desafio: p.code_challenge,
+        p_cliente: p.client_id, p_vuelta: p.redirect_uri, p_desafio: p.code_challenge, p_edita: !!(edita && edita.checked),
       });
       location.assign(volverA(p, { code }));
     } catch (e) {
@@ -44,6 +46,9 @@ function aceptar(p) {
   return h('div.login-caja', {},
     h('h1', {}, '¿Conectar ChatGPT?'),
     h('p.login-sub', {}, QUE_VE),
+    edita && h('label.chatgpt-edita', {}, edita,
+      h('span', {}, h('b', {}, 'También puede agregar y cambiar temas'),
+        ' en las listas de las jams abiertas y en el repertorio, con tu nombre. No puede borrar.')),
     h('p.login-sub', {}, 'Entraste como ', h('b', {}, store.email), '.'),
     h('div.chatgpt-botones', {}, si,
       h('button.btn.ghost', { onclick: () => location.assign(volverA(p, { error: 'access_denied' })) }, 'Cancelar')),
@@ -70,7 +75,7 @@ function explicar() {
 
   return h('div.login-caja', {},
     h('h1', {}, 'La jam en ChatGPT'),
-    h('p.login-sub', {}, 'Conectalo y preguntale qué cantás en la próxima jam o cuándo se tocó un tema. ' + QUE_VE),
+    h('p.login-sub', {}, 'Conectalo y preguntale qué cantás en la próxima jam, o pedile que sume un tema a la lista. ' + QUE_VE),
     h('ol.chatgpt-pasos', {},
       h('li', {}, 'En la compu, abrí ',
         h('a', { href: 'https://chatgpt.com/plugins', target: '_blank', rel: 'noopener' }, 'chatgpt.com/plugins'),
@@ -79,7 +84,7 @@ function explicar() {
         h('code.mono', {}, MCP), ' ',
         h('button.btn.xs.ghost', { onclick: () => copiar(MCP) }, 'Copiar')),
       h('li', {}, 'Elegí OAuth, aceptá el aviso y creá el plugin.'),
-      h('li', {}, 'Te trae acá para entrar con tu cuenta y tocar Conectar.')),
+      h('li', {}, 'Te trae acá para entrar con tu cuenta y tocar Conectar. Ahí elegís si también puede cambiar temas.')),
     h('p.login-sub', {}, 'Si no te aparece esa opción, tu plan de ChatGPT no permite sumar servidores propios.'),
     estado);
 }

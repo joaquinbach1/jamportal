@@ -1707,6 +1707,12 @@ body.en-login #nav, body.en-login .sidebar, body.en-login #storageBadge { displa
 .chatgpt .login-caja { max-width: 460px; }
 .chatgpt .login-sub { max-width: 46ch; }
 .chatgpt-botones { display: flex; gap: 8px; }
+.chatgpt-edita {
+  display: flex; gap: 10px; align-items: flex-start; max-width: 46ch; cursor: pointer;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-s);
+  text-align: left; font-size: 14px; line-height: 1.5; color: var(--txt-2);
+}
+.chatgpt-edita input { margin-top: 4px; flex: none; }
 .chatgpt-pasos {
   margin: 0; padding-left: 20px; display: grid; gap: 8px;
   text-align: left; font-size: 14px; line-height: 1.55;
