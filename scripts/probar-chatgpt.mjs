@@ -11,7 +11,7 @@ const estado = {
   personas: [{ nombre: 'Ana', rol: 'voz', activo: true }, { nombre: 'Ana Paz', rol: 'voz', activo: true },
     { nombre: 'Beto', rol: 'instrumento', activo: true, instrumentos: ['bajo'] }],
   songs: [{ id: 'a', titulo: 'Canción', artista: 'Uno', categoria: 'Cumbia', esIdea: false },
-    { id: 'b', titulo: 'Otra', artista: 'Dos', categoria: 'Rock', esIdea: false },
+    { id: 'b', titulo: 'Otra', artista: 'Dos', categoria: 'Rock', esIdea: false, vientos: true },
     { id: 'c', titulo: 'Idea', artista: 'Tres', categoria: 'Rock', esIdea: true }],
   jams: [
     { id: 'j1', nombre: 'Jam vieja', fecha: dia(-30), items: [tema('a', ['Ana']), { tipo: 'break', label: '', minutos: 10 }] },
@@ -40,6 +40,11 @@ assert.match(cancion.en_jams_que_vienen[0], /^Jam nueva/);
 assert.equal(pedir('buscar_temas').total, 2);
 assert.equal(pedir('buscar_temas', { estado: 'ideas' }).temas[0].id, 'c');
 assert.deepEqual(pedir('buscar_temas', { cantante: 'ana paz' }).temas.map(t => t.id), ['a']);
+assert.deepEqual(pedir('buscar_temas', { vientos: true }).temas.map(t => [t.id, t.lleva_vientos]), [['b', true]]);
+assert.deepEqual(pedir('buscar_temas', { vientos: false }).temas.map(t => t.id), ['a']);
+assert.equal(pedir('buscar_temas', { coros: true }).total, 0);
+assert.equal(jam.lista[2].temas[0].lleva_vientos, true);
+assert.ok(!('lleva_vientos' in jam.lista[1]));
 assert.equal(pedir('ver_tema', { tema: 'cancion' }).en_jams.length, 2);
 assert.equal(pedir('listar_personas').personas.find(p => p.nombre === 'Ana Paz').veces_que_canto, 0);
 assert.deepEqual(pedir('ver_persona', { persona: 'ana', jam: 'proxima' }).jams[0].canta, ['Otra — Dos']);

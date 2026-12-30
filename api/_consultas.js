@@ -34,6 +34,9 @@ const temasDe = jam => (jam.items || []).flatMap(it =>
 export const indice = estado => new Map(estado.songs.map(s => [s.id, s]));
 export const linkDe = jam => `${SITIO}/#/jams/${jam.id}`;
 
+/** Vientos y coros son del tema, no de la jam. Sin marcar no dice nada. */
+const queLleva = s => ({ lleva_vientos: s.vientos || null, lleva_coros: s.coros || null });
+
 export function verTema(it, songs) {
   const s = songs.get(it.songId) || {};
   return limpio({
@@ -41,6 +44,7 @@ export function verTema(it, songs) {
     musicos: puestosOcupados(it.musicos)
       .map(p => `${p.label}: ${it.musicos[p.clave].nombre}${it.musicos[p.clave].solo ? ' (solo)' : ''}`),
     duracion: s.duracionSec ? duracionLinda(s.duracionSec) : '',
+    ...queLleva(s),
     ensayado: estadoDe(it) === 'no' ? '' : ESTADOS.find(e => e.clave === estadoDe(it)).label,
     notas: it.notas, nota_tecnica: it.notaTecnica,
   });
@@ -136,7 +140,7 @@ export const CONSULTAS = [
     nombre: 'ver_jam',
     titulo: 'Ver la lista de una jam',
     descripcion: 'La lista de temas de una jam en orden, con quién canta y quién toca cada uno, los bloques, breaks y '
-      + 'medleys, las notas y los ensayos. Los puestos son G1 y G2 (guitarras), Bajo, Bat, Percu, T1 y T2 (teclados) y '
+      + 'medleys, si lleva vientos o coros, las notas y los ensayos. Los puestos son G1 y G2 (guitarras), Bajo, Bat, Percu, T1 y T2 (teclados) y '
       + 'Saxo. La formación arranca con los titulares ya puestos: en jams viejas puede no ser la que tocó de verdad.',
     parametros: {
       jam: { type: 'string', description: '"proxima", "ultima", el id, la fecha (AAAA-MM-DD) o parte del nombre.' },
@@ -170,23 +174,28 @@ export const CONSULTAS = [
   {
     nombre: 'buscar_temas',
     titulo: 'Buscar temas',
-    descripcion: 'Busca en el repertorio por título, artista, categoría o quién lo cantó, y dice cuántas veces se '
+    descripcion: 'Busca en el repertorio por título, artista, categoría, quién lo cantó o si lleva vientos o coros, y dice cuántas veces se '
       + 'tocó, cuándo fue la última y si está en una jam que viene. Sin filtros trae los más tocados. Las ideas son temas propuestos que todavía no '
       + 'entraron al repertorio.',
     parametros: {
       texto: { type: 'string', description: 'Parte del título o del artista.' },
       cantante: { type: 'string', description: 'Solo temas que cantó o tiene asignados esta persona.' },
       categoria: { type: 'string', description: 'Parte del nombre de la categoría, por ejemplo "cumbia" o "rock nacional".' },
+      vientos: { type: 'boolean', description: 'true: solo los marcados con vientos (caños, saxo). false: solo los que no '
+        + 'están marcados. Se marca a mano, así que puede faltar alguno. No lo mandes si no se preguntó por eso.' },
+      coros: { type: 'boolean', description: 'Lo mismo, con los coros.' },
       estado: { type: 'string', enum: ['repertorio', 'ideas', 'todos'], description: 'Por defecto repertorio.' },
       limite: LIMITE,
     },
-    correr(estado, { texto, cantante, categoria, estado: cuales = 'repertorio', limite }) {
+    correr(estado, { texto, cantante, categoria, vientos, coros, estado: cuales = 'repertorio', limite }) {
       const veces = historial(estado.jams);
       const quien = cantante ? buscarPersona(estado, cantante) : null;
       const temas = estado.songs
         .filter(s => cuales === 'todos' || !!s.esIdea === (cuales === 'ideas'))
         .filter(s => !texto || contiene(`${s.titulo} ${s.artista}`, texto))
         .filter(s => !categoria || contiene(s.categoria, categoria))
+        .filter(s => vientos === undefined || !!s.vientos === vientos)
+        .filter(s => coros === undefined || !!s.coros === coros)
         .map(s => ({ s, usos: (veces.get(s.id) || []).filter(u => !quien || (u.it.cantantes || []).includes(quien)) }))
         .filter(({ s, usos }) => !quien || usos.length || (s.cantantes || []).includes(quien))
         .map(t => ({ ...t, tocado: t.usos.filter(u => yaFue(u.jam)), viene: t.usos.filter(u => !yaFue(u.jam)),
@@ -196,7 +205,7 @@ export const CONSULTAS = [
         total: temas.length,
         temas: recortar(temas, limite).map(({ s, usos, tocado, viene }) => limpio({
           id: s.id, titulo: s.titulo, artista: s.artista, categoria: s.categoria, anio: s.anio, bpm: s.bpm,
-          idea: s.esIdea || null, veces_tocado: tocado.length,
+          idea: s.esIdea || null, ...queLleva(s), veces_tocado: tocado.length,
           ultima_vez: tocado[0] && conFechaAlLado(tocado[0].jam),
           en_jams_que_vienen: [...new Set(viene.map(u => conFechaAlLado(u.jam)))],
           cantantes: [...new Set(usos.flatMap(u => u.it.cantantes || []))],
@@ -217,7 +226,7 @@ export const CONSULTAS = [
         id: s.id, titulo: s.titulo, artista: s.artista, categoria: s.categoria, idea: s.esIdea || null,
         anio: s.anio, album: s.album, bpm: s.bpm, duracion: s.duracionSec ? duracionLinda(s.duracionSec) : '',
         sonidos_de_teclado: s.patches, invitados: s.invitados,
-        lleva_vientos: s.vientos || null, lleva_coros: s.coros || null, notas: s.notas,
+        ...queLleva(s), notas: s.notas,
         cifra: s.cifraUrl, spotify: s.spotifyUrl,
         en_jams: (historial(estado.jams).get(s.id) || []).map(({ jam, it }) => {
           const { cantantes, musicos, notas, nota_tecnica } = verTema(it, songs);
