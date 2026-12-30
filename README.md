@@ -450,29 +450,31 @@ actualiza la fila de `jam` **antes** de borrar los ítems, así que un trigger
 sobre la fila los ve todavía enteros. De paso cubre todos los caminos de
 escritura sin que ninguno tenga que acordarse.
 
-## La jam en ChatGPT
+## La jam en ChatGPT y en Claude
 
-Cada uno puede conectar su ChatGPT con su cuenta de jamportal y preguntarle por
+Cada uno puede conectar su ChatGPT o su Claude con su cuenta de jamportal y preguntarle por
 las jams, los temas, quién canta, quién toca y los ensayos. Los pasos están en la
-app, en el menú de la cuenta → **Conectar ChatGPT** (`#/chatgpt`).
+app, en el menú de la cuenta → **Conectar ChatGPT o Claude** (`#/conectar`).
 
-ChatGPT habla MCP y entra con OAuth, así que hay dos funciones:
+Los dos hablan MCP y entran con OAuth, así que hay dos funciones:
 
 | | |
 |---|---|
 | `api/mcp.js` (`/mcp`) | contesta las consultas (`api/_consultas.js`) y hace los cambios (`api/_cambios.js`) |
-| `api/oauth.js` | el login: manda a la persona a `#/chatgpt` a entrar y aceptar, y le da un token a ChatGPT |
+| `api/oauth.js` | el login: manda a la persona a `#/conectar` a entrar y aceptar, y le da un token a la aplicación |
 
 No hay claves en Vercel. Los tokens los da y los controla la base
 (`db/44-chatgpt.sql`), guardados como hash: duran una hora y se renuevan solos
 hasta un año. Solo se conecta quien está en `miembro`, y al sacarlo de la lista
-su ChatGPT deja de contestar en el acto. No salen teléfonos, mails ni las notas
-privadas, y el código de entrada solo puede volver a `chatgpt.com`.
+su conexión deja de contestar en el acto. No salen teléfonos, mails ni las notas
+privadas, y el código de entrada solo puede volver a `chatgpt.com` o a
+`claude.ai` (`db/46-claude.sql`). Los archivos y funciones se llaman `chatgpt` porque
+fue el primero.
 
-Al conectar, cada uno elige si ChatGPT también puede agregar y cambiar temas
-(`db/45-chatgpt-cambios.sql`). Con eso puede sumar temas a una jam abierta, cambiar
+Al conectar, cada uno elige si además se puede agregar y cambiar temas
+(`db/45-chatgpt-cambios.sql`). Con eso se pueden sumar temas a una jam abierta, cambiar
 quién los canta o los toca, las notas, el orden, reemplazar uno por otro, y crear o
-corregir temas del repertorio. No puede borrar, ni tocar las jams cerradas o
+corregir temas del repertorio. No se puede borrar, ni tocar las jams cerradas o
 históricas. Los cambios en una lista quedan en **Versiones**, como cualquier otro.
 
 Las direcciones van fijas a `jamportal.vercel.app` (`SITIO`, en `js/chatgpt.js`): si

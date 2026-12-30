@@ -1706,6 +1706,8 @@ body.en-login #nav, body.en-login .sidebar, body.en-login #storageBadge { displa
 }
 .chatgpt .login-caja { max-width: 460px; }
 .chatgpt .login-sub { max-width: 46ch; }
+.chatgpt-app { display: grid; gap: 10px; width: 100%; padding-top: 16px; border-top: 1px solid var(--line); text-align: left; }
+.chatgpt-app h2 { margin: 0; font-size: 16px; }
 .chatgpt-botones { display: flex; gap: 8px; }
 .chatgpt-edita {
   display: flex; gap: 10px; align-items: flex-start; max-width: 46ch; cursor: pointer;

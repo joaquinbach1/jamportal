@@ -70,8 +70,8 @@ export function montarUsuario(slot) {
       onclick: () => { cerrar(); dialogoClave(); },
     }, 'Cambiar contraseña'),
     h('button.umenu-item', {
-      onclick: () => { cerrar(); location.hash = '#/chatgpt'; },
-    }, 'Conectar ChatGPT'),
+      onclick: () => { cerrar(); location.hash = '#/conectar'; },
+    }, 'Conectar ChatGPT o Claude'),
     h('button.umenu-item.danger', {
       onclick: () => { cerrar(); store.cerrarSesion(); location.reload(); },
     }, 'Salir'));

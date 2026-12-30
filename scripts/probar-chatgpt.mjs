@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { CONSULTAS } from '../api/_consultas.js';
 import { CAMBIOS } from '../api/_cambios.js';
 import { problemaDe } from '../api/_parametros.js';
-import { vueltaValida, errorDelPedido, volverA, MCP } from '../js/chatgpt.js';
+import { appDe, errorDelPedido, volverA, MCP } from '../js/chatgpt.js';
 
 const dia = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const tema = (songId, cantantes, musicos = {}) => ({ tipo: 'song', songId, cantantes, musicos, notas: '', ensayada: 'no' });
@@ -77,12 +77,15 @@ const esquema = { type: 'object', required: ['a'], properties: { a: { type: 'arr
 assert.equal(problemaDe({ a: ['x'], n: 1 }, esquema), '');
 for (const malo of [{}, { a: 'x' }, { a: [1] }, { a: [], n: 0 }, { a: [], z: 1 }]) assert.ok(problemaDe(malo, esquema), JSON.stringify(malo));
 
-/* El código de entrada solo puede volver a ChatGPT. */
+/* El código de entrada solo puede volver a ChatGPT o a Claude. */
 const p = { client_id: 'https://chatgpt.com/oauth/client.json', redirect_uri: 'https://chatgpt.com/connector_platform_oauth_redirect',
   response_type: 'code', code_challenge_method: 'S256', code_challenge: 'x'.repeat(43), resource: MCP, state: 'a&b' };
-assert.ok(vueltaValida(p));
+assert.equal(appDe(p), 'ChatGPT');
+const claude = { client_id: 'https://claude.ai/oauth/mcp-oauth-client-metadata', redirect_uri: 'https://claude.ai/api/mcp/auth_callback' };
+assert.equal(appDe(claude), 'Claude');
+assert.equal(appDe({ ...claude, redirect_uri: p.redirect_uri }), '');
 for (const u of ['https://chatgpt.com.otro.com/connector/oauth/x', 'https://otro.com/', 'https://chatgpt.com/connector/oauth/x/../../y']) {
-  assert.ok(!vueltaValida({ ...p, redirect_uri: u }), u);
+  assert.ok(!appDe({ ...p, redirect_uri: u }), u);
 }
 assert.equal(errorDelPedido(p), '');
 assert.equal(errorDelPedido({ ...p, code_challenge_method: 'plain' }), 'invalid_request');

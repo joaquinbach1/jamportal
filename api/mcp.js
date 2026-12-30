@@ -1,5 +1,5 @@
 /* ============================================================
-   api/mcp.js — la jam, para ChatGPT
+   api/mcp.js — la jam, para ChatGPT y Claude
    ------------------------------------------------------------
    Un servidor MCP por HTTP, sin estado: cada pedido trae su token y
    se contesta en el momento con JSON. Es la parte chica del

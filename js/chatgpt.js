@@ -1,5 +1,5 @@
 /* ============================================================
-   chatgpt.js — conectar ChatGPT con jamportal
+   chatgpt.js — conectar ChatGPT o Claude con jamportal
    ------------------------------------------------------------
    Lo que comparten la página donde se acepta (views/chatgpt.js) y
    las funciones del servidor (api/oauth.js y api/mcp.js).
@@ -8,16 +8,22 @@
 import { NUBE } from './config.js';
 
 export const SITIO = 'https://jamportal.vercel.app';
-export const MCP = SITIO + '/mcp';        // la dirección que se pega en ChatGPT
+export const MCP = SITIO + '/mcp';        // la dirección que se pega en ChatGPT o en Claude
 export const LEER = 'jam.leer', EDITAR = 'jam.editar';
 export const PERMISOS = [LEER, EDITAR];
 
-/* Los mismos dos controles están en chatgpt_autorizar() (db/44), que es la
-   que manda. Acá sirven para avisar antes y para no redirigir a cualquier lado. */
-const CLIENTE = /^https:\/\/chatgpt\.com\/oauth\/([\w-]+\/)?client\.json$/;
-const VUELTA = /^https:\/\/chatgpt\.com\/(connector_platform_oauth_redirect|connector\/oauth\/[\w-]+)$/;
+/* Quién puede pedir entrar y a dónde se le contesta, de a pares. El mismo
+   control está en chatgpt_app() (db/46), que es el que manda: acá sirve para
+   avisar antes y para no redirigir a cualquier lado. */
+const APPS = [
+  { nombre: 'ChatGPT', cliente: /^https:\/\/chatgpt\.com\/oauth\/([\w-]+\/)?client\.json$/,
+    vuelta: /^https:\/\/chatgpt\.com\/(connector_platform_oauth_redirect|connector\/oauth\/[\w-]+)$/ },
+  { nombre: 'Claude', cliente: /^https:\/\/claude\.ai\/oauth\/mcp-oauth-client-metadata$/,
+    vuelta: /^https:\/\/claude\.ai\/api\/mcp\/auth_callback$/ },
+];
 
-export const vueltaValida = p => CLIENTE.test(p.client_id || '') && VUELTA.test(p.redirect_uri || '');
+/** 'ChatGPT', 'Claude', o '' si el pedido no es de ninguno. */
+export const appDe = p => APPS.find(a => a.cliente.test(p.client_id || '') && a.vuelta.test(p.redirect_uri || ''))?.nombre || '';
 
 /** Qué tiene de malo el pedido, con los nombres de error de OAuth. '' si está bien. */
 export function errorDelPedido(p) {
@@ -28,7 +34,7 @@ export function errorDelPedido(p) {
   return '';
 }
 
-/** La dirección de ChatGPT a la que se vuelve, con el código o con el error. */
+/** La dirección a la que se vuelve, con el código o con el error. */
 export function volverA(p, datos) {
   const u = new URL(p.redirect_uri);
   for (const [k, v] of Object.entries({ ...datos, state: p.state, iss: SITIO })) {

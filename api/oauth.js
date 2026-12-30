@@ -1,11 +1,11 @@
 /* ============================================================
-   api/oauth.js — el login de ChatGPT contra jamportal
+   api/oauth.js — el login de ChatGPT y de Claude contra jamportal
    ------------------------------------------------------------
-   ChatGPT solo sabe entrar con OAuth. En vez de sumar otro sistema
+   Los dos entran con OAuth. En vez de sumar otro sistema
    de cuentas, el que autoriza es jamportal: la persona cae en
-   `#/chatgpt`, entra como siempre —Google o mail y contraseña— y
+   `#/conectar`, entra como siempre —Google o mail y contraseña— y
    acepta, eligiendo si también puede cambiar temas. De ahí en más
-   ChatGPT usa su propio token.
+   la aplicación usa su propio token.
 
    No hay secretos en Vercel: los códigos y tokens los da y los
    controla la base (db/44-chatgpt.sql).
@@ -13,7 +13,7 @@
    vercel.json trae acá cuatro direcciones, distinguidas por `que`.
    ============================================================ */
 
-import { SITIO, MCP, PERMISOS, rpc, vueltaValida, errorDelPedido, volverA } from '../js/chatgpt.js';
+import { SITIO, MCP, PERMISOS, rpc, appDe, errorDelPedido, volverA } from '../js/chatgpt.js';
 
 const RECURSO = {
   resource: MCP,
@@ -39,13 +39,13 @@ const SERVIDOR = {
 function autorizar(req, res) {
   const { que, ...p } = req.query;
   /* Si no se sabe a quién se le contesta, no se redirige: se dice acá. */
-  if (Object.values(p).some(v => typeof v !== 'string') || !vueltaValida(p)) {
+  if (Object.values(p).some(v => typeof v !== 'string') || !appDe(p)) {
     res.status(400).setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.send('Este pedido no viene de ChatGPT.');
+    res.send('Este pedido no viene de ChatGPT ni de Claude.');
     return;
   }
   const error = errorDelPedido(p);
-  res.redirect(302, error ? volverA(p, { error }) : `/#/chatgpt?${new URLSearchParams(p)}`);
+  res.redirect(302, error ? volverA(p, { error }) : `/#/conectar?${new URLSearchParams(p)}`);
 }
 
 async function token(req, res) {
@@ -81,7 +81,7 @@ export default async function handler(req, res) {
       default:          res.status(404).json({ error: 'not_found' });
     }
   } catch (e) {
-    /* Un 5xx, no un invalid_grant: con eso ChatGPT daría la conexión por muerta. */
+    /* Un 5xx, no un invalid_grant: con eso darían la conexión por muerta. */
     console.error('oauth:', e.message);
     res.status(503).json({ error: 'temporarily_unavailable' });
   }

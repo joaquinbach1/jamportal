@@ -68,8 +68,8 @@ const RUTAS = [
   [/^\/stats$/,      () => vistaStats(),       'stats'],
   [/^\/librito$/,    () => vistaLibrito(),     'librito'],
   [/^\/data$/,       () => vistaData(),        'data'],
-  /* Sin ítem en el menú lateral: se llega desde ChatGPT o desde el menú de la cuenta. */
-  [/^\/chatgpt(?:\?(.*))?$/, (m) => vistaChatgpt(m[1] || ''), ''],
+  /* Sin ítem en el menú lateral: se llega desde ChatGPT, desde Claude o desde el menú de la cuenta. */
+  [/^\/(?:conectar|chatgpt)(?:\?(.*))?$/, (m) => vistaChatgpt(m[1] || ''), ''],
 ];
 
 let rutaActual = '';
