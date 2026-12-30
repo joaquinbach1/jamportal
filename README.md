@@ -450,6 +450,30 @@ actualiza la fila de `jam` **antes** de borrar los ítems, así que un trigger
 sobre la fila los ve todavía enteros. De paso cubre todos los caminos de
 escritura sin que ninguno tenga que acordarse.
 
+## La jam en ChatGPT
+
+Cada uno puede conectar su ChatGPT con su cuenta de jamportal y preguntarle por
+las jams, los temas, quién canta, quién toca y los ensayos. Los pasos están en la
+app, en el menú de la cuenta → **Conectar ChatGPT** (`#/chatgpt`).
+
+ChatGPT habla MCP y entra con OAuth, así que hay dos funciones:
+
+| | |
+|---|---|
+| `api/mcp.js` (`/mcp`) | contesta las consultas, que están en `api/_consultas.js`. Todas son de solo lectura |
+| `api/oauth.js` | el login: manda a la persona a `#/chatgpt` a entrar y aceptar, y le da un token a ChatGPT |
+
+No hay claves en Vercel. Los tokens los da y los controla la base
+(`db/44-chatgpt.sql`), guardados como hash: duran una hora y se renuevan solos
+hasta un año. Solo se conecta quien está en `miembro`, y al sacarlo de la lista
+su ChatGPT deja de contestar en el acto. No salen teléfonos, mails ni las notas
+privadas, y el código de entrada solo puede volver a `chatgpt.com`.
+
+Las direcciones van fijas a `jamportal.vercel.app` (`SITIO`, en `js/chatgpt.js`): si
+cambia el dominio, hay que cambiarlo ahí y volver a conectar.
+
+Se prueba con `node scripts/probar-chatgpt.mjs`, sin base ni red.
+
 ## LIVE VIEW
 
 **▶ LIVE VIEW** abre la lista a pantalla completa para seguirla durante la jam:

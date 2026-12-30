@@ -24,6 +24,7 @@ import { vistaSingers } from './views/singers.js';
 import { vistaStats }   from './views/stats.js';
 import { vistaLibrito } from './views/librito.js';
 import { vistaData }    from './views/data.js';
+import { vistaChatgpt } from './views/chatgpt.js';
 import { vistaLogin, hayQueEntrar } from './views/login.js';
 import { montarUsuario } from './views/usuario.js';
 import { cargarNotas } from './notas.js';
@@ -67,6 +68,8 @@ const RUTAS = [
   [/^\/stats$/,      () => vistaStats(),       'stats'],
   [/^\/librito$/,    () => vistaLibrito(),     'librito'],
   [/^\/data$/,       () => vistaData(),        'data'],
+  /* Sin ítem en el menú lateral: se llega desde ChatGPT o desde el menú de la cuenta. */
+  [/^\/chatgpt(?:\?(.*))?$/, (m) => vistaChatgpt(m[1] || ''), ''],
 ];
 
 let rutaActual = '';

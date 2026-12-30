@@ -69,6 +69,9 @@ export function montarUsuario(slot) {
     store.auth.conGoogle ? null : h('button.umenu-item', {
       onclick: () => { cerrar(); dialogoClave(); },
     }, 'Cambiar contraseña'),
+    h('button.umenu-item', {
+      onclick: () => { cerrar(); location.hash = '#/chatgpt'; },
+    }, 'Conectar ChatGPT'),
     h('button.umenu-item.danger', {
       onclick: () => { cerrar(); store.cerrarSesion(); location.reload(); },
     }, 'Salir'));
